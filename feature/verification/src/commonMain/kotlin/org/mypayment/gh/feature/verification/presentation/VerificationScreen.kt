@@ -1,0 +1,208 @@
+package org.mypayment.gh.feature.verification.presentation
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.mypayment.gh.core.designsystem.ErrorDialog
+import com.mypayment.gh.core.designsystem.MLGradientBackground
+import com.mypayment.gh.core.designsystem.MLIconCircle
+import com.mypayment.gh.core.designsystem.MLOtpInput
+import com.mypayment.gh.core.designsystem.MLOutlinedButton
+import com.mypayment.gh.core.designsystem.MLinkColors
+import com.mypayment.gh.core.designsystem.MLinkIcons
+import com.mypayment.gh.core.designsystem.MLinkSpacing
+import com.mypayment.gh.core.designsystem.MLinkTypography
+import com.mypayment.gh.core.mvi.CommonEffect
+import kotlinx.coroutines.flow.Flow
+import org.mypayment.gh.feature.auth.presentation.PhoneNumberIntent
+
+/**
+ * Verification Screen integrated with ViewModel
+ *   state: PhoneNumberState,
+ *     effect: Flow<PhoneNumberEffect>,
+ *     commonEffect: Flow<CommonEffect>,
+ *     onNavigateToVerification: (String) -> Unit,
+ *     modifier: Modifier = Modifier,
+ *     action: (PhoneNumberIntent) -> Unit = {},
+ */
+
+@Composable
+fun VerificationScreen(
+    state: VerificationState,
+    effect: Flow<VerificationEffect>,
+    commonEffect: Flow<CommonEffect>,
+    action: (VerificationIntent) -> Unit = {},
+    onVerificationSuccess: (Boolean) -> Unit,
+    onNavigateBack: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+
+    val focusManager = LocalFocusManager.current
+    val interactionSource = remember { MutableInteractionSource() }
+
+    LaunchedEffect(Unit) {
+        effect.collect { effect ->
+            when (effect) {
+                VerificationEffect.NavigateToAddAccount -> {
+                    onVerificationSuccess(true)
+                }
+                VerificationEffect.NavigateToDashboard -> {
+                    onVerificationSuccess(false)
+                }
+                is VerificationEffect.ShowResendSuccess -> {
+                    // Show success toast/snackbar
+                }
+            }
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        commonEffect.collect { commonEffect ->
+            // Handle common effects
+            when (commonEffect) {
+                is CommonEffect.NetworkIssue -> {
+                    // Show network error
+                }
+                else -> {}
+            }
+        }
+    }
+
+    MLGradientBackground {
+        Box(
+            modifier = modifier
+                .fillMaxSize()
+                .clickable(interactionSource = interactionSource,
+                    indication = null ){
+                    focusManager.clearFocus()
+                },
+            contentAlignment = Alignment.Center
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(MLinkSpacing.Large),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                // Logo
+                MLIconCircle(
+                    size = 80.dp,
+                    backgroundColor = MLinkColors.White
+                ) {
+
+                    Icon(
+                        painter = MLinkIcons.Phone(),
+                        contentDescription = "Phone",
+                        tint = MLinkColors.Green500,
+                        modifier = Modifier.size(40.dp)
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(MLinkSpacing.Large))
+
+                Text(
+                    text = "Enter verification code",
+                    style = MLinkTypography.Heading2.copy(color = Color.White),
+                    textAlign = TextAlign.Center
+                )
+
+                Spacer(modifier = Modifier.height(MLinkSpacing.Small))
+
+                Text(
+                    text = "Sent to ${state.phoneNumber}",
+                    style = MLinkTypography.Body.copy(
+                        color = MLinkColors.Green100
+                    ),
+                    textAlign = TextAlign.Center
+                )
+
+                Spacer(modifier = Modifier.height(MLinkSpacing.XXLarge))
+
+
+                MLOtpInput(
+                    value = state.verificationCode,
+                    onValueChange = {
+                        action(VerificationIntent.CodeChanged(it))
+                    },
+                    length = 6,
+                    onWhiteBackground = false,
+                    enabled = !state.loading && !state.resendLoading,
+                    onComplete = {
+                        // Optionally auto-submit when all digits are entered
+                        action(VerificationIntent.Submit)
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                // Error Message
+                if (state.error != null) {
+                    Spacer(modifier = Modifier.height(MLinkSpacing.Small))
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            text = state.error,
+                            style = MLinkTypography.BodySmall,
+                            color = MLinkColors.Red500,
+                            textAlign = TextAlign.Center
+                        )
+                        if (state.attemptsRemaining != null) {
+                            Text(
+                                text = "${state.attemptsRemaining} attempts remaining",
+                                style = MLinkTypography.Caption,
+                                color = MLinkColors.Red500,
+                                textAlign = TextAlign.Center
+                            )
+                        }
+                    }
+                }
+
+                // Success Message
+                if (state.resendSuccess) {
+                    Spacer(modifier = Modifier.height(MLinkSpacing.Small))
+                    Text(
+                        text = "New code sent successfully!",
+                        style = MLinkTypography.BodySmall,
+                        color = Color.White,
+                        textAlign = TextAlign.Center
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(MLinkSpacing.MediumLarge))
+
+                // Resend Code Button
+                MLOutlinedButton(
+                    text = if (state.resendLoading) "Sending..." else "Resend code",
+                    onClick = {
+                        action(VerificationIntent.ResendCode)
+                    },
+                    enabled = !state.loading && !state.resendLoading
+                )
+            }
+        }
+    }
+
+
+    ErrorDialog(
+        showDialog = state.showErrorDialog,
+        title = state.title?:"Sorry!",
+        message = state.error ?: "Invalid credentials",
+        onDismiss = { action(VerificationIntent.HideDialog) }
+    )
+}

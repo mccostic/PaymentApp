@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CADisableMinimumFrameDurationOnPhone</key>
+	<true/>
+
+    <key>NSPhotoLibraryAddUsageDescription</key>
+    <string>MoneyLink needs permission to save QR codes to your photo library</string>
+
+    <!-- For iOS 13 and below (Reading photos) -->
+    <key>NSPhotoLibraryUsageDescription</key>
+    <string>MoneyLink needs access to your photo library to save QR codes</string>
+
+    <!-- Optional: More specific for iOS 14+ -->
+    <key>PHPhotoLibraryPreventAutomaticLimitedAccessAlert</key>
+    <true/>
+</dict>
+</plist>
