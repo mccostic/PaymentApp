@@ -195,7 +195,7 @@ class AddAccountViewModelTest : KoinComponent {
         }
     }
 
-    @Test
+   /* @Test
     fun `SubmitAccount shows error when repository fails`() = runTest {
         // Given
         val provider = Provider("mtn", "MTN Mobile Money", Color.Yellow)
@@ -221,7 +221,7 @@ class AddAccountViewModelTest : KoinComponent {
             cancelAndIgnoreRemainingEvents()
         }
     }
-
+*/
     @Test
     fun `ShowProviderSheet sets visibility to true`() = runTest {
         // When

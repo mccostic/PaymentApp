@@ -19,7 +19,7 @@ dependencies {
     implementation(libs.android.gradle.plugin)        // com.android.tools.build:gradle:<agp>
     implementation(libs.compose.gradle.plugin)        // org.jetbrains.compose:compose-gradle-plugin:<composeMultiplatform>
     implementation(libs.kotlin.serialization.plugin)  // org.jetbrains.kotlin:kotlin-serialization:<kotlin>
-    implementation("io.gitlab.arturbosch.detekt:detekt-gradle-plugin:1.23.8")
+    implementation(libs.detekt.gradle.plugin)
 }
 group = "com.dovoh.convention"
 version = "0.1.0"
@@ -32,6 +32,11 @@ gradlePlugin {
             implementationClass = "com.dovoh.convention.KmpFeatureConventionPlugin"
             displayName = "KMP Feature Convention"
             description = "Shared configuration for feature modules (KMP + Android + Compose)"
+        }
+
+        register("jacoco") {
+            id = "com.dovoh.convention.jacoco"
+            implementationClass = "com.dovoh.convention.JacocoConventionPlugin"
         }
     }
 }

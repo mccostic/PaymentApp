@@ -27,6 +27,8 @@ class KmpFeatureConventionPlugin : Plugin<Project> {
         pluginManager.apply("org.jetbrains.kotlin.plugin.compose")
         pluginManager.apply(libs.findPlugin("detekt").get().get().pluginId)
 
+        pluginManager.apply("com.dovoh.convention.jacoco")
+
         // ---------------- KMP targets + source sets ----------------
         extensions.configure<KotlinMultiplatformExtension> {
             jvmToolchain(21)
