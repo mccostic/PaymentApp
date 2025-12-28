@@ -16,6 +16,8 @@ plugins {
     id("jacoco")
     alias(libs.plugins.benManesVersions) apply false
 }
+
+
 val execOps = project.serviceOf<ExecOperations>()
 // Configure dependency updates plugin
 tasks.withType<com.github.benmanes.gradle.versions.updates.DependencyUpdatesTask> {

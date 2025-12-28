@@ -2,12 +2,12 @@ package org.mypayment.gh.feature.share.domain.usecase
 
 import android.graphics.Bitmap
 import android.graphics.Color
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.set
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
 import java.io.ByteArrayOutputStream
-import androidx.core.graphics.createBitmap
-import androidx.core.graphics.set
 
 actual class QRCodeGenerator actual constructor() {
     actual fun generate(

@@ -2,8 +2,8 @@ package org.mypayment.gh.feature.auth.presentation
 
 import com.mypayment.gh.core.mvi.MviViewModel
 import com.mypayment.gh.core.network.BusinessException
-import org.mypayment.gh.feature.auth.domain.SendVerificationException
 import org.mypayment.gh.feature.auth.domain.SendVerificationCodeUseCase
+import org.mypayment.gh.feature.auth.domain.SendVerificationException
 
 /**
  * ViewModel for Phone Number Entry Screen

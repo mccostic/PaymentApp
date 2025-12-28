@@ -17,7 +17,6 @@ class FakeTokenRepository : TokenRepository {
     var savedPhone: String? = null
     var savedRequestId: String? = null
 
-
     override suspend fun access(): String? {
         return savedRequestId
     }

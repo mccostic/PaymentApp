@@ -1,6 +1,5 @@
 package org.mypayment.gh.feature.share.domain.usecase
 
-
 import com.mypayment.gh.core.network.ApiResult
 
 interface GenerateQRCodeUseCase {
@@ -19,7 +18,7 @@ class GenerateQRCodeUseCaseImpl(
             )
             ApiResult.Success(qrCodeBytes)
         } catch (e: Exception) {
-            println("*******************************************GenerateQRCodeUseCase:${e}")
+            println("*******************************************GenerateQRCodeUseCase:$e")
             ApiResult.Error(com.mypayment.gh.core.network.AppException.Unknown(cause = e))
         }
     }

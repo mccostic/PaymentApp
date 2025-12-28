@@ -25,7 +25,7 @@ data class SharePaymentState(
     val qrCodeData: String = "",
     val loading: Boolean = false,
     val error: String? = null,
-    val bitmap: ImageBitmap?=null
+    val bitmap: ImageBitmap? = null
 )
 
 enum class ShareMethod {

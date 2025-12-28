@@ -5,7 +5,7 @@ import org.mypayment.gh.feature.verification.domain.VerificationCodeApi
 import org.mypayment.gh.feature.verification.domain.VerificationResultDomainModel
 import kotlin.random.Random
 
-class MockVerificationCodeApiImpl: VerificationCodeApi {
+class MockVerificationCodeApiImpl : VerificationCodeApi {
 
     // Known test users (simulate database)
     private val existingUsers = mutableSetOf(
@@ -24,7 +24,6 @@ class MockVerificationCodeApiImpl: VerificationCodeApi {
         println("📱 MOCK: Verifying code '$code' for $phoneNumber with requestId $requestId")
 
         // Check if code matches (if we have the mock phone API)
-
 
         // For testing, accept "123456" as valid code, or match stored code
         val isValidCode = code == "123456"

@@ -28,7 +28,7 @@ class SharePaymentViewModel(
     }
 
     private fun initialize(paymentRequestId: String) {
-        val link =  "https://moneylink.app/pay/${paymentRequestId}"
+        val link =  "https://moneylink.app/pay/$paymentRequestId"
         setState {
             copy(
                 paymentRequestId = paymentRequestId,
@@ -50,25 +50,24 @@ class SharePaymentViewModel(
                         description = paymentRequest.description,
                         account = paymentRequest.account,
                         paymentLink = link /*paymentRequest.paymentLink*/,
-                        qrCodeData =link /*paymentRequest.paymentLink*/,
+                        qrCodeData = link /*paymentRequest.paymentLink*/,
                         loading = false,
                     )
                 }
             }
         )
-
     }
 
     private fun selectLinkMethod() {
         setState { copy(selectedMethod = ShareMethod.LINK) }
     }
 
-
     private fun selectQRMethod() {
         setState { copy(selectedMethod = ShareMethod.QR_CODE) }
         val bitmap = state.value.bitmap
-        if(bitmap!=null)
+        if (bitmap != null) {
             return
+        }
 
         setState { copy(loading = true) }
         launchApi(
@@ -76,7 +75,7 @@ class SharePaymentViewModel(
             onSuccess = { qrCodeBytes ->
                 qrCodeBitmapProvider.setQRCodeBitmap(qrCodeBytes)
                 val bitmap = qrCodeBitmapProvider.getQRCodeBitmap(qrCodeBytes)
-                setState { copy(loading = false,bitmap = bitmap) }
+                setState { copy(loading = false, bitmap = bitmap) }
             }
         )
     }

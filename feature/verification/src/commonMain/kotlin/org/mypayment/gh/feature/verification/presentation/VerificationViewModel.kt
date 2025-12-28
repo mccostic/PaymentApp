@@ -13,7 +13,7 @@ class VerificationViewModel(
     private val verifyCode: VerifyCodeUseCase,
     private val sendVerificationCodeUseCase: SendVerificationCodeUseCase
 ) : MviViewModel<VerificationIntent, VerificationState, VerificationEffect>(
-    initialState = VerificationState(phoneNumber ="")
+    initialState = VerificationState(phoneNumber = "")
 ) {
 
     override suspend fun handleIntent(intent: VerificationIntent) = when (intent) {
@@ -49,7 +49,7 @@ class VerificationViewModel(
         VerificationIntent.HideDialog -> {
             setState {
                 copy(
-                    showErrorDialog =false,
+                    showErrorDialog = false,
                     error = null
                 )
             }
@@ -68,7 +68,7 @@ class VerificationViewModel(
             call = { verifyCode(phoneNumber = s.phoneNumber, code = s.verificationCode, requestId = s.requestId) },
             onSuccess = { result ->
                 setState { copy(loading = false) }
-                if(result!=null){
+                if (result != null) {
                     postEffect(VerificationEffect.NavigateToDashboard)
                     /*if (result.isNewUser == true) {
                         postEffect(VerificationEffect.NavigateToAddAccount)
@@ -168,4 +168,3 @@ class VerificationViewModel(
         }
     }
 }
-

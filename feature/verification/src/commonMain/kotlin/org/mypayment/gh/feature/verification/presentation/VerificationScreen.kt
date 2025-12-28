@@ -32,7 +32,6 @@ import com.mypayment.gh.core.designsystem.MLinkSpacing
 import com.mypayment.gh.core.designsystem.MLinkTypography
 import com.mypayment.gh.core.mvi.CommonEffect
 import kotlinx.coroutines.flow.Flow
-import org.mypayment.gh.feature.auth.presentation.PhoneNumberIntent
 
 /**
  * Verification Screen integrated with ViewModel
@@ -54,7 +53,6 @@ fun VerificationScreen(
     onNavigateBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-
     val focusManager = LocalFocusManager.current
     val interactionSource = remember { MutableInteractionSource() }
 
@@ -90,8 +88,10 @@ fun VerificationScreen(
         Box(
             modifier = modifier
                 .fillMaxSize()
-                .clickable(interactionSource = interactionSource,
-                    indication = null ){
+                .clickable(
+                    interactionSource = interactionSource,
+                    indication = null
+                ) {
                     focusManager.clearFocus()
                 },
             contentAlignment = Alignment.Center
@@ -107,7 +107,6 @@ fun VerificationScreen(
                     size = 80.dp,
                     backgroundColor = MLinkColors.White
                 ) {
-
                     Icon(
                         painter = MLinkIcons.Phone(),
                         contentDescription = "Phone",
@@ -135,7 +134,6 @@ fun VerificationScreen(
                 )
 
                 Spacer(modifier = Modifier.height(MLinkSpacing.XXLarge))
-
 
                 MLOtpInput(
                     value = state.verificationCode,
@@ -198,10 +196,9 @@ fun VerificationScreen(
         }
     }
 
-
     ErrorDialog(
         showDialog = state.showErrorDialog,
-        title = state.title?:"Sorry!",
+        title = state.title ?: "Sorry!",
         message = state.error ?: "Invalid credentials",
         onDismiss = { action(VerificationIntent.HideDialog) }
     )

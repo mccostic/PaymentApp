@@ -3,7 +3,6 @@ package org.mypayment.gh.feature.verification.data
 import com.mypayment.gh.core.network.ApiResult
 import com.mypayment.gh.core.network.TokenRepository
 import kotlinx.coroutines.delay
-import org.mypayment.gh.feature.auth.data.MockPhoneVerificationApiImpl
 import org.mypayment.gh.feature.verification.domain.VerificationCodeApi
 import org.mypayment.gh.feature.verification.domain.VerificationCodeRepository
 import org.mypayment.gh.feature.verification.domain.VerificationResultDomainModel
@@ -12,7 +11,6 @@ class MockVerificationCodeRepositoryImpl(
     private val tokens: TokenRepository,
     private val mockPhoneApi: VerificationCodeApi
 ) : VerificationCodeRepository {
-
 
     override suspend fun verifyCode(
         phoneNumber: String,

@@ -44,13 +44,11 @@ import com.mypayment.gh.core.designsystem.MLinkSpacing
 import com.mypayment.gh.core.designsystem.MLinkTypography
 import com.mypayment.gh.core.mvi.CommonEffect
 import kotlinx.coroutines.flow.Flow
+import kotlinx.datetime.*
+import kotlinx.datetime.number
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
-import kotlinx.datetime.*
-import kotlinx.datetime.LocalDate
-import kotlinx.datetime.number
-
 
 @Composable
 fun DashboardScreen(
@@ -77,7 +75,6 @@ fun DashboardScreen(
 
     Scaffold(
         topBar = {
-
         },
         bottomBar = {
             DashboardBottomBar(
@@ -353,10 +350,11 @@ private fun AccountItem(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
-            painter = if (account.type == AccountType.BANK)
+            painter = if (account.type == AccountType.BANK) {
                 MLinkIcons.CreditCard()
-            else
-                MLinkIcons.Mobile(),
+            } else {
+                MLinkIcons.Mobile()
+            },
             contentDescription = null,
             tint = MLinkColors.Gray400,
             modifier = Modifier.size(20.dp)
@@ -395,10 +393,12 @@ private fun PaymentDetailsCard(
     val focusManager = LocalFocusManager.current
     val interactionSource = remember { MutableInteractionSource() }
 
-    MLCard(modifier = Modifier
-        .clickable(interactionSource = interactionSource,indication = null){
+    MLCard(
+        modifier = Modifier
+        .clickable(interactionSource = interactionSource, indication = null) {
             focusManager.clearFocus()
-        }){
+        }
+    ) {
         Column(
             modifier = Modifier.padding(MLinkSpacing.Medium)
         ) {
@@ -717,10 +717,7 @@ private fun EmptyStateCard(
     }
 }
 
-
-
 @OptIn(ExperimentalTime::class)
-
 fun formatDate(timestamp: Long): String {
     val instant = Instant.fromEpochMilliseconds(timestamp)
     val timeZone = TimeZone.currentSystemDefault()
@@ -741,8 +738,6 @@ fun formatDate(timestamp: Long): String {
         }
     }
 }
-
-
 
 // Helper tuple class
 private data class Tuple4<A, B, C, D>(val a: A, val b: B, val c: C, val d: D)

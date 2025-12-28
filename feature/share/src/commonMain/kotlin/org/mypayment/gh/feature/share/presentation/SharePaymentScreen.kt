@@ -3,7 +3,6 @@ package org.mypayment.gh.feature.share.presentation
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -11,20 +10,16 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.mypayment.gh.core.designsystem.*
-import com.mypayment.gh.core.designsystem.MLinkIcons.CheckCircle
 import com.mypayment.gh.core.designsystem.MLinkIcons.Copy
 import com.mypayment.gh.core.designsystem.MLinkIcons.QRCode
 import com.mypayment.gh.core.designsystem.MLinkIcons.Send
 import com.mypayment.gh.core.mvi.CommonEffect
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
-import org.mypayment.gh.feature.share.util.QRCodeBitmapProvider
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -74,7 +69,7 @@ fun SharePaymentScreen(
                 .padding(paddingValues)
                 .verticalScroll(rememberScrollState())
                 .background(MLinkColors.Gray50)
-                .padding(horizontal = MLinkSpacing.Large, vertical =MLinkSpacing.Small ),
+                .padding(horizontal = MLinkSpacing.Large, vertical = MLinkSpacing.Small),
             verticalArrangement = Arrangement.spacedBy(MLinkSpacing.Medium)
         ) {
             PaymentSummaryCard(
@@ -97,8 +92,6 @@ fun SharePaymentScreen(
                     onShareLink = { action(SharePaymentIntent.ShareLink) },
                 )
             }
-
-
 
             if (state.selectedMethod == ShareMethod.QR_CODE) {
                 QRCodeSharingCard(
@@ -159,8 +152,6 @@ private fun PaymentSummaryCard(
     }
 }
 
-
-
 @Composable
 private fun ShareMethodSelection(
     method: ShareMethod,
@@ -179,7 +170,7 @@ private fun ShareMethodSelection(
             method = ShareMethod.QR_CODE,
             title = "Share as QR code",
             subtitle = "Scan this QR code to make a payment",
-            icon  =QRCode(),
+            icon  = QRCode(),
             onClick = onSelectQR
         )
     )
@@ -197,9 +188,7 @@ private fun ShareMethodSelection(
             )
         }
     }
-
 }
-
 
 @Composable
 fun MLSelectableCard(
@@ -226,7 +215,6 @@ fun MLSelectableCard(
                 .padding(MLinkSpacing.XXSmall),
             verticalAlignment = Alignment.CenterVertically
         ) {
-
             Icon(
                 painter = iconPainter,
                 contentDescription = null,
@@ -262,10 +250,10 @@ private fun LinkSharingCard(
     Column(
         verticalArrangement = Arrangement.spacedBy(MLinkSpacing.Medium)
     ) {
-
         MLCard(
            /* backgroundColor = MLinkColors.Green50,
-            borderColor = MLinkColors.Green200*/){
+            borderColor = MLinkColors.Green200*/
+           ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -303,7 +291,7 @@ private fun LinkSharingCard(
                     ),
                     icon = {
                         Icon(
-                            painter =Copy(),
+                            painter = Copy(),
                             contentDescription = null,
                             modifier = Modifier.size(20.dp)
                         )
@@ -336,11 +324,10 @@ private fun QRCodeSharingCard(
     Column(
         verticalArrangement = Arrangement.spacedBy(MLinkSpacing.Medium)
     ) {
-
         MLCard(
           /*  backgroundColor = MLinkColors.Green50,
             borderColor = MLinkColors.Green200*/
-        ){
+        ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -361,7 +348,6 @@ private fun QRCodeSharingCard(
                         contentAlignment = Alignment.Center
                     ) {
                         when {
-
                             qrCodeBitmap != null -> {
                                 Image(
                                     bitmap = qrCodeBitmap,
@@ -401,7 +387,6 @@ private fun QRCodeSharingCard(
         }
     }
 }
-
 
 data class ShareMethodItem(
     val method: ShareMethod,

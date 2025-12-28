@@ -1,2 +1,1 @@
-package org.mypayment.gh.feature.share.data 
-
+package org.mypayment.gh.feature.share.data

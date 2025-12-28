@@ -1,11 +1,10 @@
 package org.mypayment.gh.feature.verification.data.mapper
 
-
 import com.mypayment.gh.core.network.mapper.Mapper
 import org.mypayment.gh.feature.verification.data.model.VerificationCodeResponse
 import org.mypayment.gh.feature.verification.domain.VerificationResultDomainModel
 
-class VerificationCodeResponseToDomainMapper (private val mapper: UserInfoResponseMapper) : VerificationCodeResponseMapper {
+class VerificationCodeResponseToDomainMapper(private val mapper: UserInfoResponseMapper) : VerificationCodeResponseMapper {
     override fun map(input: VerificationCodeResponse): VerificationResultDomainModel =
         VerificationResultDomainModel(
             userId = input.userId,
@@ -18,4 +17,3 @@ class VerificationCodeResponseToDomainMapper (private val mapper: UserInfoRespon
 }
 
 interface VerificationCodeResponseMapper : Mapper<VerificationCodeResponse, VerificationResultDomainModel>
-

@@ -49,4 +49,3 @@ class SendVerificationCodeUseCaseTest {
         assertEquals(error, result.error)
     }
 }
-

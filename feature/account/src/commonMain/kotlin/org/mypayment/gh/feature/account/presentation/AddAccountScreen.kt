@@ -45,7 +45,7 @@ fun AddAccountScreen(
                 .clickable(
                     interactionSource = interactionSource,
                     indication = null,
-                ){
+                ) {
                     focusManager.clearFocus()
                 }
         ) {
@@ -380,10 +380,11 @@ private fun AccountNumberEntryContent(
             )
         } else {
             Text(
-                text = if (accountType == AccountTypeSelection.BANK)
+                text = if (accountType == AccountTypeSelection.BANK) {
                     "Enter your bank account number"
-                else
-                    "Enter your mobile money number (e.g., 0241234567)",
+                } else {
+                    "Enter your mobile money number (e.g., 0241234567)"
+                },
                 style = MLinkTypography.BodySmall.copy(color = MLinkColors.Green100)
             )
         }

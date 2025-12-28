@@ -2,10 +2,8 @@ package org.mypayment.gh.feature.account.presentation
 
 import com.mypayment.gh.core.mvi.MviViewModel
 import com.mypayment.gh.core.network.BusinessException
-import org.mypayment.gh.feature.account.domain.model.Account
 import org.mypayment.gh.feature.account.domain.model.AccountType
 import org.mypayment.gh.feature.account.domain.usecase.AddAccountUseCase
-
 
 class AddAccountViewModel(
     private val addAccountUseCase: AddAccountUseCase
@@ -143,4 +141,3 @@ class AddAccountViewModel(
         postEffect(AddAccountEffect.ShowError(e.message ?: "Failed to add account"))
     }
 }
-

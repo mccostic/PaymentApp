@@ -1,6 +1,5 @@
 package org.mypayment.gh.feature.auth.data
 
-
 import com.mypayment.gh.core.network.ApiResult
 import com.mypayment.gh.core.network.TokenRepository
 import kotlinx.coroutines.delay

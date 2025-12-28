@@ -54,9 +54,9 @@ fun PhoneNumberScreen(
         effect.collect { effect ->
             when (effect) {
                 is PhoneNumberEffect.NavigateToVerification -> {
-                    action(PhoneNumberIntent.ShowDialog(message = "Verification code successfully sent to ${effect.phoneNumber}",title="Success"))
+                    action(PhoneNumberIntent.ShowDialog(message = "Verification code successfully sent to ${effect.phoneNumber}", title = "Success"))
 
-                    onNavigateToVerification(effect.phoneNumber,effect.requestId)
+                    onNavigateToVerification(effect.phoneNumber, effect.requestId)
                 }
             }
         }
@@ -70,7 +70,6 @@ fun PhoneNumberScreen(
                     // Show network error UI
                     print("Show network error UI")
                     action(PhoneNumberIntent.ShowDialog(message = "Network error"))
-
                 }
                 is CommonEffect.Toast -> {
                     // Show toast message
@@ -99,7 +98,6 @@ fun PhoneNumberScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-
                     .padding(MLinkSpacing.Large),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
@@ -188,7 +186,7 @@ fun PhoneNumberScreen(
 
     ErrorDialog(
         showDialog = state.showErrorDialog,
-        title = state.title?:"Sorry!",
+        title = state.title ?: "Sorry!",
         message = state.error ?: "Invalid credentials",
         onDismiss = { action(PhoneNumberIntent.HideDialog) }
     )

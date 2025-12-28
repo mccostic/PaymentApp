@@ -5,7 +5,7 @@ package org.mypayment.gh.feature.verification.presentation
  */
 sealed interface VerificationIntent {
     data class CodeChanged(val value: String) : VerificationIntent
-    data class Initialize(val phoneNumber: String,val requestId: String) : VerificationIntent
+    data class Initialize(val phoneNumber: String, val requestId: String) : VerificationIntent
     data object Submit : VerificationIntent
     data object ResendCode : VerificationIntent
     data object ClearError : VerificationIntent
@@ -24,8 +24,8 @@ data class VerificationState(
     val error: String? = null,
     val resendSuccess: Boolean = false,
     val attemptsRemaining: Int? = null,
-    val showErrorDialog: Boolean=false,
-    val title: String?=null
+    val showErrorDialog: Boolean = false,
+    val title: String? = null
 )
 
 /**
@@ -36,5 +36,3 @@ sealed interface VerificationEffect {
     data object NavigateToDashboard : VerificationEffect
     data class ShowResendSuccess(val message: String) : VerificationEffect
 }
-
-

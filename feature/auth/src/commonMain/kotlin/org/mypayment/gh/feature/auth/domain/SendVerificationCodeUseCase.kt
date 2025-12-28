@@ -6,7 +6,7 @@ class SendVerificationCodeImpl(
     private val repo: PhoneVerificationRepository
 ) : SendVerificationCodeUseCase {
     override suspend operator fun invoke(phoneNumber: String): ApiResult<SendVerificationCodeDomainModel?> =
-        repo.sendVerificationCode(phoneNumber=phoneNumber)
+        repo.sendVerificationCode(phoneNumber = phoneNumber)
 }
 
 /**
@@ -16,6 +16,3 @@ class SendVerificationCodeImpl(
 fun interface SendVerificationCodeUseCase {
     suspend operator fun invoke(phoneNumber: String): ApiResult<SendVerificationCodeDomainModel?>
 }
-
-
-

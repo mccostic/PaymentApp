@@ -1,6 +1,5 @@
 package org.mypayment.gh.feature.share.domain.usecase
 
-
 expect class QRCodeGenerator() {
     fun generate(
         data: String,

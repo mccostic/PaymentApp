@@ -2,13 +2,12 @@ package org.mypayment.gh.feature.account
 
 import androidx.compose.ui.graphics.Color
 import app.cash.turbine.test
-import com.mypayment.gh.core.network.ApiError
-import com.mypayment.gh.core.network.AppException
 import kotlinx.coroutines.test.runTest
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
+import org.mypayment.gh.feature.account.di.testDashboardModule
 import org.mypayment.gh.feature.account.domain.AccountRepository
 import org.mypayment.gh.feature.account.domain.model.AccountType
 import org.mypayment.gh.feature.account.domain.usecase.AddAccountUseCase
@@ -17,13 +16,11 @@ import org.mypayment.gh.feature.account.presentation.AddAccountEffect
 import org.mypayment.gh.feature.account.presentation.AddAccountIntent
 import org.mypayment.gh.feature.account.presentation.AddAccountViewModel
 import org.mypayment.gh.feature.account.presentation.Provider
-import org.mypayment.gh.feature.account.di.testDashboardModule
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -96,8 +93,6 @@ class AddAccountViewModelTest : KoinComponent {
             assertFalse(viewModel.state.value.showProviderSheet)
             assertNull(viewModel.state.value.error)
         }
-
-
     }
 
     @Test
@@ -123,12 +118,10 @@ class AddAccountViewModelTest : KoinComponent {
             assertEquals("123456789012345", state.accountNumber)
             assertEquals(15, state.accountNumber.length)
         }
-
     }
 
     @Test
     fun `SubmitAccount shows error when no provider selected`() = runTest {
-
         viewModel.state.test {
             // When
             awaitItem()
@@ -148,7 +141,6 @@ class AddAccountViewModelTest : KoinComponent {
         viewModel.sendIntent(AddAccountIntent.SelectAccountType(AccountTypeSelection.MOBILE_MONEY))
         viewModel.sendIntent(AddAccountIntent.SelectProvider(provider))
         viewModel.sendIntent(AddAccountIntent.UpdateAccountNumber("123"))
-
 
         viewModel.state.test {
             awaitItem()
@@ -232,7 +224,6 @@ class AddAccountViewModelTest : KoinComponent {
             // Then
             assertTrue(state.showProviderSheet)
         }
-
     }
 
     @Test
@@ -257,9 +248,6 @@ class AddAccountViewModelTest : KoinComponent {
             // Then
             assertTrue(state.showAccountTypeSheet)
         }
-
-
-
     }
 
     @Test
