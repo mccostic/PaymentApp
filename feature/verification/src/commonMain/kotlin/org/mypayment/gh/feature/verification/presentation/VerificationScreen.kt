@@ -43,6 +43,7 @@ import kotlinx.coroutines.flow.Flow
  *     action: (PhoneNumberIntent) -> Unit = {},
  */
 
+@Suppress("unused")
 @Composable
 fun VerificationScreen(
     state: VerificationState,
@@ -78,6 +79,9 @@ fun VerificationScreen(
             when (commonEffect) {
                 is CommonEffect.NetworkIssue -> {
                     // Show network error
+                }
+                is CommonEffect.ServerIssue -> {
+                    // Show server error
                 }
                 else -> {}
             }

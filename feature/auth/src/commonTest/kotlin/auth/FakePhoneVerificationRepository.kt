@@ -11,7 +11,5 @@ class FakePhoneVerificationRepository : PhoneVerificationRepository {
 
     override suspend fun sendVerificationCode(
         phoneNumber: String
-    ): ApiResult<SendVerificationCodeDomainModel?> {
-        return result
-    }
+    ): ApiResult<SendVerificationCodeDomainModel?> = result
 }

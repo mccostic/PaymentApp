@@ -1,5 +1,11 @@
 package org.mypayment.gh.feature.share.data
 
+import com.mypayment.gh.core.mvi.util.AppConstants.HALF_A_SECOND
+import com.mypayment.gh.core.mvi.util.AppConstants.MONEY_LINK
+import com.mypayment.gh.core.mvi.util.AppConstants.NINE
+import com.mypayment.gh.core.mvi.util.AppConstants.ONE
+import com.mypayment.gh.core.mvi.util.AppConstants.ONE_SECOND
+import com.mypayment.gh.core.mvi.util.AppConstants.REQ_ID_ACCEPTED_CHARACTERS
 import com.mypayment.gh.core.network.ApiResult
 import com.mypayment.gh.core.network.AppException
 import kotlinx.coroutines.delay
@@ -14,7 +20,7 @@ class MockPaymentRequestRepository : PaymentRequestRepository {
     private val paymentRequests = mutableMapOf<String, PaymentRequest>()
 
     override suspend fun getPaymentRequest(id: String): ApiResult<PaymentRequest> {
-        delay(500)
+        delay(HALF_A_SECOND)
 
         val request = paymentRequests[id]
         return if (request != null) {
@@ -30,10 +36,10 @@ class MockPaymentRequestRepository : PaymentRequestRepository {
         allowPayerAmount: Boolean,
         description: String
     ): ApiResult<PaymentRequest> {
-        delay(1000)
+        delay(ONE_SECOND)
 
         val requestId = generateRequestId()
-        val paymentLink = "https://moneylink.app/pay/$requestId"
+        val paymentLink = "${MONEY_LINK}/$requestId"
 
         val mockAccount = Account(
             id = accountId,
@@ -58,10 +64,7 @@ class MockPaymentRequestRepository : PaymentRequestRepository {
         return ApiResult.Success(paymentRequest)
     }
 
-    private fun generateRequestId(): String {
-        val chars = "abcdefghijklmnopqrstuvwxyz0123456789"
-        return (1..9)
-            .map { chars[Random.nextInt(chars.length)] }
-            .joinToString("")
-    }
+    private fun generateRequestId() = (ONE..NINE)
+        .map { REQ_ID_ACCEPTED_CHARACTERS[Random.nextInt(REQ_ID_ACCEPTED_CHARACTERS.length)] }
+        .joinToString("")
 }

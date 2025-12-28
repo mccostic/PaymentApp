@@ -7,6 +7,7 @@ import androidx.core.graphics.set
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
+import com.mypayment.gh.core.mvi.util.AppConstants.HUNDRED
 import java.io.ByteArrayOutputStream
 
 actual class QRCodeGenerator actual constructor() {
@@ -36,7 +37,7 @@ actual class QRCodeGenerator actual constructor() {
         }
 
         val stream = ByteArrayOutputStream()
-        bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream)
+        bitmap.compress(Bitmap.CompressFormat.PNG, HUNDRED, stream)
         return stream.toByteArray()
     }
 

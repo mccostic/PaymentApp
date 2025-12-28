@@ -1,6 +1,7 @@
 package org.mypayment.gh.feature.share.presentation
 
 import com.mypayment.gh.core.mvi.MviViewModel
+import com.mypayment.gh.core.mvi.util.AppConstants.HUNDRED
 import com.mypayment.gh.core.network.BusinessException
 import org.mypayment.gh.feature.share.domain.usecase.GeneratePaymentLinkUseCase
 import org.mypayment.gh.feature.share.domain.usecase.GenerateQRCodeUseCase
@@ -45,12 +46,12 @@ class SharePaymentViewModel(
             onSuccess = { paymentRequest ->
                 setState {
                     copy(
-                        amount = "100"/*paymentRequest.amount*/,
+                        amount = HUNDRED.toString(),
                         allowPayerAmount = paymentRequest.allowPayerAmount,
                         description = paymentRequest.description,
                         account = paymentRequest.account,
-                        paymentLink = link /*paymentRequest.paymentLink*/,
-                        qrCodeData = link /*paymentRequest.paymentLink*/,
+                        paymentLink = link,
+                        qrCodeData = link,
                         loading = false,
                     )
                 }

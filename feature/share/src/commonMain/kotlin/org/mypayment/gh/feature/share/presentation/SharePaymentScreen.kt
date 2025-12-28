@@ -2,22 +2,50 @@ package org.mypayment.gh.feature.share.presentation
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.mypayment.gh.core.designsystem.*
+import com.mypayment.gh.core.designsystem.MLCard
+import com.mypayment.gh.core.designsystem.MLHorizontalDivider
+import com.mypayment.gh.core.designsystem.MLPrimaryButton
+import com.mypayment.gh.core.designsystem.MLSecondaryButton
+import com.mypayment.gh.core.designsystem.MLinkColors
+import com.mypayment.gh.core.designsystem.MLinkIcons
 import com.mypayment.gh.core.designsystem.MLinkIcons.Copy
 import com.mypayment.gh.core.designsystem.MLinkIcons.QRCode
 import com.mypayment.gh.core.designsystem.MLinkIcons.Send
+import com.mypayment.gh.core.designsystem.MLinkShapes
+import com.mypayment.gh.core.designsystem.MLinkSpacing
+import com.mypayment.gh.core.designsystem.MLinkTypography
 import com.mypayment.gh.core.mvi.CommonEffect
 import kotlinx.coroutines.flow.Flow
 
@@ -314,6 +342,7 @@ private fun LinkSharingCard(
     }
 }
 
+@Suppress("unused")
 @Composable
 private fun QRCodeSharingCard(
     qrCodeBitmap: ImageBitmap?,
@@ -347,15 +376,14 @@ private fun QRCodeSharingCard(
                             .padding(MLinkSpacing.Large),
                         contentAlignment = Alignment.Center
                     ) {
-                        when {
-                            qrCodeBitmap != null -> {
-                                Image(
-                                    bitmap = qrCodeBitmap,
-                                    contentDescription = "QR Code",
-                                    modifier = Modifier.fillMaxSize()
-                                )
-                            }
-                            else ->  CircularProgressIndicator(
+                        if (qrCodeBitmap != null) {
+                            Image(
+                                bitmap = qrCodeBitmap,
+                                contentDescription = "QR Code",
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        } else {
+                            CircularProgressIndicator(
                                 modifier = Modifier.size(48.dp),
                                 color = MLinkColors.Green500
                             )

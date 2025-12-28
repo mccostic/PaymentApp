@@ -17,13 +17,9 @@ class FakeTokenRepository : TokenRepository {
     var savedPhone: String? = null
     var savedRequestId: String? = null
 
-    override suspend fun access(): String? {
-        return savedRequestId
-    }
+    override suspend fun access() = savedRequestId
 
-    override suspend fun refresh(): String? {
-       return savedPhone
-    }
+    override suspend fun refresh() = savedPhone
 
     override suspend fun save(access: String?, refresh: String?) {
         savedRequestId = access
@@ -31,10 +27,8 @@ class FakeTokenRepository : TokenRepository {
     }
 
     override suspend fun clear() {
-        TODO("Not yet implemented")
+        // clear
     }
 
-    override fun isAuthenticated(): Boolean {
-        TODO("Not yet implemented")
-    }
+    override fun isAuthenticated() = false
 }

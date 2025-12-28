@@ -1,4 +1,5 @@
 package auth
+
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.mypayment.gh.feature.auth.presentation.PhoneNumberEffect

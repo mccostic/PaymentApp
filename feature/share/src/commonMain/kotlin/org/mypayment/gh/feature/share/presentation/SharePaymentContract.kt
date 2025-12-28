@@ -48,9 +48,7 @@ sealed interface SharePaymentEffect {
             return qrCodeBitmap.contentEquals(other.qrCodeBitmap)
         }
 
-        override fun hashCode(): Int {
-            return qrCodeBitmap.contentHashCode()
-        }
+        override fun hashCode() = qrCodeBitmap.contentHashCode()
     }
 
     data class ShareImage(val qrCodeBitmap: ByteArray) : SharePaymentEffect {
@@ -63,8 +61,6 @@ sealed interface SharePaymentEffect {
             return qrCodeBitmap.contentEquals(other.qrCodeBitmap)
         }
 
-        override fun hashCode(): Int {
-            return qrCodeBitmap.contentHashCode()
-        }
+        override fun hashCode() = qrCodeBitmap.contentHashCode()
     }
 }

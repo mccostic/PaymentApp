@@ -1,5 +1,8 @@
 package org.mypayment.gh.feature.account.data
 
+import com.mypayment.gh.core.mvi.util.AppConstants.FOUR
+import com.mypayment.gh.core.mvi.util.AppConstants.HALF_A_SECOND
+import com.mypayment.gh.core.mvi.util.AppConstants.ONE_SECOND
 import com.mypayment.gh.core.network.ApiResult
 import org.mypayment.gh.feature.account.domain.AccountRepository
 import org.mypayment.gh.feature.account.domain.model.Account
@@ -28,7 +31,7 @@ class MockAccountRepository : AccountRepository {
     )
 
     override suspend fun getAccounts(): ApiResult<List<Account>> {
-        kotlinx.coroutines.delay(500) // Simulate network delay
+        kotlinx.coroutines.delay(HALF_A_SECOND) // Simulate network delay
         return ApiResult.Success(accounts.toList())
     }
 
@@ -38,7 +41,7 @@ class MockAccountRepository : AccountRepository {
         providerId: String,
         accountNumber: String
     ): ApiResult<Account> {
-        kotlinx.coroutines.delay(1000) // Simulate network delay
+        kotlinx.coroutines.delay(ONE_SECOND) // Simulate network delay
 
         val providerName = getProviderName(providerId)
         val newAccount = Account(
@@ -47,7 +50,7 @@ class MockAccountRepository : AccountRepository {
             type = accountType,
             providerId = providerId,
             providerName = providerName,
-            displayName = "$providerName ${accountNumber.takeLast(4)}"
+            displayName = "$providerName ${accountNumber.takeLast(FOUR)}"
         )
 
         accounts.add(newAccount)
@@ -59,33 +62,30 @@ class MockAccountRepository : AccountRepository {
         return ApiResult.Success(Unit)
     }
 
-    private fun getProviderName(providerId: String): String {
-        return when (providerId) {
-            "mtn" -> "MTN"
-            "telecel" -> "TEL"
-            "airteltigo" -> "AIRTEL"
-            "gcb" -> "GCB"
-            "zenith" -> "ZEN"
-            "cal" -> "CAL"
-            "stanbic" -> "STAN"
-            "fidelity" -> "FID"
-            "ecobank" -> "ECO"
-            else -> providerId
-        }
+    private fun getProviderName(providerId: String) = when (providerId) {
+        "mtn" -> "MTN"
+        "telecel" -> "TEL"
+        "airteltigo" -> "AIRTEL"
+        "gcb" -> "GCB"
+        "zenith" -> "ZEN"
+        "cal" -> "CAL"
+        "stanbic" -> "STAN"
+        "fidelity" -> "FID"
+        "ecobank" -> "ECO"
+        else -> providerId
     }
 
-    private fun getProviderNameOld(providerId: String): String {
-        return when (providerId) {
-            "mtn" -> "MTN Mobile Money"
-            "telecel" -> "Telecel Cash"
-            "airteltigo" -> "AirtelTigo Money"
-            "gcb" -> "GCB Bank"
-            "zenith" -> "Zenith Bank"
-            "cal" -> "CAL Bank"
-            "stanbic" -> "Stanbic Bank"
-            "fidelity" -> "Fidelity Bank"
-            "ecobank" -> "Ecobank Ghana"
-            else -> providerId
-        }
+    @Suppress("unused")
+    private fun getProviderNameOld(providerId: String) = when (providerId) {
+        "mtn" -> "MTN Mobile Money"
+        "telecel" -> "Telecel Cash"
+        "airteltigo" -> "AirtelTigo Money"
+        "gcb" -> "GCB Bank"
+        "zenith" -> "Zenith Bank"
+        "cal" -> "CAL Bank"
+        "stanbic" -> "Stanbic Bank"
+        "fidelity" -> "Fidelity Bank"
+        "ecobank" -> "Ecobank Ghana"
+        else -> providerId
     }
 }

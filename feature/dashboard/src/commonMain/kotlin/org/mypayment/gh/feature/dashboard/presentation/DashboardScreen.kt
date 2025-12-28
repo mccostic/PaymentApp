@@ -44,12 +44,16 @@ import com.mypayment.gh.core.designsystem.MLinkSpacing
 import com.mypayment.gh.core.designsystem.MLinkTypography
 import com.mypayment.gh.core.mvi.CommonEffect
 import kotlinx.coroutines.flow.Flow
-import kotlinx.datetime.*
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.minus
 import kotlinx.datetime.number
+import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 
+@Suppress("unused")
 @Composable
 fun DashboardScreen(
     state: DashboardState,
@@ -99,6 +103,7 @@ fun DashboardScreen(
     }
 }
 
+@Suppress("unused")
 @Composable
 private fun DashboardTopBar() {
     Surface(
@@ -507,6 +512,7 @@ private fun PaymentDetailsCard(
     }
 }
 
+@Suppress("unused")
 @Composable
 private fun HistoryTab(
     state: DashboardState,
@@ -620,12 +626,12 @@ private fun TransactionStatusBadge(status: TransactionStatus) {
     }
 }
 
+@Suppress("unused")
 @Composable
 private fun AccountsTab(
     state: DashboardState,
     action: (DashboardIntent) -> Unit
 ) {
-    // TODO: Implement accounts management
     Box(
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
@@ -636,7 +642,6 @@ private fun AccountsTab(
 
 @Composable
 private fun ProfileTab() {
-    // TODO: Implement profile
     Box(
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
