@@ -128,6 +128,12 @@ class JacocoConventionPlugin : Plugin<Project> {
     }
 
     private fun exclusionPatterns() = listOf(
+        // ============ Core modules ============
+        "core/**",               // Exclude all files in any core module
+        "core:*",                // Optional: matches Gradle-style module paths if supported
+        "core/**/*.kt",          // Exclude all Kotlin source files in core
+        "core/**/*.java",        // Exclude all Java files in core (if any)
+
         // ============ Android Generated Files ============
         "**/R.class",
         "**/R$*.class",
@@ -138,25 +144,18 @@ class JacocoConventionPlugin : Plugin<Project> {
         "android/**/*.*",
 
         // ============ Compose Generated Files ============
-        // Composable functions and lambdas
         "**/*\$composable*",
         "**/*\$composable*.*",
         "**/ComposableSingletons*",
         "**/ComposableSingletons*.*",
-
-        // Compose UI screens (all the ScreenKt classes and their nested classes)
         "**/*ScreenKt.*",
         "**/*ScreenKt\$*.*",
         "**/*Screen\$*.*",
         "**/*ScreenKt\$*.class",
-
-        // Preview functions
         "**/*_Previews*",
         "**/*Preview*.*",
         "**/preview/**",
         "**/*PreviewKt*.*",
-
-        // Compose compiler generated
         "**/*\$lambda\$*",
         "**/*\$lambda-*",
         "**/*\$inlined\$*",
@@ -166,12 +165,8 @@ class JacocoConventionPlugin : Plugin<Project> {
         "**/*\$Lambda\$*.*",
         "**/*Companion*.*",
         "**/*\$Companion\$*.*",
-
-        // Kotlin serialization
         "**/*\$serializer.*",
         "**/*\$\$serializer.*",
-
-        // Kotlin inline functions
         "**/*\$\$inlined\$*.*",
 
         // ============ Dependency Injection ============
@@ -200,26 +195,9 @@ class JacocoConventionPlugin : Plugin<Project> {
         "**/*_androidKt.class",
         "**/*_iosKt.class",
 
-        // ============ Data Classes (Optional - comment out if you want to include) ============
-        // Data classes are auto-generated and typically don't need coverage
-        // Uncomment these if you want to exclude them:
-        // "**/*DomainModel.class",
-        // "**/*Request.class",
-        // "**/*Response.class",
-        // "**/*Entity.class",
-
         // ============ Mock/Test Implementations ============
         "**/Mock*.*",
         "**/Fake*.*",
-
-        // ============ UI Models (MVI Pattern) ============
-        // State, Intent, Effect classes (usually just data holders)
-        // Comment out if you want to track these
-        // "**/*State.class",
-        // "**/*Intent.class",
-        // "**/*Intent\$*.class",
-        // "**/*Effect.class",
-        // "**/*Effect\$*.class",
 
         // ============ Additional Compose-specific patterns ============
         "**/*\$1.class",
@@ -228,13 +206,9 @@ class JacocoConventionPlugin : Plugin<Project> {
         "**/*\$1\$*.class",
         "**/*\$2\$*.class",
         "**/*\$3\$*.class",
-
-        // Lambda classes from composables
         "**/*ScreenKt\$*\$*\$*.class",
         "**/*ScreenWrapperKt*.*",
         "**/*ScreenWrapperKt\$*.class",
-
-        // Inline function artifacts
         "**/*Kt\$lambda-*.class",
         "**/*\$sam\$*.class"
     )

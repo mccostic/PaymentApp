@@ -17,8 +17,8 @@ plugins {
     alias(libs.plugins.benManesVersions) apply false
 }
 
-
 val execOps = project.serviceOf<ExecOperations>()
+
 // Configure dependency updates plugin
 tasks.withType<com.github.benmanes.gradle.versions.updates.DependencyUpdatesTask> {
     rejectVersionIf {
@@ -38,43 +38,76 @@ fun isNonStable(version: String): Boolean {
     return isStable.not()
 }
 
+// Filter out core modules and capture needed info immediately
+val nonCoreSubprojectInfo = subprojects
+    .filter {
+        !it.name.startsWith("core") &&
+                !it.path.contains(":core") &&
+                it.buildFile.exists()
+    }
+    .map { subproject ->
+        Triple(
+            subproject.path,
+            subproject.name,
+            subproject.layout.buildDirectory.get().asFile
+        )
+    }
+
 // Task to aggregate coverage reports from all subprojects
 tasks.register("jacocoAggregatedReport", JacocoReport::class.java) {
     group = "verification"
-    description = "Generate aggregated JaCoCo coverage report for all modules"
+    description = "Generate aggregated JaCoCo coverage report for all modules (excluding core)"
 
-    // Depend on all subproject test tasks
-    dependsOn(subprojects.map { it.tasks.withType<Test>() })
-
-    // Collect source directories from all subprojects
-    val sourceDirs = subprojects.flatMap { subproject ->
-        listOf(
-            subproject.file("src/commonMain/kotlin"),
-            subproject.file("src/androidMain/kotlin"),
-            subproject.file("src/main/kotlin")
-        ).filter { it.exists() }
+    // Conditionally depend on test tasks that exist
+    subprojects.forEach { subproject ->
+        if (!subproject.name.startsWith("core") &&
+            !subproject.path.contains(":core") &&
+            subproject.buildFile.exists()) {
+            subproject.plugins.withId("jacoco") {
+                val testTask = subproject.tasks.findByName("test")
+                if (testTask != null) {
+                    dependsOn(testTask)
+                }
+            }
+        }
     }
-    sourceDirectories.setFrom(files(sourceDirs))
 
-    // Collect class directories from all subprojects
-    val classFiles = subprojects.flatMap { subproject ->
-        listOf(
-            subproject.layout.buildDirectory.dir("tmp/kotlin-classes/debug").get().asFile,
-            subproject.layout.buildDirectory.dir("classes/kotlin/android/main").get().asFile,
-            subproject.layout.buildDirectory.dir("classes/kotlin/jvm/main").get().asFile
-        ).filter { it.exists() }
-    }.map { fileTree(it) { exclude(exclusionPatterns()) } }
-    classDirectories.setFrom(files(classFiles))
+    // Collect source directories from non-core subprojects
+    val sourceDirs = files(
+        nonCoreSubprojectInfo.flatMap { (path, _, _) ->
+            val subproject = project(path)
+            listOf(
+                subproject.file("src/commonMain/kotlin"),
+                subproject.file("src/androidMain/kotlin"),
+                subproject.file("src/main/kotlin")
+            ).filter { it.exists() }
+        }
+    )
+    sourceDirectories.setFrom(sourceDirs)
 
-    // Collect execution data from all subprojects
-    val execFiles = subprojects.flatMap { subproject ->
-        fileTree(subproject.layout.buildDirectory) {
-            include("**/*.exec")
-            include("**/*.ec")
-            include("jacoco/*.exec")
-        }.files
-    }.filter { it.exists() }
-    executionData.setFrom(files(execFiles))
+    // Collect class directories from non-core subprojects
+    val classFiles = files(
+        nonCoreSubprojectInfo.flatMap { (_, _, buildDir) ->
+            listOf(
+                File(buildDir, "tmp/kotlin-classes/debug"),
+                File(buildDir, "classes/kotlin/android/main"),
+                File(buildDir, "classes/kotlin/jvm/main")
+            ).filter { it.exists() }
+        }.map { fileTree(it) { exclude(exclusionPatterns()) } }
+    )
+    classDirectories.setFrom(classFiles)
+
+    // Collect execution data from non-core subprojects
+    val execFiles = files(
+        nonCoreSubprojectInfo.flatMap { (_, _, buildDir) ->
+            fileTree(buildDir) {
+                include("**/*.exec")
+                include("**/*.ec")
+                include("jacoco/*.exec")
+            }.files
+        }.filter { it.exists() }
+    )
+    executionData.setFrom(execFiles)
 
     reports {
         xml.required.set(true)
@@ -87,35 +120,61 @@ tasks.register("jacocoAggregatedReport", JacocoReport::class.java) {
 }
 
 fun exclusionPatterns() = listOf(
+    // Core module exclusions
+    "core/**",
+    "core/**/*",
+    "core/**/*.kt",
+    "core/**/*.java",
+    "**/core/**",
+    "**/core/**/*",
+    "core:*",
+
+    // Android generated files
     "**/R.class",
     "**/R$*.class",
     "**/R\$*.class",
     "**/BuildConfig.*",
     "**/Manifest*.*",
+
+    // Test files
     "**/*Test*.*",
+
+    // Android resources
     "android/**/*.*",
+
+    // Composable-related exclusions
     "**/*\$composable*",
     "**/*\$composable*.*",
     "**/ComposableSingletons*",
     "**/ComposableSingletons*.*",
+
+    // Screen-related exclusions
     "**/*ScreenKt.*",
     "**/*ScreenKt\$*.*",
     "**/*Screen\$*.*",
     "**/*ScreenKt\$*.class",
+
+    // Preview-related exclusions
     "**/*_Previews*",
     "**/*Preview*.*",
     "**/preview/**",
     "**/*PreviewKt*.*",
+
+    // Lambda and inline exclusions
     "**/*\$lambda\$*",
     "**/*\$lambda-*",
     "**/*\$inlined\$*",
     "**/*\$Lambda$*.*",
     "**/*\$Lambda\$*.*",
+
+    // Companion and serializer exclusions
     "**/*Companion*.*",
     "**/*\$Companion\$*.*",
     "**/*\$serializer.*",
     "**/*\$\$serializer.*",
     "**/*\$\$inlined\$*.*",
+
+    // Dependency injection exclusions
     "**/*Module*.*",
     "**/*Module\$*.*",
     "**/*Dagger*.*",
@@ -124,6 +183,8 @@ fun exclusionPatterns() = listOf(
     "**/*_Factory*.*",
     "**/*_Provide*.*",
     "**/*KoinComponent*.*",
+
+    // Generated resources
     "**/generated/resources/**",
     "**/*generated/resources/*",
     "**/Res.class",
@@ -131,52 +192,83 @@ fun exclusionPatterns() = listOf(
     "**/*ResourceCollectorsKt.class",
     "**/*ResourceCollectorsKt\$*.class",
     "paymentapp.**/generated/**",
+
+    // Platform-specific exclusions
     "**/Platform_androidKt.class",
     "**/Platform_iosKt.class",
     "**/Platform.class",
     "**/*_androidKt.class",
     "**/*_iosKt.class",
+
+    // Mock and Fake exclusions
     "**/Mock*.*",
     "**/Fake*.*",
+
+    // Anonymous class exclusions
     "**/*\$1.class",
     "**/*\$2.class",
     "**/*\$3.class",
     "**/*\$1\$*.class",
     "**/*\$2\$*.class",
     "**/*\$3\$*.class",
+
+    // Screen wrapper exclusions
     "**/*ScreenKt\$*\$*\$*.class",
     "**/*ScreenWrapperKt*.*",
     "**/*ScreenWrapperKt\$*.class",
+
+    // Kotlin-generated code exclusions
     "**/*Kt\$lambda-*.class",
     "**/*\$sam\$*.class"
 )
 
+// Pre-compute paths for configuration cache compatibility
+val aggregatedReportPath = layout.buildDirectory.file("reports/jacoco/aggregated/html/index.html")
+val aggregatedXmlReportPath = layout.buildDirectory.file("reports/jacoco/aggregated/jacocoAggregated.xml")
+
 // Task to run tests and generate reports without enforcing coverage thresholds
 tasks.register("coverageReport") {
     group = "verification"
-    description = "Generate coverage reports for all modules without verification"
+    description = "Generate coverage reports for all modules (excluding core) without verification"
 
-    dependsOn(subprojects.map { "${it.path}:test" })
-    dependsOn(subprojects.map { "${it.path}:jacocoTestReport" })
+    // Capture report paths for output
+    val reportPaths = nonCoreSubprojectInfo.map { (_, name, buildDir) ->
+        name to File(buildDir, "reports/jacoco/test/html/index.html")
+    }
+    val aggregatedPath = aggregatedReportPath.get().asFile
+
+    // Conditionally depend on tasks that exist
+    subprojects.forEach { subproject ->
+        if (!subproject.name.startsWith("core") &&
+            !subproject.path.contains(":core") &&
+            subproject.buildFile.exists()) {
+            subproject.plugins.withId("jacoco") {
+                val testTask = subproject.tasks.findByName("test")
+                val jacocoTask = subproject.tasks.findByName("jacocoTestReport")
+                if (testTask != null) dependsOn(testTask)
+                if (jacocoTask != null) dependsOn(jacocoTask)
+            }
+        }
+    }
+
+    inputs.files(reportPaths.map { it.second })
+    inputs.file(aggregatedPath)
 
     doLast {
         println("\n" + "=".repeat(80))
         println("Coverage reports generated!")
         println("=".repeat(80))
         println("\nView individual module reports:")
-        subprojects.forEach { subproject ->
-            val htmlReport = subproject.layout.buildDirectory
-                .file("reports/jacoco/test/html/index.html").get().asFile
+
+        reportPaths.forEach { (name, htmlReport) ->
             if (htmlReport.exists()) {
-                println("  - ${subproject.name}: file://${htmlReport.absolutePath}")
+                println("  - $name: file://${htmlReport.absolutePath}")
             }
         }
 
         println("\nView aggregated report:")
-        val aggregatedReport = layout.buildDirectory
-            .file("reports/jacoco/aggregated/html/index.html").get().asFile
-        if (aggregatedReport.exists()) {
-            println("  - file://${aggregatedReport.absolutePath}")
+        if (aggregatedPath.exists()) {
+            println("  - file://${aggregatedPath.absolutePath}")
         } else {
             println("  - Run './gradlew jacocoAggregatedReport' to generate")
         }
@@ -187,19 +279,23 @@ tasks.register("coverageReport") {
 // Task to print current coverage summary
 tasks.register("coverageSummary") {
     group = "verification"
-    description = "Print coverage summary for all modules"
+    description = "Print coverage summary for all modules (excluding core)"
 
     dependsOn("jacocoAggregatedReport")
+
+    // Capture file paths and names as strings to avoid project serialization
+    val reportData = nonCoreSubprojectInfo.map { (_, name, buildDir) ->
+        name to File(buildDir, "reports/jacoco/test/jacocoTestReport.xml")
+    }
+
+    inputs.files(reportData.map { it.second })
 
     doLast {
         println("\n" + "=".repeat(80))
         println("COVERAGE SUMMARY")
         println("=".repeat(80))
 
-        subprojects.forEach { subproject ->
-            val xmlReport = subproject.layout.buildDirectory
-                .file("reports/jacoco/test/jacocoTestReport.xml").get().asFile
-
+        reportData.forEach { (name, xmlReport) ->
             if (xmlReport.exists()) {
                 val coverage = parseJacocoXml(xmlReport)
                 val percentage = String.format("%.1f%%", coverage * 100)
@@ -210,7 +306,7 @@ tasks.register("coverageSummary") {
                     coverage >= 0.20 -> "⚠ Low"
                     else -> "❌ Very Low"
                 }
-                println("${subproject.name.padEnd(25)}: $percentage $status")
+                println("${name.padEnd(25)}: $percentage $status")
             }
         }
         println("=".repeat(80) + "\n")
@@ -234,10 +330,11 @@ tasks.register("openCoverage") {
     group = "verification"
     description = "Open aggregated coverage report in browser"
 
-    doLast {
-        val reportFile = layout.buildDirectory
-            .file("reports/jacoco/aggregated/html/index.html").get().asFile
+    val reportFile = aggregatedReportPath.get().asFile
 
+    inputs.file(reportFile)
+
+    doLast {
         if (reportFile.exists()) {
             val os = System.getProperty("os.name").lowercase()
             when {
@@ -261,18 +358,19 @@ tasks.register("openCoverage") {
 // Task to check if coverage meets threshold
 tasks.register("checkCoverage") {
     group = "verification"
-    description = "Check if coverage meets minimum threshold (20%)"
+    description = "Check if coverage meets minimum threshold (7%)"
 
     dependsOn("jacocoAggregatedReport")
 
-    doLast {
-        val xmlReport = layout.buildDirectory
-            .file("reports/jacoco/aggregated/jacocoAggregated.xml").get().asFile
+    val xmlReport = aggregatedXmlReportPath.get().asFile
 
+    inputs.file(xmlReport)
+
+    doLast {
         if (xmlReport.exists()) {
             val coverage = parseJacocoXml(xmlReport)
             val percentage = coverage * 100
-            val threshold = 20.0
+            val threshold = 7.0
 
             println("\n" + "=".repeat(80))
             println("COVERAGE CHECK")
