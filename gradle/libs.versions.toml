@@ -28,6 +28,7 @@ koin = "4.1.1"
 kotlinx-datetime = "0.7.1"
 turbine = "1.2.1"
 skiko = "0.9.37.3"
+versions = "0.53.0"
 
 
 [libraries]
@@ -39,7 +40,6 @@ coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", ve
 koin-test = { module = "io.insert-koin:koin-test", version.ref = "koin" }
 turbine = { module = "app.cash.turbine:turbine", version.ref = "turbine" }
 kotlin-test-annotations-common = { module = "org.jetbrains.kotlin:kotlin-test-annotations-common", version.ref = "kotlin" }
-
 skiko = { module = "org.jetbrains.skiko:skiko", version.ref = "skiko" }
 junit = { module = "junit:junit", version.ref = "junit" }
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "androidx-core" }
@@ -92,3 +92,4 @@ androidLint = { id = "com.android.lint", version.ref = "agp" }
 kotlinxSerialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }
 kmpFeature = { id = "com.dovoh.convention.kmp-feature", version.ref = "kmp-feature" }
+benManesVersions = { id = "com.github.ben-manes.versions", version.ref = "versions" }

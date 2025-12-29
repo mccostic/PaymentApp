@@ -16,7 +16,5 @@ class FakeSendVerificationCodeUseCase : SendVerificationCodeUseCase {
 
     override suspend fun invoke(
         phoneNumber: String
-    ): ApiResult<SendVerificationCodeDomainModel?> {
-        return result
-    }
+    ): ApiResult<SendVerificationCodeDomainModel?> = result
 }

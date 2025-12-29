@@ -2,12 +2,13 @@ package org.mypayment.gh.feature.share.domain.usecase
 
 import android.graphics.Bitmap
 import android.graphics.Color
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.set
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
+import com.mypayment.gh.core.mvi.util.AppConstants.HUNDRED
 import java.io.ByteArrayOutputStream
-import androidx.core.graphics.createBitmap
-import androidx.core.graphics.set
 
 actual class QRCodeGenerator actual constructor() {
     actual fun generate(
@@ -36,7 +37,7 @@ actual class QRCodeGenerator actual constructor() {
         }
 
         val stream = ByteArrayOutputStream()
-        bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream)
+        bitmap.compress(Bitmap.CompressFormat.PNG, HUNDRED, stream)
         return stream.toByteArray()
     }
 

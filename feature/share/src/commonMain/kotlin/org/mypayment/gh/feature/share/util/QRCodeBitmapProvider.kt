@@ -1,6 +1,5 @@
 package org.mypayment.gh.feature.share.util
 
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.graphics.ImageBitmap
 
 interface QRCodeBitmapProvider {
@@ -15,19 +14,17 @@ class QRCodeBitmapProviderImpl : QRCodeBitmapProvider {
     override fun setQRCodeBitmap(bytes: ByteArray) {
         qrCodeBytes = bytes
         val platformImage = platformImageFromByteArray(bytes)
-        println("setQRCodeBitmap:${platformImage}}")
+        println("setQRCodeBitmap:$platformImage}")
         println("platformImage?.toImageBitmap():${platformImage?.toImageBitmap()}")
     }
 
-    override fun getQRCodeBitmap(bytes: ByteArray): ImageBitmap?{
+    override fun getQRCodeBitmap(bytes: ByteArray): ImageBitmap? {
         val platformImage = platformImageFromByteArray(bytes)
         return platformImage?.toImageBitmap()
     }
 
     override fun getQRCodeBytes(): ByteArray? = qrCodeBytes
 }
-
-
 
 expect class PlatformImage
 

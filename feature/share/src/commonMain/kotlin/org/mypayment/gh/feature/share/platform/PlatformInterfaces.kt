@@ -1,7 +1,5 @@
 package org.mypayment.gh.feature.share.platform
 
-
-
 expect class ClipboardManager {
     fun copyToClipboard(text: String)
 }
@@ -16,7 +14,3 @@ expect class ShareManager {
 expect class FileManager {
     suspend fun saveImageToGallery(imageBytes: ByteArray, fileName: String): Boolean
 }
-
-
-
-

@@ -1,16 +1,13 @@
 package org.mypayment.gh.feature.dashboard.presentation
 
-
-import kotlinx.datetime.DateTimePeriod
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.minus
-import kotlin.time.Clock
-import kotlin.time.ExperimentalTime
-
 import com.mypayment.gh.core.mvi.MviViewModel
+import com.mypayment.gh.core.mvi.util.AppConstants.ONE_SECOND
 import com.mypayment.gh.core.network.BusinessException
+import kotlinx.datetime.minus
 import org.mypayment.gh.feature.account.domain.model.Account
 import org.mypayment.gh.feature.account.domain.usecase.GetAccountsUseCase
+import kotlin.time.Clock
+import kotlin.time.ExperimentalTime
 
 class DashboardViewModel(
     private val getAccountsUseCase: GetAccountsUseCase
@@ -92,6 +89,7 @@ class DashboardViewModel(
     }
 
     @OptIn(ExperimentalTime::class)
+    @Suppress("unused")
     private fun loadTransactions(refresh: Boolean = false) {
         // Mock data for now
         setState {
@@ -139,7 +137,7 @@ class DashboardViewModel(
         setState { copy(loading = true, error = null) }
 
         launchGuarded {
-            kotlinx.coroutines.delay(1000)
+            kotlinx.coroutines.delay(ONE_SECOND)
 
             val requestId = "REQ${Clock.System.now().toEpochMilliseconds()}"
             setState {
@@ -162,8 +160,7 @@ class DashboardViewModel(
 }
 
 // Extension function to convert domain Account to presentation PaymentAccount
-private fun Account.toPaymentAccount(): PaymentAccount {
-    return PaymentAccount(
+private fun Account.toPaymentAccount() = PaymentAccount(
         id = id,
         number = number,
         type = when (type) {
@@ -173,4 +170,3 @@ private fun Account.toPaymentAccount(): PaymentAccount {
         providerName = providerName,
         displayName = displayName
     )
-}

@@ -11,7 +11,5 @@ interface GetAccountsUseCase {
 class GetAccountsUseCaseImpl(
     private val repository: AccountRepository
 ) : GetAccountsUseCase {
-    override suspend fun invoke(): ApiResult<List<Account>> {
-        return repository.getAccounts()
-    }
+    override suspend fun invoke(): ApiResult<List<Account>> = repository.getAccounts()
 }

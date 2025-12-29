@@ -1,9 +1,9 @@
 package org.mypayment.gh.feature.verification.data
 
+import com.mypayment.gh.core.mvi.util.AppConstants.HALF_A_SECOND
 import com.mypayment.gh.core.network.ApiResult
 import com.mypayment.gh.core.network.TokenRepository
 import kotlinx.coroutines.delay
-import org.mypayment.gh.feature.auth.data.MockPhoneVerificationApiImpl
 import org.mypayment.gh.feature.verification.domain.VerificationCodeApi
 import org.mypayment.gh.feature.verification.domain.VerificationCodeRepository
 import org.mypayment.gh.feature.verification.domain.VerificationResultDomainModel
@@ -13,35 +13,32 @@ class MockVerificationCodeRepositoryImpl(
     private val mockPhoneApi: VerificationCodeApi
 ) : VerificationCodeRepository {
 
-
     override suspend fun verifyCode(
         phoneNumber: String,
         code: String,
         requestId: String
-    ): ApiResult<VerificationResultDomainModel?> {
-        return try {
-            delay(500) // Simulate network delay
+    ): ApiResult<VerificationResultDomainModel?> =  try {
+        delay(HALF_A_SECOND) // Simulate network delay
 
-            val result = mockPhoneApi.verifyCode(phoneNumber, code, requestId)
+        val result = mockPhoneApi.verifyCode(phoneNumber, code, requestId)
 
-            // Save authentication token
-            tokens.save(result.token, result.userId)
+        // Save authentication token
+        tokens.save(result.token, result.userId)
 
-            println("✅ MOCK: User authenticated: ${result.userId}")
+        println("✅ MOCK: User authenticated: ${result.userId}")
 
-            ApiResult.Success(result)
-        } catch (e: IllegalArgumentException) {
-            // Invalid code or other validation error
-            ApiResult.Error(
-                com.mypayment.gh.core.network.AppException.Unknown(
-                    message = e.message ?: "Verification failed",
-                    cause = e
-                )
+        ApiResult.Success(result)
+    } catch (e: IllegalArgumentException) {
+        // Invalid code or other validation error
+        ApiResult.Error(
+            com.mypayment.gh.core.network.AppException.Unknown(
+                message = e.message ?: "Verification failed",
+                cause = e
             )
-        } catch (e: Exception) {
-            ApiResult.Error(
-                com.mypayment.gh.core.network.AppException.Unknown(cause = e)
-            )
-        }
+        )
+    } catch (e: Exception) {
+        ApiResult.Error(
+            com.mypayment.gh.core.network.AppException.Unknown(cause = e)
+        )
     }
 }

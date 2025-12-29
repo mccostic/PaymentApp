@@ -1,10 +1,7 @@
 package auth
-import com.mypayment.gh.core.network.ApiResult
+
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.firstOrNull
-import kotlinx.coroutines.flow.last
 import kotlinx.coroutines.test.runTest
-import org.mypayment.gh.feature.auth.domain.SendVerificationException
 import org.mypayment.gh.feature.auth.presentation.PhoneNumberEffect
 import org.mypayment.gh.feature.auth.presentation.PhoneNumberIntent
 import org.mypayment.gh.feature.auth.presentation.PhoneNumberViewModel

@@ -1,11 +1,11 @@
 package org.mypayment.gh.feature.account.presentation
 
 import com.mypayment.gh.core.mvi.MviViewModel
+import com.mypayment.gh.core.mvi.util.AppConstants.FIFTEEN
+import com.mypayment.gh.core.mvi.util.AppConstants.TEN
 import com.mypayment.gh.core.network.BusinessException
-import org.mypayment.gh.feature.account.domain.model.Account
 import org.mypayment.gh.feature.account.domain.model.AccountType
 import org.mypayment.gh.feature.account.domain.usecase.AddAccountUseCase
-
 
 class AddAccountViewModel(
     private val addAccountUseCase: AddAccountUseCase
@@ -53,7 +53,7 @@ class AddAccountViewModel(
             }
 
             is AddAccountIntent.UpdateAccountNumber -> {
-                val filtered = intent.number.filter { it.isDigit() }.take(15)
+                val filtered = intent.number.filter { it.isDigit() }.take(FIFTEEN)
                 setState { copy(accountNumber = filtered, error = null) }
             }
 
@@ -101,7 +101,7 @@ class AddAccountViewModel(
             return
         }
 
-        if (currentState.accountNumber.length < 10) {
+        if (currentState.accountNumber.length < TEN) {
             setState { copy(error = "Account number must be at least 10 digits") }
             return
         }
@@ -143,4 +143,3 @@ class AddAccountViewModel(
         postEffect(AddAccountEffect.ShowError(e.message ?: "Failed to add account"))
     }
 }
-

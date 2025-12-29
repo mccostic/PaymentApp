@@ -6,7 +6,7 @@ class VerifyCodeUseCaseImpl(
     private val repo: VerificationCodeRepository
 ) : VerifyCodeUseCase {
     override suspend operator fun invoke(phoneNumber: String, code: String, requestId: String): ApiResult<VerificationResultDomainModel?> =
-        repo.verifyCode(phoneNumber=phoneNumber,code=code, requestId = requestId)
+        repo.verifyCode(phoneNumber = phoneNumber, code = code, requestId = requestId)
 }
 
 /**
@@ -19,6 +19,3 @@ interface VerifyCodeUseCase {
         requestId: String
     ): ApiResult<VerificationResultDomainModel?>
 }
-
-
-

@@ -44,14 +44,16 @@ import com.mypayment.gh.core.designsystem.MLinkSpacing
 import com.mypayment.gh.core.designsystem.MLinkTypography
 import com.mypayment.gh.core.mvi.CommonEffect
 import kotlinx.coroutines.flow.Flow
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.minus
+import kotlinx.datetime.number
+import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
-import kotlinx.datetime.*
-import kotlinx.datetime.LocalDate
-import kotlinx.datetime.number
 
-
+@Suppress("unused")
 @Composable
 fun DashboardScreen(
     state: DashboardState,
@@ -77,7 +79,6 @@ fun DashboardScreen(
 
     Scaffold(
         topBar = {
-
         },
         bottomBar = {
             DashboardBottomBar(
@@ -102,6 +103,7 @@ fun DashboardScreen(
     }
 }
 
+@Suppress("unused")
 @Composable
 private fun DashboardTopBar() {
     Surface(
@@ -353,10 +355,11 @@ private fun AccountItem(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
-            painter = if (account.type == AccountType.BANK)
+            painter = if (account.type == AccountType.BANK) {
                 MLinkIcons.CreditCard()
-            else
-                MLinkIcons.Mobile(),
+            } else {
+                MLinkIcons.Mobile()
+            },
             contentDescription = null,
             tint = MLinkColors.Gray400,
             modifier = Modifier.size(20.dp)
@@ -395,10 +398,12 @@ private fun PaymentDetailsCard(
     val focusManager = LocalFocusManager.current
     val interactionSource = remember { MutableInteractionSource() }
 
-    MLCard(modifier = Modifier
-        .clickable(interactionSource = interactionSource,indication = null){
+    MLCard(
+        modifier = Modifier
+        .clickable(interactionSource = interactionSource, indication = null) {
             focusManager.clearFocus()
-        }){
+        }
+    ) {
         Column(
             modifier = Modifier.padding(MLinkSpacing.Medium)
         ) {
@@ -507,6 +512,7 @@ private fun PaymentDetailsCard(
     }
 }
 
+@Suppress("unused")
 @Composable
 private fun HistoryTab(
     state: DashboardState,
@@ -620,12 +626,12 @@ private fun TransactionStatusBadge(status: TransactionStatus) {
     }
 }
 
+@Suppress("unused")
 @Composable
 private fun AccountsTab(
     state: DashboardState,
     action: (DashboardIntent) -> Unit
 ) {
-    // TODO: Implement accounts management
     Box(
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
@@ -636,7 +642,6 @@ private fun AccountsTab(
 
 @Composable
 private fun ProfileTab() {
-    // TODO: Implement profile
     Box(
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
@@ -717,10 +722,7 @@ private fun EmptyStateCard(
     }
 }
 
-
-
 @OptIn(ExperimentalTime::class)
-
 fun formatDate(timestamp: Long): String {
     val instant = Instant.fromEpochMilliseconds(timestamp)
     val timeZone = TimeZone.currentSystemDefault()
@@ -741,8 +743,6 @@ fun formatDate(timestamp: Long): String {
         }
     }
 }
-
-
 
 // Helper tuple class
 private data class Tuple4<A, B, C, D>(val a: A, val b: B, val c: C, val d: D)

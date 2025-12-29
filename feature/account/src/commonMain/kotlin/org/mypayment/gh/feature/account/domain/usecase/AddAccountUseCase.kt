@@ -20,7 +20,5 @@ class AddAccountUseCaseImpl(
         accountType: AccountType,
         providerId: String,
         accountNumber: String
-    ): ApiResult<Account> {
-        return repository.addAccount(accountType, providerId, accountNumber)
-    }
+    ): ApiResult<Account> = repository.addAccount(accountType, providerId, accountNumber)
 }

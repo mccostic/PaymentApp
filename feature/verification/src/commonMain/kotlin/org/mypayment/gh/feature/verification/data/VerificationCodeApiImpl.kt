@@ -1,6 +1,5 @@
 package org.mypayment.gh.feature.verification.data
 
-
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.post
@@ -20,7 +19,7 @@ class VerificationCodeApiImpl(private val http: HttpClient, private val base: St
             contentType(ContentType.Application.Json)
             setBody(VerificationCodeRequest(phoneNumber = phoneNumber, requestId = requestId, code = code))
         }.body()
-        println("*********************************************** ${dto}")
+        println("*********************************************** $dto")
         return mapper.map(dto)
     }
 }

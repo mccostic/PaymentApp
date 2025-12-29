@@ -6,9 +6,9 @@ import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
+import org.mypayment.gh.feature.account.di.testDashboardModule
 import org.mypayment.gh.feature.account.domain.AccountRepository
 import org.mypayment.gh.feature.account.domain.usecase.GetAccountsUseCase
-import org.mypayment.gh.feature.account.di.testDashboardModule
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test

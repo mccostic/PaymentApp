@@ -11,7 +11,5 @@ interface GeneratePaymentLinkUseCase {
 class GeneratePaymentLinkUseCaseImpl(
     private val repository: PaymentRequestRepository
 ) : GeneratePaymentLinkUseCase {
-    override suspend fun invoke(paymentRequestId: String): ApiResult<PaymentRequest> {
-        return repository.getPaymentRequest(paymentRequestId)
-    }
+    override suspend fun invoke(paymentRequestId: String) = repository.getPaymentRequest(paymentRequestId)
 }

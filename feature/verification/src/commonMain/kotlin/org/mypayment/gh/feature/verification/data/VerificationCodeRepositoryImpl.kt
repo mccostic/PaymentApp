@@ -1,6 +1,5 @@
 package org.mypayment.gh.feature.verification.data
 
-
 import com.mypayment.gh.core.network.ApiResult
 import com.mypayment.gh.core.network.TokenRepository
 import com.mypayment.gh.core.network.safeApiCall
@@ -16,9 +15,9 @@ class VerificationCodeRepositoryImpl(
 ) : VerificationCodeRepository {
     override suspend fun verifyCode(phoneNumber: String, code: String, requestId: String): ApiResult<VerificationResultDomainModel?> =
         safeApiCall(Dispatchers.IO) {
-            val result = api.verifyCode(phoneNumber=phoneNumber,code=code,requestId=requestId)
+            val result = api.verifyCode(phoneNumber = phoneNumber, code = code, requestId = requestId)
             tokens.save(result.token, result.userId)
-            println("*********************************************** ${result}")
+            println("*********************************************** $result")
             result
         }
 }
