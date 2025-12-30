@@ -18,7 +18,7 @@ class MockPhoneVerificationApiImpl : PhoneVerificationApi {
         // Simulate network delay
         delay(ONE_SECOND)
 
-        require(!isValidPhoneNumber(phoneNumber)) { "Invalid verification code" }
+        require(isValidPhoneNumber(phoneNumber)) { "Invalid verification code" }
 
         // Generate a random 6-digit code
         val code = generateVerificationCode()
@@ -45,8 +45,11 @@ class MockPhoneVerificationApiImpl : PhoneVerificationApi {
     @Suppress("unused")
     fun getStoredCode(phoneNumber: String, requestId: String) = sentCodes["$phoneNumber:$requestId"]
 
-    private fun isValidPhoneNumber(phoneNumber: String) =
-        phoneNumber.matches(Regex("^\\+?[1-9]\\d{1,14}$")) || phoneNumber.matches(Regex("^0\\d{9}$"))
+    private fun isValidPhoneNumber(phoneNumber: String): Boolean {
+        val trimmed = phoneNumber.trim()
+        return trimmed.matches(Regex("^\\+?[1-9]\\d{1,14}$")) ||
+                trimmed.matches(Regex("^0\\d{9}$"))
+    }
 
     private fun generateVerificationCode() = OTP_RANGE.random().toString()
 

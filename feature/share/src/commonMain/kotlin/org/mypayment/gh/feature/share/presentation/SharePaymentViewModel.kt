@@ -1,14 +1,11 @@
 package org.mypayment.gh.feature.share.presentation
 
 import com.mypayment.gh.core.mvi.MviViewModel
-import com.mypayment.gh.core.mvi.util.AppConstants.HUNDRED
 import com.mypayment.gh.core.network.BusinessException
-import org.mypayment.gh.feature.share.domain.usecase.GeneratePaymentLinkUseCase
 import org.mypayment.gh.feature.share.domain.usecase.GenerateQRCodeUseCase
 import org.mypayment.gh.feature.share.util.QRCodeBitmapProvider
 
 class SharePaymentViewModel(
-    private val generatePaymentLinkUseCase: GeneratePaymentLinkUseCase,
     private val generateQRCodeUseCase: GenerateQRCodeUseCase,
     private val qrCodeBitmapProvider: QRCodeBitmapProvider
 ) : MviViewModel<SharePaymentIntent, SharePaymentState, SharePaymentEffect>(
@@ -17,7 +14,14 @@ class SharePaymentViewModel(
 
     override suspend fun handleIntent(intent: SharePaymentIntent) {
         when (intent) {
-            is SharePaymentIntent.Initialize -> initialize(intent.paymentRequestId)
+            is SharePaymentIntent.Initialize -> initialize(
+                intent.id,
+                amount = intent.amount,
+                allowPayerAmount = intent.allowPayerAmount,
+                description = intent.description,
+                accountId = intent.accountId,
+                paymentLink = intent.paymentLink
+            )
             SharePaymentIntent.SelectLinkMethod -> selectLinkMethod()
             SharePaymentIntent.SelectQRMethod -> selectQRMethod()
             SharePaymentIntent.CopyLink -> copyLink()
@@ -28,35 +32,24 @@ class SharePaymentViewModel(
         }
     }
 
-    private fun initialize(paymentRequestId: String) {
-        val link =  "https://moneylink.app/pay/$paymentRequestId"
+    private fun initialize(id: String?, amount: String?,
+                            allowPayerAmount: Boolean?,
+                            description: String?,
+                            accountId: Long?,
+                            paymentLink: String?) {
+
         setState {
             copy(
-                paymentRequestId = paymentRequestId,
-                loading = true,
+                paymentRequestId = id.orEmpty(),
+                loading = false,
                 error = null,
-                qrCodeData = link,
-                paymentLink = link,
-                description = ""
+                amount = amount.orEmpty(),
+                allowPayerAmount = allowPayerAmount == true,
+                qrCodeData = paymentLink.orEmpty(),
+                paymentLink = paymentLink.orEmpty(),
+                description = description.orEmpty()
             )
         }
-
-        launchApi(
-            call = { generatePaymentLinkUseCase(paymentRequestId) },
-            onSuccess = { paymentRequest ->
-                setState {
-                    copy(
-                        amount = HUNDRED.toString(),
-                        allowPayerAmount = paymentRequest.allowPayerAmount,
-                        description = paymentRequest.description,
-                        account = paymentRequest.account,
-                        paymentLink = link,
-                        qrCodeData = link,
-                        loading = false,
-                    )
-                }
-            }
-        )
     }
 
     private fun selectLinkMethod() {

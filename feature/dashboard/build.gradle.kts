@@ -10,7 +10,7 @@ kotlin {
                 implementation(libs.kotlinx.datetime)
                 implementation(project(":feature:auth"))
                 implementation(project(":feature:account"))
-
+                implementation(project(":feature:request"))
             }
         }
         androidMain.dependencies {

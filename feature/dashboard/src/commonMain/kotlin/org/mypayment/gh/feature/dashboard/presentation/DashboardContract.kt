@@ -1,9 +1,10 @@
 package org.mypayment.gh.feature.dashboard.presentation
 
 import org.mypayment.gh.feature.account.domain.model.Account
+import org.mypayment.gh.feature.request.domain.model.PaymentRequest
 
 sealed interface DashboardEffect {
-    data class NavigateToShare(val requestId: String) : DashboardEffect
+    data class NavigateToShare(val request: PaymentRequest) : DashboardEffect
     object NavigateToAddAccount : DashboardEffect
     data class ShowSuccess(val message: String) : DashboardEffect
 }
@@ -17,14 +18,13 @@ sealed interface DashboardIntent {
     object CreatePaymentRequest : DashboardIntent
     object NavigateToAddAccount : DashboardIntent
     data class LoadTransactions(val refresh: Boolean = false) : DashboardIntent
-    data class OnAccountAdded(val account: Account) : DashboardIntent // NEW
 }
 
 // State
 data class DashboardState(
     val selectedTab: Int = 0,
-    val accounts: List<PaymentAccount> = emptyList(),
-    val selectedAccount: PaymentAccount? = null,
+    val accounts: List<Account> = emptyList(),
+    val selectedAccount: Account? = null,
     val amount: String = "",
     val description: String = "",
     val allowPayerAmount: Boolean = false,
@@ -34,17 +34,6 @@ data class DashboardState(
     val createdRequestId: String? = null
 )
 
-data class PaymentAccount(
-    val id: Long,
-    val number: String,
-    val type: AccountType,
-    val providerName: String,
-    val displayName: String
-)
-
-enum class AccountType {
-    BANK, MOBILE_MONEY
-}
 
 data class Transaction(
     val id: Long,

@@ -4,7 +4,12 @@ import androidx.compose.ui.graphics.ImageBitmap
 import org.mypayment.gh.feature.account.domain.model.Account
 
 sealed interface SharePaymentIntent {
-    data class Initialize(val paymentRequestId: String) : SharePaymentIntent
+    data class Initialize(val id: String,
+                          val amount: String,
+                          val allowPayerAmount: Boolean,
+                          val description: String,
+                          val accountId: Long,
+                          val paymentLink: String) : SharePaymentIntent
     object SelectLinkMethod : SharePaymentIntent
     object SelectQRMethod : SharePaymentIntent
     object CopyLink : SharePaymentIntent

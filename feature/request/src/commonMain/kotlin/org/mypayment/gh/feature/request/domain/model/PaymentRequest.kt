@@ -1,4 +1,4 @@
-package org.mypayment.gh.feature.share.domain.model
+package org.mypayment.gh.feature.request.domain.model
 
 import org.mypayment.gh.feature.account.domain.model.Account
 

@@ -17,8 +17,6 @@ import org.mypayment.gh.feature.account.domain.usecase.GetAccountsUseCaseImpl
 import org.mypayment.gh.feature.account.presentation.AddAccountViewModel
 import org.mypayment.gh.feature.auth.data.MockPhoneVerificationApiImpl
 import org.mypayment.gh.feature.auth.data.MockPhoneVerificationRepositoryImpl
-import org.mypayment.gh.feature.auth.data.PhoneVerificationApiImpl
-import org.mypayment.gh.feature.auth.data.PhoneVerificationRepositoryImpl
 import org.mypayment.gh.feature.auth.data.mapper.SendVerificationCodeResponseMapper
 import org.mypayment.gh.feature.auth.data.mapper.SendVerificationCodeResponseToDomainMapper
 import org.mypayment.gh.feature.auth.domain.PhoneVerificationApi
@@ -27,21 +25,19 @@ import org.mypayment.gh.feature.auth.domain.SendVerificationCodeImpl
 import org.mypayment.gh.feature.auth.domain.SendVerificationCodeUseCase
 import org.mypayment.gh.feature.auth.presentation.PhoneNumberViewModel
 import org.mypayment.gh.feature.dashboard.presentation.DashboardViewModel
-import org.mypayment.gh.feature.share.data.MockPaymentRequestRepository
-import org.mypayment.gh.feature.share.domain.PaymentRequestRepository
-import org.mypayment.gh.feature.share.domain.usecase.GeneratePaymentLinkUseCase
-import org.mypayment.gh.feature.share.domain.usecase.GeneratePaymentLinkUseCaseImpl
+import org.mypayment.gh.feature.request.domain.usecase.CreatePaymentRequestUseCase
+import org.mypayment.gh.feature.request.domain.usecase.CreatePaymentRequestUseCaseImpl
+import org.mypayment.gh.feature.request.presentation.CreateRequestViewModel
+import org.mypayment.gh.feature.request.data.MockPaymentRequestRepository
+import org.mypayment.gh.feature.request.domain.PaymentRequestRepository
 import org.mypayment.gh.feature.share.domain.usecase.GenerateQRCodeUseCase
 import org.mypayment.gh.feature.share.domain.usecase.GenerateQRCodeUseCaseImpl
 import org.mypayment.gh.feature.share.domain.usecase.QRCodeGenerator
 import org.mypayment.gh.feature.share.presentation.SharePaymentViewModel
-import org.mypayment.gh.feature.share.util.ClipboardManager
 import org.mypayment.gh.feature.share.util.QRCodeBitmapProvider
 import org.mypayment.gh.feature.share.util.QRCodeBitmapProviderImpl
 import org.mypayment.gh.feature.verification.data.MockVerificationCodeApiImpl
 import org.mypayment.gh.feature.verification.data.MockVerificationCodeRepositoryImpl
-import org.mypayment.gh.feature.verification.data.VerificationCodeApiImpl
-import org.mypayment.gh.feature.verification.data.VerificationCodeRepositoryImpl
 import org.mypayment.gh.feature.verification.data.mapper.UserInfoResponseMapper
 import org.mypayment.gh.feature.verification.data.mapper.UserInfoResponseToDomainMapper
 import org.mypayment.gh.feature.verification.data.mapper.VerificationCodeResponseMapper
@@ -80,7 +76,10 @@ val authModule = module {
     single<PhoneVerificationApi>{
         MockPhoneVerificationApiImpl()
     }
-    single<PhoneVerificationRepository>{ MockPhoneVerificationRepositoryImpl(get()) }
+    single<PhoneVerificationRepository>{ MockPhoneVerificationRepositoryImpl(
+        get(),
+        mockApi = get()
+    ) }
     //end mock
 
     factory<SendVerificationCodeUseCase>{ SendVerificationCodeImpl(get()) }
@@ -129,12 +128,21 @@ val addAccountModule = module {
 }
 
 val shareModule = module {
-    single<PaymentRequestRepository>{ MockPaymentRequestRepository() }
     single<QRCodeGenerator>{ QRCodeGenerator() }
-    factory<GeneratePaymentLinkUseCase>{ GeneratePaymentLinkUseCaseImpl(get()) }
     factory<GenerateQRCodeUseCase>{ GenerateQRCodeUseCaseImpl(get()) }
     factory<QRCodeBitmapProvider>{ QRCodeBitmapProviderImpl() }
     viewModelOf(::SharePaymentViewModel)
+}
+
+val createRequestModule = module {
+    // Domain
+    single<PaymentRequestRepository> { MockPaymentRequestRepository() }
+
+    factory<CreatePaymentRequestUseCase> {
+        CreatePaymentRequestUseCaseImpl(get())
+    }
+    // Presentation
+    viewModelOf(::CreateRequestViewModel)
 }
 
 val appModule = module {
@@ -146,5 +154,6 @@ val appModule = module {
         VerificationCodeModule,
         dashboardModule,
         addAccountModule,
+        createRequestModule,
         shareModule)
 }
