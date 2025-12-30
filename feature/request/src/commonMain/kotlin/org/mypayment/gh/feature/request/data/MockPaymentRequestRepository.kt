@@ -1,4 +1,4 @@
-package org.mypayment.gh.feature.share.data
+package org.mypayment.gh.feature.request.data
 
 import com.mypayment.gh.core.mvi.util.AppConstants.HALF_A_SECOND
 import com.mypayment.gh.core.mvi.util.AppConstants.MONEY_LINK
@@ -11,9 +11,9 @@ import com.mypayment.gh.core.network.AppException
 import kotlinx.coroutines.delay
 import org.mypayment.gh.feature.account.domain.model.Account
 import org.mypayment.gh.feature.account.domain.model.AccountType
-import org.mypayment.gh.feature.share.domain.PaymentRequestRepository
-import org.mypayment.gh.feature.share.domain.model.PaymentRequest
-import org.mypayment.gh.feature.share.domain.model.PaymentRequestStatus
+import org.mypayment.gh.feature.request.domain.PaymentRequestRepository
+import org.mypayment.gh.feature.request.domain.model.PaymentRequest
+import org.mypayment.gh.feature.request.domain.model.PaymentRequestStatus
 import kotlin.random.Random
 
 class MockPaymentRequestRepository : PaymentRequestRepository {

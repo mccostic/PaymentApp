@@ -4,13 +4,13 @@ import com.mypayment.gh.core.mvi.util.AppConstants.HALF_A_SECOND
 import com.mypayment.gh.core.network.ApiResult
 import com.mypayment.gh.core.network.TokenRepository
 import kotlinx.coroutines.delay
+import org.mypayment.gh.feature.auth.domain.PhoneVerificationApi
 import org.mypayment.gh.feature.auth.domain.PhoneVerificationRepository
 
 class MockPhoneVerificationRepositoryImpl(
-    private val tokens: TokenRepository
+    private val tokens: TokenRepository,
+    private val mockApi: PhoneVerificationApi
 ) : PhoneVerificationRepository {
-
-    private val mockApi = MockPhoneVerificationApiImpl()
 
     override suspend fun sendVerificationCode(phoneNumber: String) =
         try {
@@ -28,5 +28,4 @@ class MockPhoneVerificationRepositoryImpl(
         }
 
     // Expose for verification mock to access stored codes
-    fun getMockApi(): MockPhoneVerificationApiImpl = mockApi
 }

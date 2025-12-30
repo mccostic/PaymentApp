@@ -3,8 +3,6 @@ package org.mypayment.gh.feature.dashboard.presentation
 import com.mypayment.gh.core.mvi.MviViewModel
 import com.mypayment.gh.core.mvi.util.AppConstants.ONE_SECOND
 import com.mypayment.gh.core.network.BusinessException
-import kotlinx.datetime.minus
-import org.mypayment.gh.feature.account.domain.model.Account
 import org.mypayment.gh.feature.account.domain.usecase.GetAccountsUseCase
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
@@ -59,10 +57,6 @@ class DashboardViewModel(
                 loadTransactions(intent.refresh)
             }
 
-            // NEW: Handle account added
-            is DashboardIntent.OnAccountAdded -> {
-                handleAccountAdded(intent.account)
-            }
         }
     }
 
@@ -71,21 +65,10 @@ class DashboardViewModel(
             call = { getAccountsUseCase() },
             onSuccess = { accounts ->
                 setState {
-                    copy(accounts = accounts.map { it.toPaymentAccount() })
+                    copy(accounts = accounts)
                 }
             }
         )
-    }
-
-    private fun handleAccountAdded(account: Account) {
-        // Add the new account to the list
-        val updatedAccounts = state.value.accounts + account.toPaymentAccount()
-        setState {
-            copy(
-                accounts = updatedAccounts,
-                selectedAccount = account.toPaymentAccount() // Auto-select the new account
-            )
-        }
     }
 
     @OptIn(ExperimentalTime::class)
@@ -149,7 +132,7 @@ class DashboardViewModel(
                     allowPayerAmount = false
                 )
             }
-            postEffect(DashboardEffect.NavigateToShare(requestId))
+            //postEffect(DashboardEffect.NavigateToShare(requestId))
             postEffect(DashboardEffect.ShowSuccess("Payment request created"))
         }
     }
@@ -159,14 +142,4 @@ class DashboardViewModel(
     }
 }
 
-// Extension function to convert domain Account to presentation PaymentAccount
-private fun Account.toPaymentAccount() = PaymentAccount(
-        id = id,
-        number = number,
-        type = when (type) {
-            org.mypayment.gh.feature.account.domain.model.AccountType.BANK -> AccountType.BANK
-            org.mypayment.gh.feature.account.domain.model.AccountType.MOBILE_MONEY -> AccountType.MOBILE_MONEY
-        },
-        providerName = providerName,
-        displayName = displayName
-    )
+

@@ -1,7 +1,7 @@
-package org.mypayment.gh.feature.share.domain
+package org.mypayment.gh.feature.request.domain
 
 import com.mypayment.gh.core.network.ApiResult
-import org.mypayment.gh.feature.share.domain.model.PaymentRequest
+import org.mypayment.gh.feature.request.domain.model.PaymentRequest
 
 interface PaymentRequestRepository {
     suspend fun getPaymentRequest(id: String): ApiResult<PaymentRequest>

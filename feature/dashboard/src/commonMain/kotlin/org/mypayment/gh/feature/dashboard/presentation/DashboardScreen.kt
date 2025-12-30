@@ -3,7 +3,6 @@ package org.mypayment.gh.feature.dashboard.presentation
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,25 +17,17 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.unit.dp
 import com.mypayment.gh.core.designsystem.MLCard
-import com.mypayment.gh.core.designsystem.MLIconButton
-import com.mypayment.gh.core.designsystem.MLPrimaryButton
-import com.mypayment.gh.core.designsystem.MLTextField
 import com.mypayment.gh.core.designsystem.MLinkColors
 import com.mypayment.gh.core.designsystem.MLinkIcons
 import com.mypayment.gh.core.designsystem.MLinkShapes
@@ -49,6 +40,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.minus
 import kotlinx.datetime.number
 import kotlinx.datetime.toLocalDateTime
+import org.mypayment.gh.feature.dashboard.presentation.tabs.CreateRequestTab
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
@@ -61,17 +53,25 @@ fun DashboardScreen(
     commonEffect: Flow<CommonEffect>,
     action: (DashboardIntent) -> Unit,
     onNavigateToAddAccount: () -> Unit,
-    onNavigateToShare: (String) -> Unit,
-    modifier: Modifier = Modifier
+    onNavigateToShare: (String, String, Boolean, String, Long, String) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     // Handle effects
     LaunchedEffect(Unit) {
         effect.collect { eff ->
             when (eff) {
-                is DashboardEffect.NavigateToShare -> onNavigateToShare(eff.requestId)
+                is DashboardEffect.NavigateToShare ->{
+                    onNavigateToShare(
+                        eff.request.id,
+                        eff.request.amount,
+                        eff.request.allowPayerAmount,
+                        eff.request.description,
+                        eff.request.account.id,
+                        eff.request.paymentLink)
+                }
                 DashboardEffect.NavigateToAddAccount -> onNavigateToAddAccount()
                 is DashboardEffect.ShowSuccess -> {
-                    // Show toast/snackbar
+                    // Show toast/snack bar
                 }
             }
         }
@@ -94,7 +94,10 @@ fun DashboardScreen(
                 .background(MLinkColors.Gray50)
         ) {
             when (state.selectedTab) {
-                0 -> CreateRequestTab(state, action)
+                0 -> CreateRequestTab(
+                    onNavigateToAddAccount = onNavigateToAddAccount,
+                    onNavigateToShare = onNavigateToShare,
+                    modifier = modifier)
                 1 -> HistoryTab(state, action)
                 2 -> AccountsTab(state, action)
                 3 -> ProfileTab()
@@ -172,7 +175,7 @@ private fun DashboardBottomBar(
 
 @Composable
 private fun BottomNavItem(
-    icon: androidx.compose.ui.graphics.painter.Painter,
+    icon: Painter,
     label: String,
     selected: Boolean,
     onClick: () -> Unit
@@ -198,319 +201,6 @@ private fun BottomNavItem(
     }
 }
 
-@Composable
-private fun CreateRequestTab(
-    state: DashboardState,
-    action: (DashboardIntent) -> Unit
-) {
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(MLinkSpacing.Medium)
-    ) {
-        // Account Selection Section
-        item {
-            AccountSelectionCard(
-                accounts = state.accounts,
-                selectedAccount = state.selectedAccount,
-                onSelectAccount = { action(DashboardIntent.SelectAccount(it?.id)) },
-                onAddAccount = { action(DashboardIntent.NavigateToAddAccount) }
-            )
-            Spacer(modifier = Modifier.height(MLinkSpacing.Medium))
-        }
-
-        // Payment Details Section
-        if (state.selectedAccount != null) {
-            item {
-                PaymentDetailsCard(
-                    amount = state.amount,
-                    description = state.description,
-                    allowPayerAmount = state.allowPayerAmount,
-                    selectedAccount = state.selectedAccount,
-                    loading = state.loading,
-                    error = state.error,
-                    onAmountChange = { action(DashboardIntent.UpdateAmount(it)) },
-                    onDescriptionChange = { action(DashboardIntent.UpdateDescription(it)) },
-                    onTogglePayerAmount = { action(DashboardIntent.ToggleAllowPayerAmount(it)) },
-                    onCreateRequest = { action(DashboardIntent.CreatePaymentRequest) }
-                )
-            }
-        } else if (state.accounts.isNotEmpty()) {
-            item {
-                EmptyStateCard(
-                    icon = MLinkIcons.ArrowUp(),
-                    title = "Select an account above",
-                    subtitle = "Choose where you want to receive the money"
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun AccountSelectionCard(
-    accounts: List<PaymentAccount>,
-    selectedAccount: PaymentAccount?,
-    onSelectAccount: (PaymentAccount?) -> Unit,
-    onAddAccount: () -> Unit
-) {
-    MLCard {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(MLinkSpacing.Medium),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = "Choose account to receive money",
-                style = MLinkTypography.BodyLarge,
-                color = MLinkColors.Gray900
-            )
-            MLIconButton(
-                onClick = onAddAccount,
-                backgroundColor = MLinkColors.Green500
-            ) {
-                Icon(
-                    painter = MLinkIcons.Plus(),
-                    contentDescription = "Add account",
-                    tint = MLinkColors.White,
-                    modifier = Modifier.size(20.dp)
-                )
-            }
-        }
-
-        if (accounts.isEmpty()) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(MLinkSpacing.Large),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Icon(
-                    painter = MLinkIcons.CreditCard(),
-                    contentDescription = null,
-                    tint = MLinkColors.Gray300,
-                    modifier = Modifier.size(48.dp)
-                )
-                Spacer(modifier = Modifier.height(MLinkSpacing.Medium))
-                Text(
-                    text = "No accounts added yet",
-                    style = MLinkTypography.Body,
-                    color = MLinkColors.Gray500
-                )
-                Spacer(modifier = Modifier.height(MLinkSpacing.Small))
-                MLPrimaryButton(
-                    text = "Add Account",
-                    onClick = onAddAccount
-                )
-            }
-        } else {
-            if (selectedAccount == null) {
-                InfoBanner(
-                    message = "Select an account to receive payments",
-                    icon = MLinkIcons.Info()
-                )
-            }
-
-            Column(
-                modifier = Modifier.padding(
-                    start = MLinkSpacing.Medium,
-                    end = MLinkSpacing.Medium,
-                    bottom = MLinkSpacing.Medium
-                )
-            ) {
-                accounts.forEach { account ->
-                    AccountItem(
-                        account = account,
-                        selected = selectedAccount?.id == account.id,
-                        onClick = { onSelectAccount(if (selectedAccount?.id == account.id) null else account) }
-                    )
-                    Spacer(modifier = Modifier.height(MLinkSpacing.Small))
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun AccountItem(
-    account: PaymentAccount,
-    selected: Boolean,
-    onClick: () -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .border(
-                width = 2.dp,
-                color = if (selected) MLinkColors.Green500 else MLinkColors.Gray200,
-                shape = MLinkShapes.Medium
-            )
-            .background(
-                color = if (selected) MLinkColors.Green50 else Color.Transparent,
-                shape = MLinkShapes.Medium
-            )
-            .clickable(onClick = onClick)
-            .padding(MLinkSpacing.Medium),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            painter = if (account.type == AccountType.BANK) {
-                MLinkIcons.CreditCard()
-            } else {
-                MLinkIcons.Mobile()
-            },
-            contentDescription = null,
-            tint = MLinkColors.Gray400,
-            modifier = Modifier.size(20.dp)
-        )
-        Spacer(modifier = Modifier.width(MLinkSpacing.Medium))
-        Text(
-            text = account.displayName,
-            style = MLinkTypography.Body,
-            color = MLinkColors.Gray900,
-            modifier = Modifier.weight(1f)
-        )
-        if (selected) {
-            Icon(
-                painter = MLinkIcons.Check(),
-                contentDescription = "Selected",
-                tint = MLinkColors.Green500,
-                modifier = Modifier.size(20.dp)
-            )
-        }
-    }
-}
-
-@Composable
-private fun PaymentDetailsCard(
-    amount: String,
-    description: String,
-    allowPayerAmount: Boolean,
-    selectedAccount: PaymentAccount,
-    loading: Boolean,
-    error: String?,
-    onAmountChange: (String) -> Unit,
-    onDescriptionChange: (String) -> Unit,
-    onTogglePayerAmount: (Boolean) -> Unit,
-    onCreateRequest: () -> Unit
-) {
-    val focusManager = LocalFocusManager.current
-    val interactionSource = remember { MutableInteractionSource() }
-
-    MLCard(
-        modifier = Modifier
-        .clickable(interactionSource = interactionSource, indication = null) {
-            focusManager.clearFocus()
-        }
-    ) {
-        Column(
-            modifier = Modifier.padding(MLinkSpacing.Medium)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "Payment request details",
-                    style = MLinkTypography.BodyLarge,
-                    color = MLinkColors.Gray900
-                )
-                Row(
-                    modifier = Modifier
-                        .background(
-                            color = MLinkColors.Green50,
-                            shape = MLinkShapes.Small
-                        )
-                        .padding(horizontal = MLinkSpacing.Small, vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        painter = MLinkIcons.Check(),
-                        contentDescription = null,
-                        tint = MLinkColors.Green500,
-                        modifier = Modifier.size(12.dp)
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        text = "To ${selectedAccount.displayName}",
-                        style = MLinkTypography.Caption,
-                        color = MLinkColors.Green500
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(MLinkSpacing.Medium))
-
-            MLTextField(
-                value = description,
-                onValueChange = onDescriptionChange,
-                placeholder = "What's this for?",
-                maxLength = 50
-            )
-
-            Spacer(modifier = Modifier.height(MLinkSpacing.Medium))
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                androidx.compose.material3.Checkbox(
-                    checked = allowPayerAmount,
-                    onCheckedChange = onTogglePayerAmount,
-                    colors = CheckboxDefaults.colors(
-                        checkedColor = MLinkColors.Green500
-                    )
-                )
-                Spacer(modifier = Modifier.width(MLinkSpacing.Small))
-                Text(
-                    text = "Let payer enter amount",
-                    style = MLinkTypography.Body,
-                    color = MLinkColors.Gray700
-                )
-            }
-
-            if (!allowPayerAmount) {
-                Spacer(modifier = Modifier.height(MLinkSpacing.Medium))
-                MLTextField(
-                    value = amount,
-                    onValueChange = onAmountChange,
-                    placeholder = "0.00",
-                    keyboardType = KeyboardType.Decimal,
-                    leadingIcon = {
-                        Text(
-                            text = "€",
-                            style = MLinkTypography.BodyLarge,
-                            color = MLinkColors.Gray400
-                        )
-                    }
-                )
-            }
-
-            if (error != null) {
-                Spacer(modifier = Modifier.height(MLinkSpacing.Small))
-                Text(
-                    text = error,
-                    style = MLinkTypography.BodySmall,
-                    color = MLinkColors.Red500
-                )
-            }
-
-            Spacer(modifier = Modifier.height(MLinkSpacing.Medium))
-
-            MLPrimaryButton(
-                text = if (loading) "Creating..." else "Create request",
-                elevation = ButtonDefaults.buttonElevation(
-                    defaultElevation = 0.dp,
-                    pressedElevation = 1.dp
-                ),
-                onClick = onCreateRequest,
-                enabled = !loading && description.isNotBlank() &&
-                        (allowPayerAmount || amount.isNotBlank())
-            )
-        }
-    }
-}
 
 @Suppress("unused")
 @Composable
@@ -656,7 +346,7 @@ private fun ProfileTab() {
 @Composable
 private fun InfoBanner(
     message: String,
-    icon: androidx.compose.ui.graphics.painter.Painter
+    icon: Painter
 ) {
     Row(
         modifier = Modifier
@@ -691,7 +381,7 @@ private fun InfoBanner(
 
 @Composable
 private fun EmptyStateCard(
-    icon: androidx.compose.ui.graphics.painter.Painter,
+    icon: Painter,
     title: String,
     subtitle: String
 ) {

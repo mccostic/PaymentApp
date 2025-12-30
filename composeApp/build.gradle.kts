@@ -1,5 +1,3 @@
-import com.android.build.api.dsl.androidLibrary
-import org.gradle.kotlin.dsl.support.kotlinCompilerOptions
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
@@ -81,6 +79,7 @@ kotlin {
             implementation(project(":feature:dashboard"))
             implementation(project(":feature:account"))
             implementation(project(":feature:share"))
+            implementation(project(":feature:request"))
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

@@ -18,29 +18,29 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
-import org.koin.compose.viewmodel.koinViewModel
-import org.mypayment.gh.feature.auth.presentation.PhoneNumberScreen
-import org.mypayment.gh.feature.auth.presentation.PhoneNumberViewModel
-import org.mypayment.gh.feature.verification.presentation.VerificationScreen
-import org.mypayment.gh.feature.verification.presentation.VerificationViewModel
 import kotlinx.serialization.Serializable
 import org.koin.compose.koinInject
+import org.koin.compose.viewmodel.koinViewModel
 import org.mypayment.gh.feature.account.presentation.AddAccountEffect
 import org.mypayment.gh.feature.account.presentation.AddAccountScreen
 import org.mypayment.gh.feature.account.presentation.AddAccountViewModel
 import org.mypayment.gh.feature.auth.presentation.PhoneNumberEffect
-import org.mypayment.gh.feature.dashboard.presentation.DashboardIntent
+import org.mypayment.gh.feature.auth.presentation.PhoneNumberScreen
+import org.mypayment.gh.feature.auth.presentation.PhoneNumberViewModel
 import org.mypayment.gh.feature.dashboard.presentation.DashboardScreen
 import org.mypayment.gh.feature.dashboard.presentation.DashboardViewModel
-import org.mypayment.gh.feature.share.presentation.SharePaymentScreenWrapper
-import org.mypayment.gh.feature.share.presentation.SharePaymentViewModel
+import org.mypayment.gh.feature.request.presentation.CreateRequestIntent
+import org.mypayment.gh.feature.request.presentation.CreateRequestViewModel
 import org.mypayment.gh.feature.share.platform.ClipboardManager
 import org.mypayment.gh.feature.share.platform.FileManager
-import org.mypayment.gh.feature.share.util.QRCodeBitmapProvider
 import org.mypayment.gh.feature.share.platform.ShareManager
 import org.mypayment.gh.feature.share.presentation.SharePaymentIntent
+import org.mypayment.gh.feature.share.presentation.SharePaymentScreenWrapper
+import org.mypayment.gh.feature.share.presentation.SharePaymentViewModel
 import org.mypayment.gh.feature.verification.presentation.VerificationEffect
 import org.mypayment.gh.feature.verification.presentation.VerificationIntent
+import org.mypayment.gh.feature.verification.presentation.VerificationScreen
+import org.mypayment.gh.feature.verification.presentation.VerificationViewModel
 
 // Navigation Routes
 @Serializable
@@ -56,7 +56,12 @@ object DashboardRoute
 object AddAccountRoute
 
 @Serializable
-data class SharePaymentRoute(val paymentRequestId: String)
+data class SharePaymentRoute(val id: String,
+                             val amount: String,
+                             val allowPayerAmount: Boolean,
+                             val description: String,
+                             val accountId: Long,
+                             val paymentLink: String)
 
 @Composable
 fun App() {
@@ -189,9 +194,16 @@ fun AppNavHost(
                         onNavigateToAddAccount = {
                             navController.navigate(AddAccountRoute)
                         },
-                        onNavigateToShare = { requestId ->
+                        onNavigateToShare = { requestId,amount,allowPayerAmount,description,accountId,paymentLink ->
                             println("********************************************************: requestId:${requestId}")
-                            navController.navigate(SharePaymentRoute(requestId))
+                            navController.navigate(SharePaymentRoute(
+                                id = requestId,
+                                amount = amount,
+                                allowPayerAmount = allowPayerAmount,
+                                description = description,
+                                accountId = accountId,
+                                paymentLink = paymentLink
+                            ))
                         }
                     )
                 }
@@ -207,7 +219,8 @@ fun AppNavHost(
             val dashboardEntry = remember(navController) {
                 navController.getBackStackEntry(DashboardRoute)
             }
-            val dashboardViewModel = koinViewModel<DashboardViewModel>(
+
+            val createRequestViewModel = koinViewModel<CreateRequestViewModel>(
                 viewModelStoreOwner = dashboardEntry
             )
 
@@ -219,10 +232,7 @@ fun AppNavHost(
                             navController.popBackStack()
                         }
                         is AddAccountEffect.AccountAdded -> {
-                            // Send the new account to dashboard
-                            dashboardViewModel.sendIntent(
-                                DashboardIntent.OnAccountAdded(effect.account)
-                            )
+                            createRequestViewModel.sendIntent(CreateRequestIntent.OnAccountAdded(effect.account))
                         }
                         else -> {}
                     }
@@ -251,7 +261,14 @@ fun AppNavHost(
 
             // Set phone number from navigation args
             LaunchedEffect(args) {
-                viewModel.sendIntent(SharePaymentIntent.Initialize(paymentRequestId = args.paymentRequestId))
+                viewModel.sendIntent(SharePaymentIntent.Initialize(
+                    accountId = args.accountId,
+                    id = args.id,
+                    amount =  args.amount,
+                    allowPayerAmount = args.allowPayerAmount,
+                    description =  args.description,
+                    paymentLink =  args.paymentLink
+                ))
             }
 
             SharePaymentScreenWrapper(
