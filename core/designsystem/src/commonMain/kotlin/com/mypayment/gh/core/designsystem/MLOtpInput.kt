@@ -27,8 +27,10 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -66,7 +68,9 @@ fun MLOtpInput(
 ) {
     val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
-
+    val passwordTransformation = remember {
+        PasswordVisualTransformation('*')
+    }
     // Auto-focus on mount
     LaunchedEffect(Unit) {
         if (enabled) {
@@ -89,6 +93,7 @@ fun MLOtpInput(
             val filtered = newValue.filter { it.isDigit() }.take(length)
             onValueChange(filtered)
         },
+        visualTransformation = passwordTransformation,
         modifier = modifier
             .fillMaxWidth()
             .focusRequester(focusRequester),
@@ -106,6 +111,10 @@ fun MLOtpInput(
             if (onWhiteBackground) MLinkColors.Green500 else MLinkColors.White
         ),
         decorationBox = {
+            val transformedText = passwordTransformation
+                .filter(AnnotatedString(value))
+                .text
+                .text
             BoxWithConstraints(
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -120,7 +129,7 @@ fun MLOtpInput(
                 ) {
                     repeat(length) { index ->
                         OtpDigitBox(
-                            digit = value.getOrNull(index)?.toString() ?: "",
+                            digit = transformedText.getOrNull(index)?.toString() ?: "",
                             isFocused = value.length == index && enabled,
                             isFilled = index < value.length,
                             onWhiteBackground = onWhiteBackground,
