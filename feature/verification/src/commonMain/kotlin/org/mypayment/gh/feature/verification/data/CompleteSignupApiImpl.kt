@@ -27,7 +27,7 @@ class CompleteSignupApiImpl(
         }.body()
         return CompleteSignupResult(
             accessToken = dto.accessToken ?: error("No access token in signup response"),
-            phoneNumber = dto.user?.phoneNumber,
+            phoneNumber = dto.user?.phone,
             firstName = dto.user?.firstName,
             lastName = dto.user?.lastName,
             isVerified = dto.user?.isVerified == 1

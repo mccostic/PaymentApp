@@ -81,11 +81,9 @@ fun CompleteSignupScreen(
                 MLTextField(
                     value = state.firstName,
                     onValueChange = { action(CompleteSignupIntent.FirstNameChanged(it)) },
-                    label = "First Name",
-                    placeholder = "Enter your first name",
+                    placeholder = "First name",
                     keyboardType = KeyboardType.Text,
-                    imeAction = ImeAction.Next,
-                    isError = state.error != null && state.firstName.isBlank()
+                    imeAction = ImeAction.Next
                 )
 
                 Spacer(Modifier.height(MLinkSpacing.Medium))
@@ -93,11 +91,9 @@ fun CompleteSignupScreen(
                 MLTextField(
                     value = state.lastName,
                     onValueChange = { action(CompleteSignupIntent.LastNameChanged(it)) },
-                    label = "Last Name",
-                    placeholder = "Enter your last name",
+                    placeholder = "Last name",
                     keyboardType = KeyboardType.Text,
-                    imeAction = ImeAction.Done,
-                    isError = state.error != null && state.lastName.isBlank()
+                    imeAction = ImeAction.Done
                 )
 
                 state.error?.let { error ->
@@ -110,7 +106,7 @@ fun CompleteSignupScreen(
                 MLPrimaryButton(
                     text = "Create Account",
                     onClick = { action(CompleteSignupIntent.Submit) },
-                    isLoading = state.loading,
+                    enabled = !state.loading,
                     modifier = Modifier.fillMaxWidth()
                 )
             }

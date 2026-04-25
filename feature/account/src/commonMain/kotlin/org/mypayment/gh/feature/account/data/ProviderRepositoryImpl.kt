@@ -23,7 +23,7 @@ class ProviderRepositoryImpl(
             val response: ProvidersResponse = http.get("$base/api/providers") {
                 type?.let { parameter("type", it.toApiString()) }
             }.body()
-            response.data.orEmpty().map { dto ->
+            response.providers.orEmpty().map { dto ->
                 Provider(
                     id = dto.id,
                     name = dto.name,

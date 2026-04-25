@@ -6,31 +6,27 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class AccountDto(
     val id: Long,
-    @SerialName("account_number") val accountNumber: String,
+    @SerialName("provider_id") val providerId: Int? = null,
+    @SerialName("provider_name") val providerName: String? = null,
+    @SerialName("provider_code") val providerCode: String? = null,
+    val type: String? = null,
+    @SerialName("account_number_last4") val accountNumberLast4: String? = null,
     @SerialName("account_label") val accountLabel: String? = null,
     @SerialName("account_holder_name") val accountHolderName: String? = null,
-    @SerialName("is_default") val isDefault: Boolean = false,
-    @SerialName("is_active") val isActive: Boolean = true,
-    val provider: AccountProviderDto? = null
-)
-
-@Serializable
-data class AccountProviderDto(
-    val id: Int,
-    val name: String,
-    val type: String
+    @SerialName("is_default") val isDefault: Int = 0,
+    @SerialName("is_active") val isActive: Int = 1
 )
 
 @Serializable
 data class AccountsResponse(
     val ok: Boolean? = null,
-    val data: List<AccountDto>? = null
+    val accounts: List<AccountDto>? = null
 )
 
 @Serializable
 data class AccountResponse(
     val ok: Boolean? = null,
-    val data: AccountDto? = null
+    val account: AccountDto? = null
 )
 
 @Serializable

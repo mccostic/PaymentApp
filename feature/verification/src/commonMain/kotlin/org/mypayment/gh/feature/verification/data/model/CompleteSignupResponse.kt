@@ -7,8 +7,6 @@ import kotlinx.serialization.Serializable
 data class CompleteSignupResponse(
     val ok: Boolean? = null,
     val message: String? = null,
-    @SerialName("access_token")
-    val accessToken: String? = null,
-    @SerialName("user")
+    @SerialName("access_token") val accessToken: String? = null,
     val user: UserInfoResponse? = null
 )
