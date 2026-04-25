@@ -44,7 +44,8 @@ data class Transaction(
     val description: String,
     val status: TransactionStatus,
     val date: Long,
-    val accountName: String
+    val accountName: String,
+    val allowPayerAmount: Boolean = false
 )
 
 enum class TransactionStatus {
