@@ -36,15 +36,18 @@ class MockAccountRepository : AccountRepository {
         accountNumber: String,
         accountLabel: String?,
         accountHolderName: String?,
-        isDefault: Boolean
+        isDefault: Boolean,
+        providerName: String,
+        providerType: AccountType
     ): ApiResult<Account> {
+        val last4 = accountNumber.takeLast(4)
         val account = Account(
             id = Clock.System.now().toEpochMilliseconds(),
-            number = accountNumber,
-            type = AccountType.MOBILE_MONEY,
+            number = last4,
+            type = providerType,
             providerId = providerId.toString(),
-            providerName = "Provider $providerId",
-            displayName = accountLabel ?: "Account ${accountNumber.takeLast(4)}",
+            providerName = providerName.ifBlank { "Provider $providerId" },
+            displayName = accountLabel ?: "${providerName.ifBlank { "Account" }} $last4",
             isDefault = isDefault,
             accountHolderName = accountHolderName
         )

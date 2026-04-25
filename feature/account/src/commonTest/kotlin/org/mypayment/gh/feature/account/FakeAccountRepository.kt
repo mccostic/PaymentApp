@@ -44,7 +44,9 @@ class FakeAccountRepository : AccountRepository {
         accountNumber: String,
         accountLabel: String?,
         accountHolderName: String?,
-        isDefault: Boolean
+        isDefault: Boolean,
+        providerName: String,
+        providerType: AccountType
     ): ApiResult<Account> {
         if (delayMillis > 0) delay(delayMillis)
         if (shouldReturnError) {

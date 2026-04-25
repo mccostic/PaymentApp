@@ -3,6 +3,7 @@ package org.mypayment.gh.feature.account.domain.usecase
 import com.mypayment.gh.core.network.ApiResult
 import org.mypayment.gh.feature.account.domain.AccountRepository
 import org.mypayment.gh.feature.account.domain.model.Account
+import org.mypayment.gh.feature.account.domain.model.AccountType
 
 interface AddAccountUseCase {
     suspend operator fun invoke(
@@ -10,7 +11,9 @@ interface AddAccountUseCase {
         accountNumber: String,
         accountLabel: String? = null,
         accountHolderName: String? = null,
-        isDefault: Boolean = false
+        isDefault: Boolean = false,
+        providerName: String = "",
+        providerType: AccountType = AccountType.BANK
     ): ApiResult<Account>
 }
 
@@ -22,12 +25,16 @@ class AddAccountUseCaseImpl(
         accountNumber: String,
         accountLabel: String?,
         accountHolderName: String?,
-        isDefault: Boolean
+        isDefault: Boolean,
+        providerName: String,
+        providerType: AccountType
     ): ApiResult<Account> = repository.addAccount(
         providerId = providerId,
         accountNumber = accountNumber,
         accountLabel = accountLabel,
         accountHolderName = accountHolderName,
-        isDefault = isDefault
+        isDefault = isDefault,
+        providerName = providerName,
+        providerType = providerType
     )
 }

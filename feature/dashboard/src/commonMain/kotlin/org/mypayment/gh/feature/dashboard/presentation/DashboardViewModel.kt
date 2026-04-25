@@ -58,6 +58,11 @@ class DashboardViewModel(
             is DashboardIntent.LoadTransactions -> loadTransactions(intent.refresh)
 
             DashboardIntent.Logout -> logout()
+
+            is DashboardIntent.AccountAdded -> {
+                val updated = state.value.accounts + intent.account
+                setState { copy(accounts = updated) }
+            }
         }
     }
 

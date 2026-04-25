@@ -27,6 +27,7 @@ import org.mypayment.gh.feature.account.presentation.AddAccountViewModel
 import org.mypayment.gh.feature.auth.presentation.PhoneNumberEffect
 import org.mypayment.gh.feature.auth.presentation.PhoneNumberScreen
 import org.mypayment.gh.feature.auth.presentation.PhoneNumberViewModel
+import org.mypayment.gh.feature.dashboard.presentation.DashboardIntent
 import org.mypayment.gh.feature.dashboard.presentation.DashboardScreen
 import org.mypayment.gh.feature.dashboard.presentation.DashboardViewModel
 import org.mypayment.gh.feature.request.presentation.CreateRequestIntent
@@ -236,6 +237,9 @@ fun AppNavHost(
             val createRequestViewModel = koinViewModel<CreateRequestViewModel>(
                 viewModelStoreOwner = dashboardEntry
             )
+            val dashboardViewModel = koinViewModel<DashboardViewModel>(
+                viewModelStoreOwner = dashboardEntry
+            )
 
             // Listen for AccountAdded effect and send to Dashboard
             LaunchedEffect(Unit) {
@@ -246,6 +250,7 @@ fun AppNavHost(
                         }
                         is AddAccountEffect.AccountAdded -> {
                             createRequestViewModel.sendIntent(CreateRequestIntent.OnAccountAdded(effect.account))
+                            dashboardViewModel.sendIntent(DashboardIntent.AccountAdded(effect.account))
                         }
                         else -> {}
                     }
