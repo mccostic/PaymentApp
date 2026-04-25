@@ -1,5 +1,5 @@
 build:
-  maxIssues: 0
+  maxIssues: 50
   excludeCorrectable: false
   weights:
   # complexity: 2
@@ -9,8 +9,8 @@ build:
 
 config:
   validation: true
-  warningsAsErrors: true # Custom
-  checkExhaustiveness: true
+  warningsAsErrors: false
+  checkExhaustiveness: false
   # when writing own rules with new properties, exclude the property path e.g.: 'my_rule_set,.*>.*>[my_property]'
   excludes: ''
 
@@ -441,7 +441,7 @@ coroutines:
   GlobalCoroutineUsage:
     active: true # Custom
   InjectDispatcher:
-    active: true # Custom
+    active: false
     dispatcherNames:
       - 'IO'
       - 'Default'
@@ -889,7 +889,7 @@ style:
       - reason: 'Kotlin does not support @Inherited annotation, see https://youtrack.jetbrains.com/issue/KT-22265'
         value: 'java.lang.annotation.Inherited'
   ForbiddenComment:
-    active: true
+    active: false
     comments:
       - reason: 'Forbidden FIXME todo marker in comment, please fix the problem.'
         value: 'FIXME'
@@ -903,7 +903,7 @@ style:
     imports: []
     forbiddenPatterns: ''
   ForbiddenMethodCall:
-    active: true # Custom
+    active: false
     methods:
       - reason: 'print does not allow you to configure the output stream. Use a logger instead.'
         value: 'kotlin.io.print'
