@@ -103,7 +103,8 @@ class DashboardViewModel(
             description = description.orEmpty(),
             status = status,
             date = createdAt,
-            accountName = account.displayName
+            accountName = account.displayName,
+            allowPayerAmount = allowPayerAmount
         )
     }
 

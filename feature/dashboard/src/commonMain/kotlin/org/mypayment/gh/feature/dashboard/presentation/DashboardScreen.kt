@@ -247,11 +247,19 @@ private fun TransactionItem(transaction: Transaction) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        text = "€${transaction.amount}",
-                        style = MLinkTypography.BodyLarge,
-                        color = MLinkColors.Gray900
-                    )
+                    if (transaction.allowPayerAmount) {
+                        Text(
+                            text = "Open amount",
+                            style = MLinkTypography.BodyLarge,
+                            color = MLinkColors.Gray500
+                        )
+                    } else {
+                        Text(
+                            text = "€${transaction.amount}",
+                            style = MLinkTypography.BodyLarge,
+                            color = MLinkColors.Gray900
+                        )
+                    }
                     Spacer(modifier = Modifier.width(MLinkSpacing.Small))
                     TransactionStatusBadge(transaction.status)
                 }
