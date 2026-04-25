@@ -14,6 +14,7 @@ import kotlinx.coroutines.IO
 import org.mypayment.gh.feature.account.domain.model.Account
 import org.mypayment.gh.feature.account.domain.model.AccountType
 import org.mypayment.gh.feature.request.data.model.CreatePaymentRequestBody
+import org.mypayment.gh.feature.request.data.model.CreatePaymentRequestResponse
 import org.mypayment.gh.feature.request.data.model.PaymentRequestAccountDto
 import org.mypayment.gh.feature.request.data.model.PaymentRequestDto
 import org.mypayment.gh.feature.request.data.model.PaymentRequestResponse
@@ -48,7 +49,7 @@ class PaymentRequestRepositoryImpl(
         expiresInHours: Int
     ): ApiResult<PaymentRequest> = safeApiCall(Dispatchers.IO) {
         val amountFloat = amount?.toFloatOrNull()
-        val response: PaymentRequestResponse = http.post("$base/api/payment-requests") {
+        val response: CreatePaymentRequestResponse = http.post("$base/api/payment-requests") {
             contentType(ContentType.Application.Json)
             setBody(CreatePaymentRequestBody(
                 payoutAccountId = payoutAccountId,
@@ -59,7 +60,25 @@ class PaymentRequestRepositoryImpl(
                 expiresInHours = expiresInHours
             ))
         }.body()
-        response.data?.toDomain() ?: error("No payment request data in response")
+        val id = response.id ?: error("No payment request ID in response")
+        val paymentLink = response.paymentLink ?: error("No payment link in response")
+        PaymentRequest(
+            id = id.toString(),
+            amount = amount,
+            currency = currency,
+            allowPayerAmount = payerSetsAmount,
+            description = description,
+            account = Account(
+                id = payoutAccountId.toLong(),
+                number = "",
+                type = AccountType.BANK,
+                providerId = payoutAccountId.toString(),
+                providerName = "",
+                displayName = ""
+            ),
+            paymentLink = paymentLink,
+            token = id.toString()
+        )
     }
 
     private fun PaymentRequestDto.toDomain(): PaymentRequest {

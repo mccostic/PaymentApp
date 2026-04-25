@@ -55,3 +55,11 @@ data class CreatePaymentRequestBody(
     val description: String? = null,
     @SerialName("expires_in_hours") val expiresInHours: Int = 72
 )
+
+@Serializable
+data class CreatePaymentRequestResponse(
+    val ok: Boolean? = null,
+    val id: Int? = null,
+    @SerialName("payment_link") val paymentLink: String? = null,
+    @SerialName("qr_code") val qrCode: String? = null
+)
