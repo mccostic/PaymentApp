@@ -1,0 +1,57 @@
+package org.mypayment.gh.feature.request.data.model
+
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+@Serializable
+data class PaymentRequestDto(
+    val id: Long,
+    val token: String,
+    val amount: String? = null,
+    val currency: String = "EUR",
+    @SerialName("payer_sets_amount") val payerSetsAmount: Boolean = false,
+    val description: String? = null,
+    val status: String = "pending",
+    @SerialName("expires_in_hours") val expiresInHours: Int = 72,
+    @SerialName("payment_link") val paymentLink: String? = null,
+    @SerialName("payout_account") val payoutAccount: PaymentRequestAccountDto? = null
+)
+
+@Serializable
+data class PaymentRequestAccountDto(
+    val id: Long,
+    @SerialName("account_number") val accountNumber: String,
+    @SerialName("account_label") val accountLabel: String? = null,
+    @SerialName("account_holder_name") val accountHolderName: String? = null,
+    @SerialName("is_default") val isDefault: Boolean = false,
+    val provider: PaymentRequestProviderDto? = null
+)
+
+@Serializable
+data class PaymentRequestProviderDto(
+    val id: Int,
+    val name: String,
+    val type: String
+)
+
+@Serializable
+data class PaymentRequestsResponse(
+    val ok: Boolean? = null,
+    val data: List<PaymentRequestDto>? = null
+)
+
+@Serializable
+data class PaymentRequestResponse(
+    val ok: Boolean? = null,
+    val data: PaymentRequestDto? = null
+)
+
+@Serializable
+data class CreatePaymentRequestBody(
+    @SerialName("payout_account_id") val payoutAccountId: Int,
+    val amount: Float? = null,
+    @SerialName("payer_sets_amount") val payerSetsAmount: Boolean = false,
+    val currency: String = "EUR",
+    val description: String? = null,
+    @SerialName("expires_in_hours") val expiresInHours: Int = 72
+)

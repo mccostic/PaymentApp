@@ -4,12 +4,15 @@ import org.mypayment.gh.feature.account.domain.model.Account
 
 data class PaymentRequest(
     val id: String,
-    val amount: String,
+    val amount: String?,
+    val currency: String = "EUR",
     val allowPayerAmount: Boolean,
-    val description: String,
+    val description: String?,
     val account: Account,
     val paymentLink: String,
-    val status: PaymentRequestStatus = PaymentRequestStatus.PENDING
+    val token: String,
+    val status: PaymentRequestStatus = PaymentRequestStatus.PENDING,
+    val expiresInHours: Int = 72
 )
 
 enum class PaymentRequestStatus {

@@ -34,9 +34,7 @@ class KtorClientFactory(private val host: String, private val tokens: TokenRepos
             )
         }
         install(Logging) {
-            logger = object : Logger { override fun log(message: String) {
-                //Log.d(message, "Ktor")
-            } }
+            logger = object : Logger { override fun log(message: String) { println("KTOR: $message") } }
             level = LogLevel.ALL
         }
         install(Auth) {

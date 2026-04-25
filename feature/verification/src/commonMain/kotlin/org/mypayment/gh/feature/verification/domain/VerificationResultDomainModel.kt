@@ -1,18 +1,15 @@
 package org.mypayment.gh.feature.verification.domain
 
-/**
- * Domain Model - Verification Result
- */
 data class VerificationResultDomainModel(
-    val userId: String? = null,
-    val token: String? = null,
-    val isNewUser: Boolean? = null,
-    val phoneNumber: String? = null,
-    val user: UserInfoDomainModel? = null
+    val flow: VerificationFlow,
+    val accessToken: String? = null,
+    val signupTicket: String? = null,
+    val phoneNumber: String? = null
 )
+
+enum class VerificationFlow { LOGIN, SIGNUP }
 
 data class UserInfoDomainModel(
     val id: String? = null,
-    val phoneNumber: String? = null,
-    val hasAccounts: Boolean? = null
+    val phoneNumber: String? = null
 )

@@ -43,7 +43,7 @@ fun PhoneNumberScreen(
     state: PhoneNumberState,
     effect: Flow<PhoneNumberEffect>,
     commonEffect: Flow<CommonEffect>,
-    onNavigateToVerification: (String, String) -> Unit,
+    onNavigateToVerification: (String) -> Unit,
     modifier: Modifier = Modifier,
     action: (PhoneNumberIntent) -> Unit = {},
 ) {
@@ -56,7 +56,7 @@ fun PhoneNumberScreen(
                 is PhoneNumberEffect.NavigateToVerification -> {
                     action(PhoneNumberIntent.ShowDialog(message = "Verification code successfully sent to ${effect.phoneNumber}", title = "Success"))
 
-                    onNavigateToVerification(effect.phoneNumber, effect.requestId)
+                    onNavigateToVerification(effect.phoneNumber)
                 }
             }
         }

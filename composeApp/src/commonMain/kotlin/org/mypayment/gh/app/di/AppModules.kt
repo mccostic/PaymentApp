@@ -1,6 +1,5 @@
 package org.mypayment.gh.app.di
 
-
 import com.mypayment.gh.core.network.InMemoryTokenStore
 import com.mypayment.gh.core.network.KtorClientFactory
 import com.mypayment.gh.core.network.TokenRepository
@@ -8,152 +7,131 @@ import com.mypayment.gh.core.network.TokenRepositoryImpl
 import com.mypayment.gh.core.network.TokenStore
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
-import org.mypayment.gh.feature.account.data.MockAccountRepository
+import org.mypayment.gh.feature.account.data.AccountRepositoryImpl
+import org.mypayment.gh.feature.account.data.ProviderRepositoryImpl
 import org.mypayment.gh.feature.account.domain.AccountRepository
+import org.mypayment.gh.feature.account.domain.ProviderRepository
 import org.mypayment.gh.feature.account.domain.usecase.AddAccountUseCase
 import org.mypayment.gh.feature.account.domain.usecase.AddAccountUseCaseImpl
 import org.mypayment.gh.feature.account.domain.usecase.GetAccountsUseCase
 import org.mypayment.gh.feature.account.domain.usecase.GetAccountsUseCaseImpl
+import org.mypayment.gh.feature.account.domain.usecase.GetProvidersUseCase
+import org.mypayment.gh.feature.account.domain.usecase.GetProvidersUseCaseImpl
 import org.mypayment.gh.feature.account.presentation.AddAccountViewModel
-import org.mypayment.gh.feature.auth.data.MockPhoneVerificationApiImpl
-import org.mypayment.gh.feature.auth.data.MockPhoneVerificationRepositoryImpl
-import org.mypayment.gh.feature.auth.data.mapper.SendVerificationCodeResponseMapper
-import org.mypayment.gh.feature.auth.data.mapper.SendVerificationCodeResponseToDomainMapper
+import org.mypayment.gh.feature.auth.data.PhoneVerificationApiImpl
+import org.mypayment.gh.feature.auth.data.PhoneVerificationRepositoryImpl
+import org.mypayment.gh.feature.auth.domain.LogoutUseCase
 import org.mypayment.gh.feature.auth.domain.PhoneVerificationApi
 import org.mypayment.gh.feature.auth.domain.PhoneVerificationRepository
 import org.mypayment.gh.feature.auth.domain.SendVerificationCodeImpl
 import org.mypayment.gh.feature.auth.domain.SendVerificationCodeUseCase
 import org.mypayment.gh.feature.auth.presentation.PhoneNumberViewModel
 import org.mypayment.gh.feature.dashboard.presentation.DashboardViewModel
+import org.mypayment.gh.feature.request.data.MockPublicPayRepository
+import org.mypayment.gh.feature.request.data.PaymentRequestRepositoryImpl
+import org.mypayment.gh.feature.request.data.PublicPayRepositoryImpl
+import org.mypayment.gh.feature.request.domain.PaymentRequestRepository
+import org.mypayment.gh.feature.request.domain.PublicPayRepository
 import org.mypayment.gh.feature.request.domain.usecase.CreatePaymentRequestUseCase
 import org.mypayment.gh.feature.request.domain.usecase.CreatePaymentRequestUseCaseImpl
 import org.mypayment.gh.feature.request.presentation.CreateRequestViewModel
-import org.mypayment.gh.feature.request.data.MockPaymentRequestRepository
-import org.mypayment.gh.feature.request.domain.PaymentRequestRepository
+import org.mypayment.gh.feature.request.presentation.PublicPayViewModel
 import org.mypayment.gh.feature.share.domain.usecase.GenerateQRCodeUseCase
 import org.mypayment.gh.feature.share.domain.usecase.GenerateQRCodeUseCaseImpl
 import org.mypayment.gh.feature.share.domain.usecase.QRCodeGenerator
 import org.mypayment.gh.feature.share.presentation.SharePaymentViewModel
 import org.mypayment.gh.feature.share.util.QRCodeBitmapProvider
 import org.mypayment.gh.feature.share.util.QRCodeBitmapProviderImpl
-import org.mypayment.gh.feature.verification.data.MockVerificationCodeApiImpl
-import org.mypayment.gh.feature.verification.data.MockVerificationCodeRepositoryImpl
-import org.mypayment.gh.feature.verification.data.mapper.UserInfoResponseMapper
-import org.mypayment.gh.feature.verification.data.mapper.UserInfoResponseToDomainMapper
+import org.mypayment.gh.feature.verification.data.CompleteSignupRepositoryImpl
+import org.mypayment.gh.feature.verification.data.CompleteSignupApiImpl
+import org.mypayment.gh.feature.verification.data.VerificationCodeApiImpl
+import org.mypayment.gh.feature.verification.data.VerificationCodeRepositoryImpl
 import org.mypayment.gh.feature.verification.data.mapper.VerificationCodeResponseMapper
 import org.mypayment.gh.feature.verification.data.mapper.VerificationCodeResponseToDomainMapper
+import org.mypayment.gh.feature.verification.domain.CompleteSignupApi
+import org.mypayment.gh.feature.verification.domain.CompleteSignupRepository
+import org.mypayment.gh.feature.verification.domain.CompleteSignupUseCase
+import org.mypayment.gh.feature.verification.domain.CompleteSignupUseCaseImpl
 import org.mypayment.gh.feature.verification.domain.VerificationCodeApi
 import org.mypayment.gh.feature.verification.domain.VerificationCodeRepository
 import org.mypayment.gh.feature.verification.domain.VerifyCodeUseCase
 import org.mypayment.gh.feature.verification.domain.VerifyCodeUseCaseImpl
+import org.mypayment.gh.feature.verification.presentation.CompleteSignupViewModel
 import org.mypayment.gh.feature.verification.presentation.VerificationViewModel
 
-
-const val BASE_URL = "http://10.0.2.2:3000"
+const val BASE_URL = "https://bankapi.pbadministration.nl/public"
+const val API_HOST = "bankapi.pbadministration.nl"
 
 val coreModule = module {
     single<TokenStore> { InMemoryTokenStore() }
-    single<TokenRepository>{ TokenRepositoryImpl(get()) }
-    single { KtorClientFactory(host = BASE_URL, tokens = get()).create() }
-}
-
-val authMappersModule = module {
-    single<SendVerificationCodeResponseMapper>{ SendVerificationCodeResponseToDomainMapper() }
-    //single<UserDomainUiMapper> { UserDomainToUiMapper() }
+    single<TokenRepository> { TokenRepositoryImpl(get()) }
+    single { KtorClientFactory(host = API_HOST, tokens = get()).create() }
 }
 
 val authModule = module {
-   /* single<PhoneVerificationApi>{
-        PhoneVerificationApiImpl(
-            get(),
-            base = BASE_URL,
-            get()
-        )
-    }
-    single<PhoneVerificationRepository>{ PhoneVerificationRepositoryImpl(get(), get()) }*/
-
-    //mock
-    single<PhoneVerificationApi>{
-        MockPhoneVerificationApiImpl()
-    }
-    single<PhoneVerificationRepository>{ MockPhoneVerificationRepositoryImpl(
-        get(),
-        mockApi = get()
-    ) }
-    //end mock
-
-    factory<SendVerificationCodeUseCase>{ SendVerificationCodeImpl(get()) }
+    single<PhoneVerificationApi> { PhoneVerificationApiImpl(get(), base = BASE_URL) }
+    single<PhoneVerificationRepository> { PhoneVerificationRepositoryImpl(get()) }
+    factory<SendVerificationCodeUseCase> { SendVerificationCodeImpl(get()) }
+    single { LogoutUseCase(get(), BASE_URL, get()) }
     viewModelOf(::PhoneNumberViewModel)
 }
 
-
-//verify OTP
-val verificationCodeMappersModule = module {
-    single<UserInfoResponseMapper>{ UserInfoResponseToDomainMapper() }
-    single<VerificationCodeResponseMapper>{ VerificationCodeResponseToDomainMapper(get()) }
-    //single<UserDomainUiMapper> { UserDomainToUiMapper() }
-}
-
-val VerificationCodeModule = module {
-   /* single<VerificationCodeApi>{
-        VerificationCodeApiImpl(
-            get(),
-            base = BASE_URL,
-            get()
-        )
-    }
-    single<VerificationCodeRepository>{ VerificationCodeRepositoryImpl(get(), get()) }*/
-
-    //mock
-    single<VerificationCodeApi>{
-        MockVerificationCodeApiImpl()
-    }
-    single<VerificationCodeRepository>{ MockVerificationCodeRepositoryImpl(get(), get()) }
-
-    factory<VerifyCodeUseCase>{ VerifyCodeUseCaseImpl(get()) }
+val verificationModule = module {
+    single<VerificationCodeResponseMapper> { VerificationCodeResponseToDomainMapper() }
+    single<VerificationCodeApi> { VerificationCodeApiImpl(get(), base = BASE_URL, get()) }
+    single<VerificationCodeRepository> { VerificationCodeRepositoryImpl(get(), get()) }
+    factory<VerifyCodeUseCase> { VerifyCodeUseCaseImpl(get()) }
     viewModelOf(::VerificationViewModel)
 }
 
+val completeSignupModule = module {
+    single<CompleteSignupApi> { CompleteSignupApiImpl(get(), base = BASE_URL) }
+    single<CompleteSignupRepository> { CompleteSignupRepositoryImpl(get(), get()) }
+    factory<CompleteSignupUseCase> { CompleteSignupUseCaseImpl(get()) }
+    viewModelOf(::CompleteSignupViewModel)
+}
+
 val dashboardModule = module {
-    factory<GetAccountsUseCase>{ GetAccountsUseCaseImpl(get()) }
+    factory<GetAccountsUseCase> { GetAccountsUseCaseImpl(get()) }
     viewModelOf(::DashboardViewModel)
 }
 
-val addAccountModule = module {
-    single<AccountRepository>{ MockAccountRepository() }
-
-    factory<AddAccountUseCase>{ AddAccountUseCaseImpl(get()) }
-
+val accountModule = module {
+    single<ProviderRepository> { ProviderRepositoryImpl(get(), base = BASE_URL) }
+    single<AccountRepository> { AccountRepositoryImpl(get(), base = BASE_URL) }
+    factory<GetProvidersUseCase> { GetProvidersUseCaseImpl(get()) }
+    factory<AddAccountUseCase> { AddAccountUseCaseImpl(get()) }
     viewModelOf(::AddAccountViewModel)
 }
 
-val shareModule = module {
-    single<QRCodeGenerator>{ QRCodeGenerator() }
-    factory<GenerateQRCodeUseCase>{ GenerateQRCodeUseCaseImpl(get()) }
-    factory<QRCodeBitmapProvider>{ QRCodeBitmapProviderImpl() }
-    viewModelOf(::SharePaymentViewModel)
+val paymentRequestModule = module {
+    single<PaymentRequestRepository> { PaymentRequestRepositoryImpl(get(), base = BASE_URL) }
+    factory<CreatePaymentRequestUseCase> { CreatePaymentRequestUseCaseImpl(get()) }
+    viewModelOf(::CreateRequestViewModel)
 }
 
-val createRequestModule = module {
-    // Domain
-    single<PaymentRequestRepository> { MockPaymentRequestRepository() }
+val publicPayModule = module {
+    single<PublicPayRepository> { PublicPayRepositoryImpl(get(), base = BASE_URL) }
+    viewModelOf(::PublicPayViewModel)
+}
 
-    factory<CreatePaymentRequestUseCase> {
-        CreatePaymentRequestUseCaseImpl(get())
-    }
-    // Presentation
-    viewModelOf(::CreateRequestViewModel)
+val shareModule = module {
+    single<QRCodeGenerator> { QRCodeGenerator() }
+    factory<GenerateQRCodeUseCase> { GenerateQRCodeUseCaseImpl(get()) }
+    factory<QRCodeBitmapProvider> { QRCodeBitmapProviderImpl() }
+    viewModelOf(::SharePaymentViewModel)
 }
 
 val appModule = module {
     includes(
         coreModule,
-        authMappersModule,
         authModule,
-        verificationCodeMappersModule,
-        VerificationCodeModule,
+        verificationModule,
+        completeSignupModule,
         dashboardModule,
-        addAccountModule,
-        createRequestModule,
-        shareModule)
+        accountModule,
+        paymentRequestModule,
+        publicPayModule,
+        shareModule
+    )
 }

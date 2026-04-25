@@ -4,11 +4,14 @@ import com.mypayment.gh.core.network.ApiResult
 import org.mypayment.gh.feature.request.domain.model.PaymentRequest
 
 interface PaymentRequestRepository {
+    suspend fun getPaymentRequests(): ApiResult<List<PaymentRequest>>
     suspend fun getPaymentRequest(id: String): ApiResult<PaymentRequest>
     suspend fun createPaymentRequest(
-        accountId: Long,
-        amount: String,
-        allowPayerAmount: Boolean,
-        description: String
+        payoutAccountId: Int,
+        amount: String?,
+        payerSetsAmount: Boolean,
+        currency: String,
+        description: String?,
+        expiresInHours: Int
     ): ApiResult<PaymentRequest>
 }

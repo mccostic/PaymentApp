@@ -1,65 +1,41 @@
 package org.mypayment.gh.feature.account.presentation
 
 import com.mypayment.gh.core.mvi.MviViewModel
-import com.mypayment.gh.core.mvi.util.AppConstants.FIFTEEN
 import com.mypayment.gh.core.mvi.util.AppConstants.TEN
 import com.mypayment.gh.core.network.BusinessException
-import org.mypayment.gh.feature.account.domain.model.AccountType
+import org.mypayment.gh.feature.account.domain.model.ProviderType
 import org.mypayment.gh.feature.account.domain.usecase.AddAccountUseCase
+import org.mypayment.gh.feature.account.domain.usecase.GetProvidersUseCase
 
 class AddAccountViewModel(
-    private val addAccountUseCase: AddAccountUseCase
+    private val addAccountUseCase: AddAccountUseCase,
+    private val getProvidersUseCase: GetProvidersUseCase
 ) : MviViewModel<AddAccountIntent, AddAccountState, AddAccountEffect>(
     initialState = AddAccountState()
 ) {
 
-    private val mobileMoneyProviders = listOf(
-        Provider("mtn", "MTN Mobile Money", com.mypayment.gh.core.designsystem.MLinkColors.Yellow500),
-        Provider("telecel", "Telecel Cash", com.mypayment.gh.core.designsystem.MLinkColors.Red500),
-        Provider("airteltigo", "AirtelTigo Money", com.mypayment.gh.core.designsystem.MLinkColors.Red600)
-    )
-
-    private val banks = listOf(
-        Provider("zenith", "Zenith Bank", com.mypayment.gh.core.designsystem.MLinkColors.Red600),
-        Provider("gcb", "GCB Bank", com.mypayment.gh.core.designsystem.MLinkColors.Green600),
-        Provider("cal", "CAL Bank", com.mypayment.gh.core.designsystem.MLinkColors.Blue600),
-        Provider("stanbic", "Stanbic Bank", com.mypayment.gh.core.designsystem.MLinkColors.Blue800),
-        Provider("fidelity", "Fidelity Bank", com.mypayment.gh.core.designsystem.MLinkColors.Green700),
-        Provider("ecobank", "Ecobank Ghana", com.mypayment.gh.core.designsystem.MLinkColors.Blue700)
-    )
-
     override suspend fun handleIntent(intent: AddAccountIntent) {
         when (intent) {
             is AddAccountIntent.SelectAccountType -> {
-                val providers = if (intent.type == AccountTypeSelection.BANK) banks else mobileMoneyProviders
-                setState {
-                    copy(
-                        accountType = intent.type,
-                        providers = providers,
-                        showProviderSheet = true,
-                        error = null
-                    )
-                }
+                val type = if (intent.type == AccountTypeSelection.BANK) ProviderType.BANK else ProviderType.MOBILE_MONEY
+                loadProviders(intent.type, type)
             }
 
             is AddAccountIntent.SelectProvider -> {
-                setState {
-                    copy(
-                        selectedProvider = intent.provider,
-                        showProviderSheet = false,
-                        error = null
-                    )
-                }
+                setState { copy(selectedProvider = intent.provider, showProviderSheet = false, error = null) }
             }
 
             is AddAccountIntent.UpdateAccountNumber -> {
-                val filtered = intent.number.filter { it.isDigit() }.take(FIFTEEN)
+                val filtered = intent.number.filter { it.isDigit() }.take(20)
                 setState { copy(accountNumber = filtered, error = null) }
             }
 
+            is AddAccountIntent.UpdateAccountHolderName -> {
+                setState { copy(accountHolderName = intent.name, error = null) }
+            }
+
             AddAccountIntent.ShowProviderSheet -> {
-                val providers = if (state.value.accountType == AccountTypeSelection.BANK) banks else mobileMoneyProviders
-                setState { copy(showProviderSheet = true, providers = providers) }
+                setState { copy(showProviderSheet = true) }
             }
 
             AddAccountIntent.HideProviderSheet -> {
@@ -69,62 +45,50 @@ class AddAccountViewModel(
                 }
             }
 
-            AddAccountIntent.ShowAccountTypeSheet -> {
-                setState { copy(showAccountTypeSheet = true) }
-            }
-
-            AddAccountIntent.HideAccountTypeSheet -> {
-                setState { copy(showAccountTypeSheet = false) }
-            }
+            AddAccountIntent.ShowAccountTypeSheet -> setState { copy(showAccountTypeSheet = true) }
+            AddAccountIntent.HideAccountTypeSheet -> setState { copy(showAccountTypeSheet = false) }
 
             AddAccountIntent.SubmitAccount -> submitAccount()
 
             AddAccountIntent.ClearAndGoBack -> {
-                setState {
-                    copy(
-                        accountType = AccountTypeSelection.NONE,
-                        selectedProvider = null,
-                        accountNumber = "",
-                        error = null
-                    )
-                }
+                setState { copy(accountType = AccountTypeSelection.NONE, selectedProvider = null, accountNumber = "", error = null) }
             }
         }
     }
 
-    private fun submitAccount() {
-        val currentState = state.value
+    private fun loadProviders(typeSelection: AccountTypeSelection, providerType: ProviderType) {
+        setState { copy(providersLoading = true, accountType = typeSelection, showProviderSheet = true) }
+        launchApi(
+            call = { getProvidersUseCase.invoke(providerType) },
+            onSuccess = { providers ->
+                setState { copy(providers = providers, providersLoading = false) }
+            }
+        ).invokeOnCompletion { setState { copy(providersLoading = false) } }
+    }
 
-        // Validation
-        if (currentState.selectedProvider == null) {
+    private fun submitAccount() {
+        val s = state.value
+
+        if (s.selectedProvider == null) {
             setState { copy(error = "Please select a provider") }
             return
         }
 
-        if (currentState.accountNumber.length < TEN) {
+        if (s.accountNumber.length < TEN) {
             setState { copy(error = "Account number must be at least 10 digits") }
             return
         }
 
         setState { copy(loading = true, error = null) }
 
-        // Convert AccountTypeSelection to domain AccountType
-        val domainAccountType = when (currentState.accountType) {
-            AccountTypeSelection.BANK -> AccountType.BANK
-            AccountTypeSelection.MOBILE_MONEY -> AccountType.MOBILE_MONEY
-            AccountTypeSelection.NONE -> {
-                setState { copy(loading = false, error = "Invalid account type") }
-                return
-            }
-        }
-
-        // Call use case
         launchApi(
             call = {
                 addAccountUseCase(
-                    accountType = domainAccountType,
-                    providerId = currentState.selectedProvider.id,
-                    accountNumber = currentState.accountNumber
+                    providerId = s.selectedProvider.id,
+                    accountNumber = s.accountNumber,
+                    accountHolderName = s.accountHolderName.ifBlank { null },
+                    accountLabel = null,
+                    isDefault = false
                 )
             },
             onSuccess = { account ->
@@ -133,9 +97,7 @@ class AddAccountViewModel(
                 postEffect(AddAccountEffect.AccountAdded(account))
                 postEffect(AddAccountEffect.NavigateBack)
             }
-        ).invokeOnCompletion {
-            setState { copy(loading = false) }
-        }
+        ).invokeOnCompletion { setState { copy(loading = false) } }
     }
 
     override fun onBusinessError(e: BusinessException) {

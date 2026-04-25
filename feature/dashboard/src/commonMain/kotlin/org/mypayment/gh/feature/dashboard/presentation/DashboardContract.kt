@@ -6,6 +6,7 @@ import org.mypayment.gh.feature.request.domain.model.PaymentRequest
 sealed interface DashboardEffect {
     data class NavigateToShare(val request: PaymentRequest) : DashboardEffect
     object NavigateToAddAccount : DashboardEffect
+    object NavigateToLogin : DashboardEffect
     data class ShowSuccess(val message: String) : DashboardEffect
 }
 
@@ -17,6 +18,7 @@ sealed interface DashboardIntent {
     data class ToggleAllowPayerAmount(val allow: Boolean) : DashboardIntent
     object CreatePaymentRequest : DashboardIntent
     object NavigateToAddAccount : DashboardIntent
+    object Logout : DashboardIntent
     data class LoadTransactions(val refresh: Boolean = false) : DashboardIntent
 }
 

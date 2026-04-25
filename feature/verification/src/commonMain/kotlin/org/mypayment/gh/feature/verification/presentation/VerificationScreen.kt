@@ -50,7 +50,8 @@ fun VerificationScreen(
     effect: Flow<VerificationEffect>,
     commonEffect: Flow<CommonEffect>,
     action: (VerificationIntent) -> Unit = {},
-    onVerificationSuccess: (Boolean) -> Unit,
+    onNavigateToDashboard: () -> Unit = {},
+    onNavigateToCompleteSignup: (signupTicket: String, phoneNumber: String) -> Unit = { _, _ -> },
     onNavigateBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -60,11 +61,11 @@ fun VerificationScreen(
     LaunchedEffect(Unit) {
         effect.collect { effect ->
             when (effect) {
-                VerificationEffect.NavigateToAddAccount -> {
-                    onVerificationSuccess(true)
+                is VerificationEffect.NavigateToCompleteSignup -> {
+                    onNavigateToCompleteSignup(effect.signupTicket, effect.phoneNumber)
                 }
                 VerificationEffect.NavigateToDashboard -> {
-                    onVerificationSuccess(false)
+                    onNavigateToDashboard()
                 }
                 is VerificationEffect.ShowResendSuccess -> {
                     // Show success toast/snackbar

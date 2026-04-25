@@ -37,6 +37,12 @@ import org.mypayment.gh.feature.share.platform.ShareManager
 import org.mypayment.gh.feature.share.presentation.SharePaymentIntent
 import org.mypayment.gh.feature.share.presentation.SharePaymentScreenWrapper
 import org.mypayment.gh.feature.share.presentation.SharePaymentViewModel
+import org.mypayment.gh.feature.request.presentation.PublicPayIntent
+import org.mypayment.gh.feature.request.presentation.PublicPayScreen
+import org.mypayment.gh.feature.request.presentation.PublicPayViewModel
+import org.mypayment.gh.feature.verification.presentation.CompleteSignupIntent
+import org.mypayment.gh.feature.verification.presentation.CompleteSignupScreen
+import org.mypayment.gh.feature.verification.presentation.CompleteSignupViewModel
 import org.mypayment.gh.feature.verification.presentation.VerificationEffect
 import org.mypayment.gh.feature.verification.presentation.VerificationIntent
 import org.mypayment.gh.feature.verification.presentation.VerificationScreen
@@ -44,10 +50,16 @@ import org.mypayment.gh.feature.verification.presentation.VerificationViewModel
 
 // Navigation Routes
 @Serializable
+data class PublicPayRoute(val token: String)
+
+@Serializable
 object PhoneNumberRoute
 
 @Serializable
-data class VerificationRoute(val phoneNumber: String,val requestId: String)
+data class VerificationRoute(val phoneNumber: String)
+
+@Serializable
+data class CompleteSignupRoute(val signupTicket: String, val phoneNumber: String)
 
 @Serializable
 object DashboardRoute
@@ -56,12 +68,15 @@ object DashboardRoute
 object AddAccountRoute
 
 @Serializable
-data class SharePaymentRoute(val id: String,
-                             val amount: String,
-                             val allowPayerAmount: Boolean,
-                             val description: String,
-                             val accountId: Long,
-                             val paymentLink: String)
+data class SharePaymentRoute(
+    val id: String,
+    val amount: String,
+    val allowPayerAmount: Boolean,
+    val description: String,
+    val accountId: Long,
+    val paymentLink: String,
+    val token: String = ""
+)
 
 @Composable
 fun App() {
@@ -95,10 +110,7 @@ fun AppNavHost(
                 viewModel.effect.collect { effect ->
                     when (effect) {
                         is PhoneNumberEffect.NavigateToVerification -> {
-                            navController.navigate(VerificationRoute(effect.phoneNumber,effect.requestId)) {
-                                // Don't add to back stack if you don't want users going back
-                                // launchSingleTop = true
-                            }
+                            navController.navigate(VerificationRoute(effect.phoneNumber))
                         }
                     }
                 }
@@ -109,8 +121,8 @@ fun AppNavHost(
                 state = state,
                 effect = viewModel.effect,
                 commonEffect = viewModel.commonEffect,
-                onNavigateToVerification = { phoneNumber,requestId ->
-                    navController.navigate(VerificationRoute(phoneNumber, requestId ))
+                onNavigateToVerification = { phoneNumber ->
+                    navController.navigate(VerificationRoute(phoneNumber))
                 },
                 action = viewModel::sendIntent
             )
@@ -122,33 +134,8 @@ fun AppNavHost(
             val viewModel = koinViewModel<VerificationViewModel>()
             val state by viewModel.state.collectAsStateWithLifecycle()
 
-            // Set phone number from navigation args
             LaunchedEffect(args.phoneNumber) {
-                viewModel.sendIntent(VerificationIntent.Initialize(phoneNumber = args.phoneNumber, requestId = args.requestId))
-            }
-
-            // Handle navigation effects
-            LaunchedEffect(Unit) {
-                viewModel.effect.collect { effect ->
-                    when (effect) {
-                        is VerificationEffect.NavigateToAddAccount -> {
-                            navController.navigate(AddAccountRoute) {
-                                // Clear back stack so user can't go back
-                                popUpTo(PhoneNumberRoute) { inclusive = true }
-                            }
-                        }
-                        is VerificationEffect.NavigateToDashboard -> {
-                            navController.navigate(DashboardRoute) {
-                                // Clear back stack so user can't go back
-                                popUpTo(PhoneNumberRoute) { inclusive = true }
-                            }
-                        }
-                        is VerificationEffect.ShowResendSuccess -> {
-                            // Show success message
-                            println("Resend success")
-                        }
-                    }
-                }
+                viewModel.sendIntent(VerificationIntent.Initialize(phoneNumber = args.phoneNumber))
             }
 
             VerificationScreen(
@@ -156,19 +143,42 @@ fun AppNavHost(
                 effect = viewModel.effect,
                 commonEffect = viewModel.commonEffect,
                 action = viewModel::sendIntent,
-                onVerificationSuccess = { isNewUser ->
-                    if (isNewUser) {
-                        navController.navigate(AddAccountRoute) {
-                            popUpTo(PhoneNumberRoute) { inclusive = true }
-                        }
-                    } else {
-                        navController.navigate(DashboardRoute) {
-                            popUpTo(PhoneNumberRoute) { inclusive = true }
-                        }
+                onNavigateToDashboard = {
+                    navController.navigate(DashboardRoute) {
+                        popUpTo(PhoneNumberRoute) { inclusive = true }
                     }
                 },
-                onNavigateBack = {
-                    navController.popBackStack()
+                onNavigateToCompleteSignup = { ticket, phone ->
+                    navController.navigate(CompleteSignupRoute(signupTicket = ticket, phoneNumber = phone)) {
+                        popUpTo(PhoneNumberRoute) { inclusive = true }
+                    }
+                },
+                onNavigateBack = { navController.popBackStack() }
+            )
+        }
+
+
+        composable<CompleteSignupRoute> { backStackEntry ->
+            val args = backStackEntry.toRoute<CompleteSignupRoute>()
+            val viewModel = koinViewModel<CompleteSignupViewModel>()
+            val state by viewModel.state.collectAsStateWithLifecycle()
+
+            LaunchedEffect(args) {
+                viewModel.sendIntent(CompleteSignupIntent.Initialize(
+                    signupTicket = args.signupTicket,
+                    phoneNumber = args.phoneNumber
+                ))
+            }
+
+            CompleteSignupScreen(
+                state = state,
+                effect = viewModel.effect,
+                commonEffect = viewModel.commonEffect,
+                action = viewModel::sendIntent,
+                onNavigateToDashboard = {
+                    navController.navigate(DashboardRoute) {
+                        popUpTo(PhoneNumberRoute) { inclusive = true }
+                    }
                 }
             )
         }
@@ -191,18 +201,21 @@ fun AppNavHost(
                         effect = viewModel.effect,
                         commonEffect = viewModel.commonEffect,
                         action = viewModel::sendIntent,
-                        onNavigateToAddAccount = {
-                            navController.navigate(AddAccountRoute)
+                        onNavigateToAddAccount = { navController.navigate(AddAccountRoute) },
+                        onLogout = {
+                            navController.navigate(PhoneNumberRoute) {
+                                popUpTo(DashboardRoute) { inclusive = true }
+                            }
                         },
-                        onNavigateToShare = { requestId,amount,allowPayerAmount,description,accountId,paymentLink ->
-                            println("********************************************************: requestId:${requestId}")
+                        onNavigateToShare = { requestId, amount, allowPayerAmount, description, accountId, paymentLink, token ->
                             navController.navigate(SharePaymentRoute(
                                 id = requestId,
                                 amount = amount,
                                 allowPayerAmount = allowPayerAmount,
                                 description = description,
                                 accountId = accountId,
-                                paymentLink = paymentLink
+                                paymentLink = paymentLink,
+                                token = token
                             ))
                         }
                     )
@@ -279,10 +292,27 @@ fun AppNavHost(
                 clipboardManager = clipboardManager,
                 shareManager = shareManager,
                 fileManager = fileManager,
-                onNavigateBack = {
-                    navController.popBackStack()
-                },
+                onNavigateBack = { navController.popBackStack() },
                 modifier = Modifier
+            )
+        }
+
+
+        composable<PublicPayRoute> { backStackEntry ->
+            val args = backStackEntry.toRoute<PublicPayRoute>()
+            val viewModel = koinViewModel<PublicPayViewModel>()
+            val state by viewModel.state.collectAsStateWithLifecycle()
+
+            LaunchedEffect(args.token) {
+                viewModel.sendIntent(PublicPayIntent.LoadPayment(args.token))
+            }
+
+            PublicPayScreen(
+                state = state,
+                effect = viewModel.effect,
+                commonEffect = viewModel.commonEffect,
+                action = viewModel::sendIntent,
+                onNavigateBack = { navController.popBackStack() }
             )
         }
     }

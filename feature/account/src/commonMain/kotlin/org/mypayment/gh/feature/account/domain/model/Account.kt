@@ -9,7 +9,11 @@ data class Account(
     val type: AccountType,
     val providerId: String,
     val providerName: String,
-    val displayName: String
+    val displayName: String,
+    val isDefault: Boolean = false,
+    val isActive: Boolean = true,
+    val accountLabel: String? = null,
+    val accountHolderName: String? = null
 )
 
 @Serializable

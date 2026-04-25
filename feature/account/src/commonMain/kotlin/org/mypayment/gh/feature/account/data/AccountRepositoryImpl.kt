@@ -1,0 +1,82 @@
+package org.mypayment.gh.feature.account.data
+
+import com.mypayment.gh.core.network.ApiResult
+import com.mypayment.gh.core.network.safeApiCall
+import io.ktor.client.HttpClient
+import io.ktor.client.call.body
+import io.ktor.client.request.get
+import io.ktor.client.request.patch
+import io.ktor.client.request.post
+import io.ktor.client.request.setBody
+import io.ktor.http.ContentType
+import io.ktor.http.contentType
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
+import org.mypayment.gh.feature.account.data.model.AccountDto
+import org.mypayment.gh.feature.account.data.model.AccountResponse
+import org.mypayment.gh.feature.account.data.model.AccountsResponse
+import org.mypayment.gh.feature.account.data.model.CreateAccountRequest
+import org.mypayment.gh.feature.account.data.model.UpdateAccountRequest
+import org.mypayment.gh.feature.account.domain.AccountRepository
+import org.mypayment.gh.feature.account.domain.model.Account
+import org.mypayment.gh.feature.account.domain.model.AccountType
+
+class AccountRepositoryImpl(
+    private val http: HttpClient,
+    private val base: String
+) : AccountRepository {
+
+    override suspend fun getAccounts(): ApiResult<List<Account>> = safeApiCall(Dispatchers.IO) {
+        val response: AccountsResponse = http.get("$base/api/accounts").body()
+        response.data.orEmpty().map { it.toDomain() }
+    }
+
+    override suspend fun addAccount(
+        providerId: Int,
+        accountNumber: String,
+        accountLabel: String?,
+        accountHolderName: String?,
+        isDefault: Boolean
+    ): ApiResult<Account> = safeApiCall(Dispatchers.IO) {
+        val response: AccountResponse = http.post("$base/api/accounts") {
+            contentType(ContentType.Application.Json)
+            setBody(CreateAccountRequest(
+                providerId = providerId,
+                accountNumber = accountNumber,
+                accountLabel = accountLabel,
+                accountHolderName = accountHolderName,
+                isDefault = isDefault
+            ))
+        }.body()
+        response.data?.toDomain() ?: error("No account data in response")
+    }
+
+    override suspend fun updateAccount(
+        id: Int,
+        isDefault: Boolean?,
+        isActive: Boolean?,
+        accountLabel: String?
+    ): ApiResult<Account> = safeApiCall(Dispatchers.IO) {
+        val response: AccountResponse = http.patch("$base/api/accounts/$id") {
+            contentType(ContentType.Application.Json)
+            setBody(UpdateAccountRequest(isDefault = isDefault, isActive = isActive, accountLabel = accountLabel))
+        }.body()
+        response.data?.toDomain() ?: error("No account data in response")
+    }
+
+    private fun AccountDto.toDomain(): Account {
+        val providerType = if (provider?.type == "mobile_money") AccountType.MOBILE_MONEY else AccountType.BANK
+        return Account(
+            id = id,
+            number = accountNumber,
+            type = providerType,
+            providerId = provider?.id?.toString() ?: "",
+            providerName = provider?.name ?: "",
+            displayName = accountLabel ?: "${provider?.name ?: ""} ${accountNumber.takeLast(4)}",
+            isDefault = isDefault,
+            isActive = isActive,
+            accountLabel = accountLabel,
+            accountHolderName = accountHolderName
+        )
+    }
+}

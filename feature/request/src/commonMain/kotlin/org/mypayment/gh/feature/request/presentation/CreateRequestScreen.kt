@@ -23,7 +23,7 @@ fun CreateRequestScreen(
     commonEffect: Flow<CommonEffect>,
     action: (CreateRequestIntent) -> Unit,
     onNavigateToAddAccount: () -> Unit,
-    onNavigateToShare: (String, String, Boolean, String, Long, String) -> Unit,
+    onNavigateToShare: (String, String, Boolean, String, Long, String, String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     LaunchedEffect(Unit) {
@@ -35,7 +35,8 @@ fun CreateRequestScreen(
                     eff.allowPayerAmount,
                     eff.description,
                     eff.accountId,
-                    eff.paymentLink)
+                    eff.paymentLink,
+                    eff.token)
                 CreateRequestEffect.NavigateToAddAccount -> onNavigateToAddAccount()
                 is CreateRequestEffect.ShowSuccess -> {}
                 is CreateRequestEffect.ShowError -> {}

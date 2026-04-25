@@ -1,18 +1,28 @@
 package org.mypayment.gh.feature.verification.data.model
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
 data class VerificationCodeResponse(
-    val userId: String? = null,
-    val token: String? = null,
-    val isNewUser: Boolean? = null,
+    val ok: Boolean? = null,
+    val message: String? = null,
+    val meta: VerificationMeta? = null
+)
+
+@Serializable
+data class VerificationMeta(
+    val flow: String? = null,           // "login" or "signup"
+    @SerialName("access_token")
+    val accessToken: String? = null,
+    @SerialName("signup_ticket")
+    val signupTicket: String? = null,
     val user: UserInfoResponse? = null
 )
 
 @Serializable
 data class UserInfoResponse(
     val id: String? = null,
-    val phoneNumber: String? = null,
-    val hasAccounts: Boolean? = null
+    @SerialName("phone")
+    val phoneNumber: String? = null
 )
