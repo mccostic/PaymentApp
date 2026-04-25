@@ -5,15 +5,17 @@ import org.mypayment.gh.feature.verification.data.model.VerificationCodeResponse
 import org.mypayment.gh.feature.verification.domain.VerificationFlow
 import org.mypayment.gh.feature.verification.domain.VerificationResultDomainModel
 
-class VerificationCodeResponseToDomainMapper : VerificationCodeResponseMapper {
+class VerificationCodeResponseToDomainMapper(val userInfoResponseToDomainMapper: UserInfoResponseMapper) : VerificationCodeResponseMapper {
     override fun map(input: VerificationCodeResponse): VerificationResultDomainModel {
-        val meta = input.meta
-        val flow = if (meta?.flow == "signup") VerificationFlow.SIGNUP else VerificationFlow.LOGIN
+
+        val flow = if (input.flow == "signup") VerificationFlow.SIGNUP else VerificationFlow.LOGIN
         return VerificationResultDomainModel(
             flow = flow,
-            accessToken = meta?.accessToken,
-            signupTicket = meta?.signupTicket,
-            phoneNumber = meta?.user?.phoneNumber
+            accessToken = input.accessToken,
+            signupTicket = input.signupTicket,
+            user = input.user?.let {
+                userInfoResponseToDomainMapper.map(input = input.user)
+            }
         )
     }
 }
