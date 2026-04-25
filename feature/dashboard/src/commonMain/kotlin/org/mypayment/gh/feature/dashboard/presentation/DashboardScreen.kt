@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.unit.dp
 import com.mypayment.gh.core.designsystem.MLCard
+import com.mypayment.gh.core.designsystem.MLIconCircle
 import com.mypayment.gh.core.designsystem.MLinkColors
 import com.mypayment.gh.core.designsystem.MLinkIcons
 import com.mypayment.gh.core.designsystem.MLinkShapes
@@ -336,11 +337,138 @@ private fun AccountsTab(
     state: DashboardState,
     action: (DashboardIntent) -> Unit
 ) {
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
-        Text("Accounts Management - Coming Soon")
+    Column(modifier = Modifier.fillMaxSize()) {
+        // Header
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            color = MLinkColors.White,
+            shadowElevation = 1.dp
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = MLinkSpacing.Medium, vertical = MLinkSpacing.Medium),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "My Accounts",
+                    style = MLinkTypography.Heading2,
+                    color = MLinkColors.Gray900
+                )
+                Icon(
+                    painter = MLinkIcons.Plus(),
+                    contentDescription = "Add account",
+                    tint = MLinkColors.Green500,
+                    modifier = Modifier
+                        .size(28.dp)
+                        .clickable { action(DashboardIntent.NavigateToAddAccount) }
+                        .padding(2.dp)
+                )
+            }
+        }
+
+        if (state.accounts.isEmpty()) {
+            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                EmptyStateCard(
+                    icon = MLinkIcons.CreditCard(),
+                    title = "No accounts yet",
+                    subtitle = "Add a bank or mobile money account to get started"
+                )
+            }
+        } else {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(MLinkSpacing.Medium),
+                verticalArrangement = Arrangement.spacedBy(MLinkSpacing.Small)
+            ) {
+                items(state.accounts) { account ->
+                    AccountItem(account)
+                }
+                item {
+                    Spacer(modifier = Modifier.height(MLinkSpacing.Small))
+                    MLCard(
+                        onClick = { action(DashboardIntent.NavigateToAddAccount) },
+                        backgroundColor = MLinkColors.Green50,
+                        borderColor = MLinkColors.Green200
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                painter = MLinkIcons.Plus(),
+                                contentDescription = null,
+                                tint = MLinkColors.Green600,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(MLinkSpacing.Small))
+                            Text(
+                                text = "Add Account",
+                                style = MLinkTypography.BodyLarge,
+                                color = MLinkColors.Green600
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AccountItem(account: org.mypayment.gh.feature.account.domain.model.Account) {
+    MLCard {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(MLinkSpacing.Medium),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            // Icon circle
+            val isMobileMoney = account.type == org.mypayment.gh.feature.account.domain.model.AccountType.MOBILE_MONEY
+            MLIconCircle(
+                size = 44.dp,
+                backgroundColor = if (isMobileMoney) MLinkColors.Yellow100 else MLinkColors.Blue50
+            ) {
+                Icon(
+                    painter = if (isMobileMoney) MLinkIcons.Mobile() else MLinkIcons.CreditCard(),
+                    contentDescription = null,
+                    tint = if (isMobileMoney) MLinkColors.Yellow800 else MLinkColors.Blue600,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+            Spacer(modifier = Modifier.width(MLinkSpacing.Medium))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = account.providerName,
+                    style = MLinkTypography.BodyLarge,
+                    color = MLinkColors.Gray900
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = "•••• ${account.number}",
+                    style = MLinkTypography.Body,
+                    color = MLinkColors.Gray500
+                )
+            }
+            // Type badge
+            Box(
+                modifier = Modifier
+                    .background(
+                        color = if (isMobileMoney) MLinkColors.Yellow100 else MLinkColors.Blue50,
+                        shape = MLinkShapes.Small
+                    )
+                    .padding(horizontal = 8.dp, vertical = 4.dp)
+            ) {
+                Text(
+                    text = if (isMobileMoney) "Mobile Money" else "Bank",
+                    style = MLinkTypography.Caption,
+                    color = if (isMobileMoney) MLinkColors.Yellow800 else MLinkColors.Blue800
+                )
+            }
+        }
     }
 }
 
