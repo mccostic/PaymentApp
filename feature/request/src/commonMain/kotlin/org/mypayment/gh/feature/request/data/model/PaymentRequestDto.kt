@@ -6,14 +6,15 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class PaymentRequestDto(
     val id: Long,
-    val token: String,
-    val amount: String? = null,
+    val token: String? = null,
+    @SerialName("amount_fixed") val amount: String? = null,
     val currency: String = "EUR",
-    @SerialName("payer_sets_amount") val payerSetsAmount: Boolean = false,
+    @SerialName("is_amount_flexible") val isAmountFlexible: Int = 0,
     val description: String? = null,
-    val status: String = "pending",
-    @SerialName("expires_in_hours") val expiresInHours: Int = 72,
+    val status: String = "active",
+    @SerialName("expires_at") val expiresAt: String? = null,
     @SerialName("payment_link") val paymentLink: String? = null,
+    @SerialName("payout_account_id") val payoutAccountId: Int? = null,
     @SerialName("payout_account") val payoutAccount: PaymentRequestAccountDto? = null,
     @SerialName("created_at") val createdAt: String? = null
 )

@@ -86,10 +86,10 @@ class PaymentRequestRepositoryImpl(
 
     private fun PaymentRequestDto.toDomain(): PaymentRequest {
         val account = payoutAccount?.toDomain() ?: Account(
-            id = 0,
+            id = payoutAccountId?.toLong() ?: 0L,
             number = "",
             type = AccountType.BANK,
-            providerId = "",
+            providerId = payoutAccountId?.toString() ?: "",
             providerName = "",
             displayName = ""
         )
@@ -106,17 +106,17 @@ class PaymentRequestRepositoryImpl(
                     .toEpochMilliseconds()
             }.getOrNull()
         } ?: 0L
+        val resolvedToken = token ?: id.toString()
         return PaymentRequest(
             id = id.toString(),
             amount = amount,
             currency = currency,
-            allowPayerAmount = payerSetsAmount,
+            allowPayerAmount = isAmountFlexible == 1,
             description = description,
             account = account,
-            paymentLink = paymentLink ?: "https://bankapi.pbadministration.nl/pay/$token",
-            token = token,
+            paymentLink = paymentLink ?: "https://bankapi.pbadministration.nl/pay/$resolvedToken",
+            token = resolvedToken,
             status = statusEnum,
-            expiresInHours = expiresInHours,
             createdAt = createdAtMillis
         )
     }
