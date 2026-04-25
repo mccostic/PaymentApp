@@ -11,6 +11,9 @@ import io.ktor.http.ContentType
 import io.ktor.http.contentType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toInstant
 import org.mypayment.gh.feature.account.domain.model.Account
 import org.mypayment.gh.feature.account.domain.model.AccountType
 import org.mypayment.gh.feature.request.data.model.CreatePaymentRequestBody
@@ -31,7 +34,7 @@ class PaymentRequestRepositoryImpl(
     override suspend fun getPaymentRequests(): ApiResult<List<PaymentRequest>> =
         safeApiCall(Dispatchers.IO) {
             val response: PaymentRequestsResponse = http.get("$base/api/payment-requests").body()
-            response.data.orEmpty().map { it.toDomain() }
+            response.paymentRequests.orEmpty().map { it.toDomain() }
         }
 
     override suspend fun getPaymentRequest(id: String): ApiResult<PaymentRequest> =
@@ -96,6 +99,13 @@ class PaymentRequestRepositoryImpl(
             "cancelled" -> PaymentRequestStatus.CANCELLED
             else -> PaymentRequestStatus.PENDING
         }
+        val createdAtMillis = createdAt?.let {
+            runCatching {
+                LocalDateTime.parse(it.replace(" ", "T"))
+                    .toInstant(TimeZone.UTC)
+                    .toEpochMilliseconds()
+            }.getOrNull()
+        } ?: 0L
         return PaymentRequest(
             id = id.toString(),
             amount = amount,
@@ -106,7 +116,8 @@ class PaymentRequestRepositoryImpl(
             paymentLink = paymentLink ?: "https://bankapi.pbadministration.nl/pay/$token",
             token = token,
             status = statusEnum,
-            expiresInHours = expiresInHours
+            expiresInHours = expiresInHours,
+            createdAt = createdAtMillis
         )
     }
 

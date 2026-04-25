@@ -34,6 +34,8 @@ import org.mypayment.gh.feature.request.domain.PaymentRequestRepository
 import org.mypayment.gh.feature.request.domain.PublicPayRepository
 import org.mypayment.gh.feature.request.domain.usecase.CreatePaymentRequestUseCase
 import org.mypayment.gh.feature.request.domain.usecase.CreatePaymentRequestUseCaseImpl
+import org.mypayment.gh.feature.request.domain.usecase.GetPaymentRequestsUseCase
+import org.mypayment.gh.feature.request.domain.usecase.GetPaymentRequestsUseCaseImpl
 import org.mypayment.gh.feature.request.presentation.CreateRequestViewModel
 import org.mypayment.gh.feature.request.presentation.PublicPayViewModel
 import org.mypayment.gh.feature.share.domain.usecase.GenerateQRCodeUseCase
@@ -96,6 +98,7 @@ val completeSignupModule = module {
 
 val dashboardModule = module {
     factory<GetAccountsUseCase> { GetAccountsUseCaseImpl(get()) }
+    factory<GetPaymentRequestsUseCase> { GetPaymentRequestsUseCaseImpl(get()) }
     viewModelOf(::DashboardViewModel)
 }
 

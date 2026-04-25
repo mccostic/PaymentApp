@@ -48,5 +48,5 @@ data class Transaction(
 )
 
 enum class TransactionStatus {
-    PENDING, PAID, CANCELLED
+    PENDING, PAID, CANCELLED, EXPIRED
 }

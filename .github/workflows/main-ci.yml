@@ -40,39 +40,6 @@ jobs:
       - name: Run Unit Tests
         run: ./gradlew test
 
-      - name: Generate Coverage Report
-        run: ./gradlew jacocoAggregatedReport
-
-      - name: Verify Coverage Threshold
-        run: ./gradlew jacocoCoverageVerification
-        continue-on-error: true
-
-      - name: Upload Coverage to Codecov
-        uses: codecov/codecov-action@v4
-        with:
-          files: ./build/reports/jacoco/aggregated/jacocoAggregated.xml
-          flags: unittests
-          name: codecov-umbrella
-          fail_ci_if_error: false
-          token: ${{ secrets.CODECOV_TOKEN }}
-
-      - name: Generate Coverage Badge
-        uses: cicirello/jacoco-badge-generator@v2
-        with:
-          jacoco-csv-file: build/reports/jacoco/aggregated/jacocoAggregated.csv
-          badges-directory: .github/badges
-          generate-branches-badge: true
-          generate-coverage-badge: true
-          generate-summary: true
-
-      - name: Commit Coverage Badge
-        if: github.ref == 'refs/heads/main'
-        run: |
-          git config --local user.email "github-actions[bot]@users.noreply.github.com"
-          git config --local user.name "github-actions[bot]"
-          git add .github/badges/ || true
-          git commit -m "Update coverage badge [skip ci]" || true
-          git push || true
 
   build-all-variants:
     name: 🏗️ Build All Variants
