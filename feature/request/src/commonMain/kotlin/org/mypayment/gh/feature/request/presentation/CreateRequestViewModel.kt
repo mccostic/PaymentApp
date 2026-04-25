@@ -83,6 +83,7 @@ class CreateRequestViewModel(
                 )
             },
             onSuccess = { result ->
+                val selectedAccount = s.selectedAccount
                 setState { copy(loading = false, amount = "", description = "", allowPayerAmount = false) }
                 postEffect(CreateRequestEffect.ShowSuccess("Payment request created"))
                 postEffect(CreateRequestEffect.NavigateToShare(
@@ -90,7 +91,7 @@ class CreateRequestViewModel(
                     amount = result.amount.orEmpty(),
                     allowPayerAmount = result.allowPayerAmount,
                     description = result.description.orEmpty(),
-                    accountId = result.account.id,
+                    accountId = selectedAccount?.id ?: result.account.id,
                     paymentLink = result.paymentLink,
                     token = result.token
                 ))
