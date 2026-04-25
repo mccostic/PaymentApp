@@ -96,8 +96,7 @@ fun PublicPayScreen(
                         MLTextField(
                             value = state.payerPhone,
                             onValueChange = { action(PublicPayIntent.UpdatePayerPhone(it)) },
-                            label = "Your Phone Number (optional)",
-                            placeholder = "+31612345678",
+                            placeholder = "Your phone number (optional)",
                             keyboardType = KeyboardType.Phone,
                             imeAction = if (details.payerSetsAmount) ImeAction.Next else ImeAction.Done
                         )
@@ -107,11 +106,9 @@ fun PublicPayScreen(
                             MLTextField(
                                 value = state.amount,
                                 onValueChange = { action(PublicPayIntent.UpdateAmount(it)) },
-                                label = "Amount (${details.currency})",
-                                placeholder = "0.00",
+                                placeholder = "Amount (${details.currency})",
                                 keyboardType = KeyboardType.Decimal,
-                                imeAction = ImeAction.Done,
-                                isError = state.error?.contains("amount") == true
+                                imeAction = ImeAction.Done
                             )
                         }
 
@@ -125,7 +122,7 @@ fun PublicPayScreen(
                         MLPrimaryButton(
                             text = "Pay Now",
                             onClick = { action(PublicPayIntent.InitiatePayment) },
-                            isLoading = state.initiating,
+                            enabled = !state.initiating,
                             modifier = Modifier.fillMaxWidth()
                         )
                     }

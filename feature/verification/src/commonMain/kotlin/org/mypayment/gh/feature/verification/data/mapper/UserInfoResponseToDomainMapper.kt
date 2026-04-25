@@ -6,8 +6,11 @@ import org.mypayment.gh.feature.verification.domain.UserInfoDomainModel
 
 class UserInfoResponseToDomainMapper : UserInfoResponseMapper {
     override fun map(input: UserInfoResponse) = UserInfoDomainModel(
-        id = input.id,
-        phoneNumber = input.phoneNumber
+        id = input.id?.toString(),
+        phoneNumber = input.phone,
+        firstName = input.firstName,
+        lastName = input.lastName,
+        isVerified = input.isVerified == 1
     )
 }
 

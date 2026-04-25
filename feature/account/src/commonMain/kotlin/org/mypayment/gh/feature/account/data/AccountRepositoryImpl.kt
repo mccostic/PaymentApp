@@ -21,6 +21,7 @@ import org.mypayment.gh.feature.account.domain.AccountRepository
 import org.mypayment.gh.feature.account.domain.model.Account
 import org.mypayment.gh.feature.account.domain.model.AccountType
 
+
 class AccountRepositoryImpl(
     private val http: HttpClient,
     private val base: String
@@ -28,7 +29,7 @@ class AccountRepositoryImpl(
 
     override suspend fun getAccounts(): ApiResult<List<Account>> = safeApiCall(Dispatchers.IO) {
         val response: AccountsResponse = http.get("$base/api/accounts").body()
-        response.data.orEmpty().map { it.toDomain() }
+        response.accounts.orEmpty().map { it.toDomain() }
     }
 
     override suspend fun addAccount(
@@ -48,7 +49,7 @@ class AccountRepositoryImpl(
                 isDefault = isDefault
             ))
         }.body()
-        response.data?.toDomain() ?: error("No account data in response")
+        response.account?.toDomain() ?: error("No account data in response")
     }
 
     override suspend fun updateAccount(
@@ -61,20 +62,21 @@ class AccountRepositoryImpl(
             contentType(ContentType.Application.Json)
             setBody(UpdateAccountRequest(isDefault = isDefault, isActive = isActive, accountLabel = accountLabel))
         }.body()
-        response.data?.toDomain() ?: error("No account data in response")
+        response.account?.toDomain() ?: error("No account data in response")
     }
 
     private fun AccountDto.toDomain(): Account {
-        val providerType = if (provider?.type == "mobile_money") AccountType.MOBILE_MONEY else AccountType.BANK
+        val providerType = if (type == "mobile_money") AccountType.MOBILE_MONEY else AccountType.BANK
+        val last4 = accountNumberLast4 ?: ""
         return Account(
             id = id,
-            number = accountNumber,
+            number = last4,
             type = providerType,
-            providerId = provider?.id?.toString() ?: "",
-            providerName = provider?.name ?: "",
-            displayName = accountLabel ?: "${provider?.name ?: ""} ${accountNumber.takeLast(4)}",
-            isDefault = isDefault,
-            isActive = isActive,
+            providerId = providerId?.toString() ?: "",
+            providerName = providerName ?: "",
+            displayName = accountLabel ?: "${providerName ?: ""} $last4",
+            isDefault = isDefault == 1,
+            isActive = isActive == 1,
             accountLabel = accountLabel,
             accountHolderName = accountHolderName
         )
