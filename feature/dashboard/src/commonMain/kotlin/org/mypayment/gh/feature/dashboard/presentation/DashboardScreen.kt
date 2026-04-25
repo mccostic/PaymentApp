@@ -293,6 +293,12 @@ private fun TransactionStatusBadge(status: TransactionStatus) {
             MLinkIcons.Close(),
             "Cancelled"
         )
+        TransactionStatus.EXPIRED -> Tuple4(
+            MLinkColors.Gray100,
+            MLinkColors.Gray600,
+            MLinkIcons.Close(),
+            "Expired"
+        )
     }
 
     Row(

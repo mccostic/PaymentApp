@@ -5,12 +5,16 @@ import com.mypayment.gh.core.mvi.util.AppConstants.ONE_SECOND
 import com.mypayment.gh.core.network.BusinessException
 import org.mypayment.gh.feature.account.domain.usecase.GetAccountsUseCase
 import org.mypayment.gh.feature.auth.domain.LogoutUseCase
+import org.mypayment.gh.feature.request.domain.model.PaymentRequest
+import org.mypayment.gh.feature.request.domain.model.PaymentRequestStatus
+import org.mypayment.gh.feature.request.domain.usecase.GetPaymentRequestsUseCase
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 
 class DashboardViewModel(
     private val getAccountsUseCase: GetAccountsUseCase,
-    private val logoutUseCase: LogoutUseCase
+    private val logoutUseCase: LogoutUseCase,
+    private val getPaymentRequestsUseCase: GetPaymentRequestsUseCase
 ) : MviViewModel<DashboardIntent, DashboardState, DashboardEffect>(
     initialState = DashboardState()
 ) {
@@ -77,30 +81,30 @@ class DashboardViewModel(
         )
     }
 
-    @OptIn(ExperimentalTime::class)
-    @Suppress("unused")
     private fun loadTransactions(refresh: Boolean = false) {
-        // Mock data for now
-        setState {
-            copy(transactions = listOf(
-                Transaction(
-                    id = 1,
-                    amount = "25.00",
-                    description = "Dinner split",
-                    status = TransactionStatus.PAID,
-                    date = Clock.System.now().toEpochMilliseconds(),
-                    accountName = "MTN 7890"
-                ),
-                Transaction(
-                    id = 2,
-                    amount = "15.50",
-                    description = "Coffee",
-                    status = TransactionStatus.PENDING,
-                    date = Clock.System.now().toEpochMilliseconds(),
-                    accountName = "GCB 4321"
-                )
-            ))
+        launchApi(
+            call = { getPaymentRequestsUseCase() },
+            onSuccess = { requests ->
+                setState { copy(transactions = requests.map { it.toTransaction() }) }
+            }
+        )
+    }
+
+    private fun PaymentRequest.toTransaction(): Transaction {
+        val status = when (status) {
+            PaymentRequestStatus.PAID -> TransactionStatus.PAID
+            PaymentRequestStatus.CANCELLED -> TransactionStatus.CANCELLED
+            PaymentRequestStatus.EXPIRED -> TransactionStatus.EXPIRED
+            PaymentRequestStatus.PENDING -> TransactionStatus.PENDING
         }
+        return Transaction(
+            id = id.toLongOrNull() ?: 0L,
+            amount = amount.orEmpty(),
+            description = description.orEmpty(),
+            status = status,
+            date = createdAt,
+            accountName = account.displayName
+        )
     }
 
     @OptIn(ExperimentalTime::class)

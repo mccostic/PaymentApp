@@ -12,7 +12,8 @@ data class PaymentRequest(
     val paymentLink: String,
     val token: String,
     val status: PaymentRequestStatus = PaymentRequestStatus.PENDING,
-    val expiresInHours: Int = 72
+    val expiresInHours: Int = 72,
+    val createdAt: Long = 0L
 )
 
 enum class PaymentRequestStatus {

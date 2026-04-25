@@ -14,7 +14,8 @@ data class PaymentRequestDto(
     val status: String = "pending",
     @SerialName("expires_in_hours") val expiresInHours: Int = 72,
     @SerialName("payment_link") val paymentLink: String? = null,
-    @SerialName("payout_account") val payoutAccount: PaymentRequestAccountDto? = null
+    @SerialName("payout_account") val payoutAccount: PaymentRequestAccountDto? = null,
+    @SerialName("created_at") val createdAt: String? = null
 )
 
 @Serializable
@@ -37,7 +38,7 @@ data class PaymentRequestProviderDto(
 @Serializable
 data class PaymentRequestsResponse(
     val ok: Boolean? = null,
-    val data: List<PaymentRequestDto>? = null
+    @SerialName("payment_requests") val paymentRequests: List<PaymentRequestDto>? = null
 )
 
 @Serializable
