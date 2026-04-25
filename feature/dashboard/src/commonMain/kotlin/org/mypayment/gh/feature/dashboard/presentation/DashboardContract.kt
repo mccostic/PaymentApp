@@ -20,6 +20,7 @@ sealed interface DashboardIntent {
     object NavigateToAddAccount : DashboardIntent
     object Logout : DashboardIntent
     data class LoadTransactions(val refresh: Boolean = false) : DashboardIntent
+    data class AccountAdded(val account: Account) : DashboardIntent
 }
 
 // State

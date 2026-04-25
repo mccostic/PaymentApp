@@ -3,6 +3,7 @@ package org.mypayment.gh.feature.account.presentation
 import com.mypayment.gh.core.mvi.MviViewModel
 import com.mypayment.gh.core.mvi.util.AppConstants.TEN
 import com.mypayment.gh.core.network.BusinessException
+import org.mypayment.gh.feature.account.domain.model.AccountType
 import org.mypayment.gh.feature.account.domain.model.ProviderType
 import org.mypayment.gh.feature.account.domain.usecase.AddAccountUseCase
 import org.mypayment.gh.feature.account.domain.usecase.GetProvidersUseCase
@@ -88,7 +89,9 @@ class AddAccountViewModel(
                     accountNumber = s.accountNumber,
                     accountHolderName = s.accountHolderName.ifBlank { null },
                     accountLabel = null,
-                    isDefault = false
+                    isDefault = false,
+                    providerName = s.selectedProvider.name,
+                    providerType = if (s.accountType == AccountTypeSelection.BANK) AccountType.BANK else AccountType.MOBILE_MONEY
                 )
             },
             onSuccess = { account ->

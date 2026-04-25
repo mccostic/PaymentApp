@@ -30,6 +30,13 @@ data class AccountResponse(
 )
 
 @Serializable
+data class AddAccountResponse(
+    val ok: Boolean? = null,
+    val id: Int? = null,
+    val message: String? = null
+)
+
+@Serializable
 data class CreateAccountRequest(
     @SerialName("provider_id") val providerId: Int,
     @SerialName("account_number") val accountNumber: String,

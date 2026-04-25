@@ -15,12 +15,12 @@ import kotlinx.coroutines.IO
 import org.mypayment.gh.feature.account.data.model.AccountDto
 import org.mypayment.gh.feature.account.data.model.AccountResponse
 import org.mypayment.gh.feature.account.data.model.AccountsResponse
+import org.mypayment.gh.feature.account.data.model.AddAccountResponse
 import org.mypayment.gh.feature.account.data.model.CreateAccountRequest
 import org.mypayment.gh.feature.account.data.model.UpdateAccountRequest
 import org.mypayment.gh.feature.account.domain.AccountRepository
 import org.mypayment.gh.feature.account.domain.model.Account
 import org.mypayment.gh.feature.account.domain.model.AccountType
-
 
 class AccountRepositoryImpl(
     private val http: HttpClient,
@@ -37,9 +37,11 @@ class AccountRepositoryImpl(
         accountNumber: String,
         accountLabel: String?,
         accountHolderName: String?,
-        isDefault: Boolean
+        isDefault: Boolean,
+        providerName: String,
+        providerType: AccountType
     ): ApiResult<Account> = safeApiCall(Dispatchers.IO) {
-        val response: AccountResponse = http.post("$base/api/accounts") {
+        val response: AddAccountResponse = http.post("$base/api/accounts") {
             contentType(ContentType.Application.Json)
             setBody(CreateAccountRequest(
                 providerId = providerId,
@@ -49,7 +51,19 @@ class AccountRepositoryImpl(
                 isDefault = isDefault
             ))
         }.body()
-        response.account?.toDomain() ?: error("No account data in response")
+        val id = response.id?.toLong() ?: error("No account ID in response")
+        val last4 = accountNumber.takeLast(4)
+        Account(
+            id = id,
+            number = last4,
+            type = providerType,
+            providerId = providerId.toString(),
+            providerName = providerName,
+            displayName = "$providerName $last4",
+            isDefault = isDefault,
+            accountLabel = accountLabel,
+            accountHolderName = accountHolderName
+        )
     }
 
     override suspend fun updateAccount(
