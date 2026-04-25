@@ -1,0 +1,107 @@
+package org.mypayment.gh.feature.request.data
+
+import com.mypayment.gh.core.network.ApiResult
+import com.mypayment.gh.core.network.safeApiCall
+import io.ktor.client.HttpClient
+import io.ktor.client.call.body
+import io.ktor.client.request.get
+import io.ktor.client.request.post
+import io.ktor.client.request.setBody
+import io.ktor.http.ContentType
+import io.ktor.http.contentType
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
+import org.mypayment.gh.feature.account.domain.model.Account
+import org.mypayment.gh.feature.account.domain.model.AccountType
+import org.mypayment.gh.feature.request.data.model.CreatePaymentRequestBody
+import org.mypayment.gh.feature.request.data.model.PaymentRequestAccountDto
+import org.mypayment.gh.feature.request.data.model.PaymentRequestDto
+import org.mypayment.gh.feature.request.data.model.PaymentRequestResponse
+import org.mypayment.gh.feature.request.data.model.PaymentRequestsResponse
+import org.mypayment.gh.feature.request.domain.PaymentRequestRepository
+import org.mypayment.gh.feature.request.domain.model.PaymentRequest
+import org.mypayment.gh.feature.request.domain.model.PaymentRequestStatus
+
+class PaymentRequestRepositoryImpl(
+    private val http: HttpClient,
+    private val base: String
+) : PaymentRequestRepository {
+
+    override suspend fun getPaymentRequests(): ApiResult<List<PaymentRequest>> =
+        safeApiCall(Dispatchers.IO) {
+            val response: PaymentRequestsResponse = http.get("$base/api/payment-requests").body()
+            response.data.orEmpty().map { it.toDomain() }
+        }
+
+    override suspend fun getPaymentRequest(id: String): ApiResult<PaymentRequest> =
+        safeApiCall(Dispatchers.IO) {
+            val response: PaymentRequestResponse = http.get("$base/api/payment-requests/$id").body()
+            response.data?.toDomain() ?: error("Payment request not found")
+        }
+
+    override suspend fun createPaymentRequest(
+        payoutAccountId: Int,
+        amount: String?,
+        payerSetsAmount: Boolean,
+        currency: String,
+        description: String?,
+        expiresInHours: Int
+    ): ApiResult<PaymentRequest> = safeApiCall(Dispatchers.IO) {
+        val amountFloat = amount?.toFloatOrNull()
+        val response: PaymentRequestResponse = http.post("$base/api/payment-requests") {
+            contentType(ContentType.Application.Json)
+            setBody(CreatePaymentRequestBody(
+                payoutAccountId = payoutAccountId,
+                amount = amountFloat,
+                payerSetsAmount = payerSetsAmount,
+                currency = currency,
+                description = description,
+                expiresInHours = expiresInHours
+            ))
+        }.body()
+        response.data?.toDomain() ?: error("No payment request data in response")
+    }
+
+    private fun PaymentRequestDto.toDomain(): PaymentRequest {
+        val account = payoutAccount?.toDomain() ?: Account(
+            id = 0,
+            number = "",
+            type = AccountType.BANK,
+            providerId = "",
+            providerName = "",
+            displayName = ""
+        )
+        val statusEnum = when (status.lowercase()) {
+            "paid" -> PaymentRequestStatus.PAID
+            "expired" -> PaymentRequestStatus.EXPIRED
+            "cancelled" -> PaymentRequestStatus.CANCELLED
+            else -> PaymentRequestStatus.PENDING
+        }
+        return PaymentRequest(
+            id = id.toString(),
+            amount = amount,
+            currency = currency,
+            allowPayerAmount = payerSetsAmount,
+            description = description,
+            account = account,
+            paymentLink = paymentLink ?: "https://bankapi.pbadministration.nl/pay/$token",
+            token = token,
+            status = statusEnum,
+            expiresInHours = expiresInHours
+        )
+    }
+
+    private fun PaymentRequestAccountDto.toDomain(): Account {
+        val providerType = if (provider?.type == "mobile_money") AccountType.MOBILE_MONEY else AccountType.BANK
+        return Account(
+            id = id,
+            number = accountNumber,
+            type = providerType,
+            providerId = provider?.id?.toString() ?: "",
+            providerName = provider?.name ?: "",
+            displayName = accountLabel ?: "${provider?.name ?: ""} ${accountNumber.takeLast(4)}",
+            isDefault = isDefault,
+            accountHolderName = accountHolderName
+        )
+    }
+}

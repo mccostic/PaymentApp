@@ -4,7 +4,6 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class VerificationCodeRequest(
-    val phoneNumber: String,
-    val requestId: String,
+    val phone: String,
     val code: String
 )

@@ -1,11 +1,5 @@
 package org.mypayment.gh.feature.request.data
 
-import com.mypayment.gh.core.mvi.util.AppConstants.HALF_A_SECOND
-import com.mypayment.gh.core.mvi.util.AppConstants.MONEY_LINK
-import com.mypayment.gh.core.mvi.util.AppConstants.NINE
-import com.mypayment.gh.core.mvi.util.AppConstants.ONE
-import com.mypayment.gh.core.mvi.util.AppConstants.ONE_SECOND
-import com.mypayment.gh.core.mvi.util.AppConstants.REQ_ID_ACCEPTED_CHARACTERS
 import com.mypayment.gh.core.network.ApiResult
 import com.mypayment.gh.core.network.AppException
 import kotlinx.coroutines.delay
@@ -19,52 +13,49 @@ import kotlin.random.Random
 class MockPaymentRequestRepository : PaymentRequestRepository {
     private val paymentRequests = mutableMapOf<String, PaymentRequest>()
 
-    override suspend fun getPaymentRequest(id: String): ApiResult<PaymentRequest> {
-        delay(HALF_A_SECOND)
+    override suspend fun getPaymentRequests(): ApiResult<List<PaymentRequest>> {
+        delay(500)
+        return ApiResult.Success(paymentRequests.values.toList())
+    }
 
+    override suspend fun getPaymentRequest(id: String): ApiResult<PaymentRequest> {
+        delay(500)
         val request = paymentRequests[id]
-        return if (request != null) {
-            ApiResult.Success(request)
-        } else {
-            ApiResult.Error(error = AppException.Unknown())
-        }
+        return if (request != null) ApiResult.Success(request)
+        else ApiResult.Error(AppException.NotFound())
     }
 
     override suspend fun createPaymentRequest(
-        accountId: Long,
-        amount: String,
-        allowPayerAmount: Boolean,
-        description: String
+        payoutAccountId: Int,
+        amount: String?,
+        payerSetsAmount: Boolean,
+        currency: String,
+        description: String?,
+        expiresInHours: Int
     ): ApiResult<PaymentRequest> {
-        delay(ONE_SECOND)
-
-        val requestId = generateRequestId()
-        val paymentLink = "${MONEY_LINK}/$requestId"
-
+        delay(1000)
+        val token = (1..12).map { "abcdefghijklmnopqrstuvwxyz0123456789"[Random.nextInt(36)] }.joinToString("")
         val mockAccount = Account(
-            id = accountId,
+            id = payoutAccountId.toLong(),
             number = "1234567890",
             type = AccountType.MOBILE_MONEY,
-            providerId = "mtn",
+            providerId = "1",
             providerName = "MTN Mobile Money",
             displayName = "MTN 7890"
         )
-
-        val paymentRequest = PaymentRequest(
-            id = requestId,
+        val request = PaymentRequest(
+            id = token,
             amount = amount,
-            allowPayerAmount = allowPayerAmount,
+            currency = currency,
+            allowPayerAmount = payerSetsAmount,
             description = description,
             account = mockAccount,
-            paymentLink = paymentLink,
-            status = PaymentRequestStatus.PENDING
+            paymentLink = "https://bankapi.pbadministration.nl/pay/$token",
+            token = token,
+            status = PaymentRequestStatus.PENDING,
+            expiresInHours = expiresInHours
         )
-
-        paymentRequests[requestId] = paymentRequest
-        return ApiResult.Success(paymentRequest)
+        paymentRequests[token] = request
+        return ApiResult.Success(request)
     }
-
-    private fun generateRequestId() = (ONE..NINE)
-        .map { REQ_ID_ACCEPTED_CHARACTERS[Random.nextInt(REQ_ID_ACCEPTED_CHARACTERS.length)] }
-        .joinToString("")
 }

@@ -44,6 +44,7 @@ import com.mypayment.gh.core.designsystem.MLinkTypography
 import com.mypayment.gh.core.designsystem.SelectableItem
 import com.mypayment.gh.core.mvi.CommonEffect
 import kotlinx.coroutines.flow.Flow
+import org.mypayment.gh.feature.account.domain.model.Provider
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -204,10 +205,7 @@ fun AddAccountScreen(
                 action(AddAccountIntent.HideProviderSheet)
             },
             itemContent = { provider ->
-                MLBottomSheetTextItem(
-                    text = provider.displayName,
-                    color = provider.provider.color
-                )
+                MLBottomSheetTextItem(text = provider.displayName)
             }
         )
     }
@@ -320,7 +318,7 @@ private fun AccountNumberEntryContent(
                     Box(
                         modifier = Modifier
                             .size(12.dp)
-                            .background(color = provider.color, shape = MLinkShapes.Small)
+                            .background(color = MLinkColors.Green500, shape = MLinkShapes.Small)
                     )
                     Column {
                         Text(
@@ -432,7 +430,7 @@ private fun AccountNumberEntryContent(
 
 // Helper classes for bottom sheet
 private data class SelectableProvider(val provider: Provider) : SelectableItem {
-    override val id: String get() = provider.id
+    override val id: String get() = provider.id.toString()
     override val displayName: String get() = provider.name
 }
 

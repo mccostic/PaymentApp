@@ -53,26 +53,26 @@ fun DashboardScreen(
     commonEffect: Flow<CommonEffect>,
     action: (DashboardIntent) -> Unit,
     onNavigateToAddAccount: () -> Unit,
-    onNavigateToShare: (String, String, Boolean, String, Long, String) -> Unit,
+    onNavigateToShare: (String, String, Boolean, String, Long, String, String) -> Unit,
+    onLogout: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
-    // Handle effects
     LaunchedEffect(Unit) {
         effect.collect { eff ->
             when (eff) {
-                is DashboardEffect.NavigateToShare ->{
+                is DashboardEffect.NavigateToShare -> {
                     onNavigateToShare(
                         eff.request.id,
-                        eff.request.amount,
+                        eff.request.amount.orEmpty(),
                         eff.request.allowPayerAmount,
-                        eff.request.description,
+                        eff.request.description.orEmpty(),
                         eff.request.account.id,
-                        eff.request.paymentLink)
+                        eff.request.paymentLink,
+                        eff.request.token)
                 }
                 DashboardEffect.NavigateToAddAccount -> onNavigateToAddAccount()
-                is DashboardEffect.ShowSuccess -> {
-                    // Show toast/snack bar
-                }
+                DashboardEffect.NavigateToLogin -> onLogout()
+                is DashboardEffect.ShowSuccess -> { /* show snack */ }
             }
         }
     }

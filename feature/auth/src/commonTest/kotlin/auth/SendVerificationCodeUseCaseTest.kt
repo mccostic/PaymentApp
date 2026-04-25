@@ -24,11 +24,7 @@ class SendVerificationCodeUseCaseTest {
 
     @Test
     fun `invoke returns success result`() = runTest {
-        val expected = SendVerificationCodeDomainModel(
-            phoneNumber = "0241234567",
-            requestId = "req-123"
-        )
-
+        val expected = SendVerificationCodeDomainModel(phoneNumber = "0241234567", message = "OTP sent")
         fakeRepo.result = ApiResult.Success(expected)
 
         val result = useCase("0241234567")
@@ -40,7 +36,6 @@ class SendVerificationCodeUseCaseTest {
     @Test
     fun `invoke returns error result`() = runTest {
         val error = SendVerificationException.InvalidPhoneNumber()
-
         fakeRepo.result = ApiResult.Error(error)
 
         val result = useCase("invalid")

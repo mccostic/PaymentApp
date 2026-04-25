@@ -1,0 +1,149 @@
+package org.mypayment.gh.feature.request.presentation
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import com.mypayment.gh.core.designsystem.MLGradientBackground
+import com.mypayment.gh.core.designsystem.MLPrimaryButton
+import com.mypayment.gh.core.designsystem.MLTextField
+import com.mypayment.gh.core.designsystem.MLinkColors
+import com.mypayment.gh.core.designsystem.MLinkSpacing
+import com.mypayment.gh.core.designsystem.MLinkTypography
+import com.mypayment.gh.core.mvi.CommonEffect
+import kotlinx.coroutines.flow.Flow
+
+@Composable
+fun PublicPayScreen(
+    state: PublicPayState,
+    effect: Flow<PublicPayEffect>,
+    commonEffect: Flow<CommonEffect>,
+    action: (PublicPayIntent) -> Unit = {},
+    onNavigateBack: () -> Unit = {},
+    modifier: Modifier = Modifier
+) {
+    LaunchedEffect(Unit) {
+        effect.collect {
+            when (it) {
+                is PublicPayEffect.ShowSuccess -> { /* handled via state.success */ }
+                PublicPayEffect.NavigateBack -> onNavigateBack()
+            }
+        }
+    }
+
+    MLGradientBackground {
+        Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            when {
+                state.loading -> CircularProgressIndicator(color = MLinkColors.White)
+
+                state.success -> {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(MLinkSpacing.Large),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text("Payment Initiated!", style = MLinkTypography.Heading1, color = MLinkColors.White)
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            text = state.successMessage ?: "Your payment has been initiated.",
+                            style = MLinkTypography.Body,
+                            color = MLinkColors.White.copy(alpha = 0.8f)
+                        )
+                    }
+                }
+
+                state.details != null -> {
+                    val details = state.details
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(MLinkSpacing.Large),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text("Payment Request", style = MLinkTypography.Heading1, color = MLinkColors.White)
+
+                        Spacer(Modifier.height(MLinkSpacing.Medium))
+
+                        details.description?.let {
+                            Text(it, style = MLinkTypography.Body, color = MLinkColors.White.copy(alpha = 0.9f))
+                            Spacer(Modifier.height(MLinkSpacing.Small))
+                        }
+
+                        if (!details.payerSetsAmount && details.amount != null) {
+                            Text(
+                                "${details.amount} ${details.currency}",
+                                style = MLinkTypography.Heading1,
+                                color = MLinkColors.White
+                            )
+                        }
+
+                        details.providerName?.let {
+                            Spacer(Modifier.height(MLinkSpacing.Small))
+                            Text("via $it", style = MLinkTypography.BodySmall, color = MLinkColors.White.copy(alpha = 0.7f))
+                        }
+
+                        Spacer(Modifier.height(MLinkSpacing.XLarge))
+
+                        MLTextField(
+                            value = state.payerPhone,
+                            onValueChange = { action(PublicPayIntent.UpdatePayerPhone(it)) },
+                            label = "Your Phone Number (optional)",
+                            placeholder = "+31612345678",
+                            keyboardType = KeyboardType.Phone,
+                            imeAction = if (details.payerSetsAmount) ImeAction.Next else ImeAction.Done
+                        )
+
+                        if (details.payerSetsAmount) {
+                            Spacer(Modifier.height(MLinkSpacing.Medium))
+                            MLTextField(
+                                value = state.amount,
+                                onValueChange = { action(PublicPayIntent.UpdateAmount(it)) },
+                                label = "Amount (${details.currency})",
+                                placeholder = "0.00",
+                                keyboardType = KeyboardType.Decimal,
+                                imeAction = ImeAction.Done,
+                                isError = state.error?.contains("amount") == true
+                            )
+                        }
+
+                        state.error?.let {
+                            Spacer(Modifier.height(MLinkSpacing.Small))
+                            Text(it, style = MLinkTypography.BodySmall, color = MLinkColors.Red500)
+                        }
+
+                        Spacer(Modifier.height(MLinkSpacing.XLarge))
+
+                        MLPrimaryButton(
+                            text = "Pay Now",
+                            onClick = { action(PublicPayIntent.InitiatePayment) },
+                            isLoading = state.initiating,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                }
+
+                state.error != null -> {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(MLinkSpacing.Large),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text("Error", style = MLinkTypography.Heading1, color = MLinkColors.White)
+                        Spacer(Modifier.height(8.dp))
+                        Text(state.error, style = MLinkTypography.Body, color = MLinkColors.White.copy(alpha = 0.8f))
+                    }
+                }
+
+                else -> { /* idle */ }
+            }
+        }
+    }
+}

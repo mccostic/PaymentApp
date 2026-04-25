@@ -21,25 +21,6 @@ class PhoneNumberViewModelTest {
         viewModel = PhoneNumberViewModel(fakeUseCase)
     }
 
-/*    @Test
-    fun `empty phone number shows validation error`() = runTest {
-        viewModel.sendIntent(PhoneNumberIntent.Submit)
-
-        val state = viewModel.state.value
-        assertEquals("Phone number is required", state.error)
-    }*/
-
-   /* @Test
-    fun `invalid phone number shows validation error`() = runTest {
-        viewModel.sendIntent(
-            PhoneNumberIntent.PhoneNumberChanged("123")
-        )
-        viewModel.sendIntent(PhoneNumberIntent.Submit)
-
-        val state = viewModel.state.first()
-        assertEquals("Please enter a valid phone number", state.error)
-    }*/
-
     @Test
     fun `successful submit emits navigation effect`() = runTest {
         viewModel.sendIntent(
@@ -53,23 +34,5 @@ class PhoneNumberViewModelTest {
         effect as PhoneNumberEffect.NavigateToVerification
 
         assertEquals("0241234567", effect.phoneNumber)
-        assertEquals("req-123", effect.requestId)
     }
-
-   /* @Test
-    fun `business error updates state`() = runTest {
-        fakeUseCase.result =
-            ApiResult.Error(SendVerificationException.RateLimitExceeded())
-
-        viewModel.sendIntent(
-            PhoneNumberIntent.PhoneNumberChanged("0241234567")
-        )
-        viewModel.sendIntent(PhoneNumberIntent.Submit)
-
-        val state = viewModel.state.value
-        assertEquals(
-            "Too many attempts. Please try again later",
-            state.error
-        )
-    }*/
 }

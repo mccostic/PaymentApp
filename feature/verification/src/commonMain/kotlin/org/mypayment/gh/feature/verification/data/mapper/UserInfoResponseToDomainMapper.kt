@@ -4,11 +4,10 @@ import com.mypayment.gh.core.network.mapper.Mapper
 import org.mypayment.gh.feature.verification.data.model.UserInfoResponse
 import org.mypayment.gh.feature.verification.domain.UserInfoDomainModel
 
-class UserInfoResponseToDomainMapper  : UserInfoResponseMapper {
+class UserInfoResponseToDomainMapper : UserInfoResponseMapper {
     override fun map(input: UserInfoResponse) = UserInfoDomainModel(
         id = input.id,
-        phoneNumber = input.phoneNumber,
-        hasAccounts = input.hasAccounts
+        phoneNumber = input.phoneNumber
     )
 }
 

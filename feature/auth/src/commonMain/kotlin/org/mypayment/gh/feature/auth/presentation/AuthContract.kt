@@ -27,5 +27,5 @@ data class PhoneNumberState(
  * Effect - One-time events/side effects
  */
 sealed interface PhoneNumberEffect {
-    data class NavigateToVerification(val phoneNumber: String, val requestId: String) : PhoneNumberEffect
+    data class NavigateToVerification(val phoneNumber: String) : PhoneNumberEffect
 }

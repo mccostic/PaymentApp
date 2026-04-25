@@ -6,10 +6,10 @@ import org.mypayment.gh.feature.auth.domain.SendVerificationCodeDomainModel
 
 class FakePhoneVerificationRepository : PhoneVerificationRepository {
 
-    var result: ApiResult<SendVerificationCodeDomainModel?> =
-        ApiResult.Success(null)
+    var result: ApiResult<SendVerificationCodeDomainModel> =
+        ApiResult.Success(SendVerificationCodeDomainModel(phoneNumber = "0241234567"))
 
     override suspend fun sendVerificationCode(
         phoneNumber: String
-    ): ApiResult<SendVerificationCodeDomainModel?> = result
+    ): ApiResult<SendVerificationCodeDomainModel> = result
 }

@@ -70,7 +70,7 @@ class PhoneNumberViewModel(
             call = { sendVerificationCode(phoneNumber) },
             onSuccess = {
                 setState { copy(loading = false, error = null) }
-                postEffect(PhoneNumberEffect.NavigateToVerification(phoneNumber, it?.requestId.orEmpty()))
+                postEffect(PhoneNumberEffect.NavigateToVerification(phoneNumber))
             }
         ).invokeOnCompletion {
             setState { copy(loading = false) }

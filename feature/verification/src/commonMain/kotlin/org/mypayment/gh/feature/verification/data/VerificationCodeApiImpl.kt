@@ -12,14 +12,21 @@ import org.mypayment.gh.feature.verification.data.model.VerificationCodeResponse
 import org.mypayment.gh.feature.verification.domain.VerificationCodeApi
 import org.mypayment.gh.feature.verification.domain.VerificationResultDomainModel
 
-class VerificationCodeApiImpl(private val http: HttpClient, private val base: String, private val mapper: VerificationCodeResponseMapper) :
-    VerificationCodeApi {
-    override suspend fun verifyCode(phoneNumber: String, code: String, requestId: String): VerificationResultDomainModel {
-        val dto: VerificationCodeResponse =  http.post("$base/auth/verify-code") {
+class VerificationCodeApiImpl(
+    private val http: HttpClient,
+    private val base: String,
+    private val mapper: VerificationCodeResponseMapper
+) : VerificationCodeApi {
+
+    override suspend fun verifyCode(
+        phoneNumber: String,
+        code: String,
+        requestId: String
+    ): VerificationResultDomainModel {
+        val dto: VerificationCodeResponse = http.post("$base/api/auth/verify-otp") {
             contentType(ContentType.Application.Json)
-            setBody(VerificationCodeRequest(phoneNumber = phoneNumber, requestId = requestId, code = code))
+            setBody(VerificationCodeRequest(phone = phoneNumber, code = code))
         }.body()
-        println("*********************************************** $dto")
         return mapper.map(dto)
     }
 }

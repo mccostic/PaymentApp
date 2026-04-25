@@ -6,15 +6,15 @@ import org.mypayment.gh.feature.auth.domain.SendVerificationCodeUseCase
 
 class FakeSendVerificationCodeUseCase : SendVerificationCodeUseCase {
 
-    var result: ApiResult<SendVerificationCodeDomainModel?> =
+    var result: ApiResult<SendVerificationCodeDomainModel> =
         ApiResult.Success(
             SendVerificationCodeDomainModel(
                 phoneNumber = "0241234567",
-                requestId = "req-123"
+                message = "OTP sent"
             )
         )
 
     override suspend fun invoke(
         phoneNumber: String
-    ): ApiResult<SendVerificationCodeDomainModel?> = result
+    ): ApiResult<SendVerificationCodeDomainModel> = result
 }

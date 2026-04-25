@@ -12,7 +12,7 @@ import org.mypayment.gh.feature.request.presentation.CreateRequestViewModel
 @Composable
 fun CreateRequestTab(
     onNavigateToAddAccount: () -> Unit,
-    onNavigateToShare: (String, String, Boolean, String, Long, String) -> Unit,
+    onNavigateToShare: (String, String, Boolean, String, Long, String, String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val viewModel: CreateRequestViewModel = koinViewModel()

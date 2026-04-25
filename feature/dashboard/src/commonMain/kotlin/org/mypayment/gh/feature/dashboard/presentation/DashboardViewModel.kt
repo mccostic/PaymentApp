@@ -4,11 +4,13 @@ import com.mypayment.gh.core.mvi.MviViewModel
 import com.mypayment.gh.core.mvi.util.AppConstants.ONE_SECOND
 import com.mypayment.gh.core.network.BusinessException
 import org.mypayment.gh.feature.account.domain.usecase.GetAccountsUseCase
+import org.mypayment.gh.feature.auth.domain.LogoutUseCase
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 
 class DashboardViewModel(
-    private val getAccountsUseCase: GetAccountsUseCase
+    private val getAccountsUseCase: GetAccountsUseCase,
+    private val logoutUseCase: LogoutUseCase
 ) : MviViewModel<DashboardIntent, DashboardState, DashboardEffect>(
     initialState = DashboardState()
 ) {
@@ -53,10 +55,9 @@ class DashboardViewModel(
                 postEffect(DashboardEffect.NavigateToAddAccount)
             }
 
-            is DashboardIntent.LoadTransactions -> {
-                loadTransactions(intent.refresh)
-            }
+            is DashboardIntent.LoadTransactions -> loadTransactions(intent.refresh)
 
+            DashboardIntent.Logout -> logout()
         }
     }
 
@@ -135,6 +136,17 @@ class DashboardViewModel(
             //postEffect(DashboardEffect.NavigateToShare(requestId))
             postEffect(DashboardEffect.ShowSuccess("Payment request created"))
         }
+    }
+
+    private fun logout() {
+        setState { copy(loading = true) }
+        launchApi(
+            call = { logoutUseCase.invoke() },
+            onSuccess = {
+                setState { copy(loading = false) }
+                postEffect(DashboardEffect.NavigateToLogin)
+            }
+        ).invokeOnCompletion { setState { copy(loading = false) } }
     }
 
     override fun onBusinessError(e: BusinessException) {

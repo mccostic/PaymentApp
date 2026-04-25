@@ -12,27 +12,19 @@ import kotlin.test.assertTrue
 class PhoneVerificationRepositoryTest {
 
     private lateinit var api: FakePhoneVerificationApi
-    private lateinit var tokenRepo: FakeTokenRepository
     private lateinit var repository: PhoneVerificationRepository
 
     @BeforeTest
     fun setup() {
         api = FakePhoneVerificationApi()
-        tokenRepo = FakeTokenRepository()
-        repository = PhoneVerificationRepositoryImpl(api, tokenRepo)
+        repository = PhoneVerificationRepositoryImpl(api)
     }
 
     @Test
-    fun `sendVerificationCode saves token and returns success`() = runTest {
+    fun `sendVerificationCode returns success with phone number`() = runTest {
         val result = repository.sendVerificationCode("0241234567")
 
         assertTrue(result is ApiResult.Success)
-
-        val data = result.data!!
-        assertEquals("0241234567", data.phoneNumber)
-        assertEquals("req-123", data.requestId)
-
-        assertEquals("0241234567", tokenRepo.savedPhone)
-        assertEquals("req-123", tokenRepo.savedRequestId)
+        assertEquals("0241234567", result.data.phoneNumber)
     }
 }
