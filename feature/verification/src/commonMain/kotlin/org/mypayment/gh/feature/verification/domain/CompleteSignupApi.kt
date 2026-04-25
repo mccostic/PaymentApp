@@ -10,5 +10,8 @@ fun interface CompleteSignupApi {
 
 data class CompleteSignupResult(
     val accessToken: String,
-    val phoneNumber: String? = null
+    val phoneNumber: String? = null,
+    val firstName: String? = null,
+    val lastName: String? = null,
+    val isVerified: Boolean? = false
 )

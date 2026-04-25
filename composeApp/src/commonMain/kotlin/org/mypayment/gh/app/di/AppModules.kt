@@ -46,6 +46,8 @@ import org.mypayment.gh.feature.verification.data.CompleteSignupRepositoryImpl
 import org.mypayment.gh.feature.verification.data.CompleteSignupApiImpl
 import org.mypayment.gh.feature.verification.data.VerificationCodeApiImpl
 import org.mypayment.gh.feature.verification.data.VerificationCodeRepositoryImpl
+import org.mypayment.gh.feature.verification.data.mapper.UserInfoResponseMapper
+import org.mypayment.gh.feature.verification.data.mapper.UserInfoResponseToDomainMapper
 import org.mypayment.gh.feature.verification.data.mapper.VerificationCodeResponseMapper
 import org.mypayment.gh.feature.verification.data.mapper.VerificationCodeResponseToDomainMapper
 import org.mypayment.gh.feature.verification.domain.CompleteSignupApi
@@ -61,11 +63,11 @@ import org.mypayment.gh.feature.verification.presentation.VerificationViewModel
 
 const val BASE_URL = "https://bankapi.pbadministration.nl/public"
 const val API_HOST = "bankapi.pbadministration.nl"
-
+const val API_KEY = "change-me-to-a-32-char-random-secret"
 val coreModule = module {
     single<TokenStore> { InMemoryTokenStore() }
     single<TokenRepository> { TokenRepositoryImpl(get()) }
-    single { KtorClientFactory(host = API_HOST, tokens = get()).create() }
+    single { KtorClientFactory(host = API_HOST, tokens = get(), apiKey = API_KEY).create() }
 }
 
 val authModule = module {
@@ -77,7 +79,8 @@ val authModule = module {
 }
 
 val verificationModule = module {
-    single<VerificationCodeResponseMapper> { VerificationCodeResponseToDomainMapper() }
+    single<UserInfoResponseMapper> { UserInfoResponseToDomainMapper() }
+    single<VerificationCodeResponseMapper> { VerificationCodeResponseToDomainMapper(get()) }
     single<VerificationCodeApi> { VerificationCodeApiImpl(get(), base = BASE_URL, get()) }
     single<VerificationCodeRepository> { VerificationCodeRepositoryImpl(get(), get()) }
     factory<VerifyCodeUseCase> { VerifyCodeUseCaseImpl(get()) }
