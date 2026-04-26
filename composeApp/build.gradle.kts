@@ -81,6 +81,8 @@ kotlin {
             implementation(project(":feature:account"))
             implementation(project(":feature:share"))
             implementation(project(":feature:request"))
+            implementation(project(":feature:history"))
+            implementation(project(":feature:profile"))
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

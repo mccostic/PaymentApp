@@ -1,6 +1,7 @@
 package org.mypayment.gh.feature.dashboard.presentation
 
 import com.mypayment.gh.core.mvi.MviViewModel
+import com.mypayment.gh.core.network.BusinessException
 
 class DashboardViewModel : MviViewModel<DashboardIntent, DashboardState, DashboardEffect>(
     initialState = DashboardState()
@@ -11,5 +12,9 @@ class DashboardViewModel : MviViewModel<DashboardIntent, DashboardState, Dashboa
             is DashboardIntent.SetPendingAccount -> setState { copy(pendingRequestAccountId = intent.accountId) }
             DashboardIntent.ClearPendingAccount -> setState { copy(pendingRequestAccountId = null) }
         }
+    }
+
+    override fun onBusinessError(e: BusinessException) {
+        TODO("Not yet implemented")
     }
 }

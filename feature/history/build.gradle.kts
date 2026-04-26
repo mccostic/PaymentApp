@@ -8,6 +8,7 @@ kotlin {
             dependencies {
                 api(compose.components.resources)
                 implementation(libs.kotlinx.datetime)
+                implementation(project(":feature:account"))
                 implementation(project(":feature:request"))
             }
         }
