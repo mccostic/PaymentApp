@@ -1,5 +1,6 @@
 package org.mypayment.gh.feature.dashboard.presentation
 
+import com.mypayment.gh.core.designsystem.ThemePreference
 import org.mypayment.gh.feature.account.domain.model.Account
 import org.mypayment.gh.feature.request.domain.model.PaymentRequest
 
@@ -22,9 +23,16 @@ sealed interface DashboardIntent {
     data class LoadTransactions(val refresh: Boolean = false) : DashboardIntent
     data class LoadAccounts(val refresh: Boolean = false) : DashboardIntent
     data class AccountAdded(val account: Account) : DashboardIntent
+    data class ShowAccountSheet(val account: Account) : DashboardIntent
+    object HideAccountSheet : DashboardIntent
+    data class UpdateEditLabel(val label: String) : DashboardIntent
+    data class ToggleEditDefault(val isDefault: Boolean) : DashboardIntent
+    object SaveAccountChanges : DashboardIntent
+    data class RequestPaymentForAccount(val accountId: Long) : DashboardIntent
+    object ClearPendingAccount : DashboardIntent
+    data class SetTheme(val pref: ThemePreference) : DashboardIntent
 }
 
-// State
 data class DashboardState(
     val selectedTab: Int = 0,
     val accounts: List<Account> = emptyList(),
@@ -40,9 +48,15 @@ data class DashboardState(
     val isRefreshingAccounts: Boolean = false,
     val userPhone: String? = null,
     val userFirstName: String? = null,
-    val userLastName: String? = null
+    val userLastName: String? = null,
+    val editingAccount: Account? = null,
+    val editLabel: String = "",
+    val editIsDefault: Boolean = false,
+    val isUpdatingAccount: Boolean = false,
+    val updateError: String? = null,
+    val pendingRequestAccountId: Long? = null,
+    val themePreference: ThemePreference = ThemePreference.SYSTEM
 )
-
 
 data class Transaction(
     val id: Long,

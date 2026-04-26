@@ -1,5 +1,7 @@
 package org.mypayment.gh.app.di
 
+import com.mypayment.gh.core.designsystem.InMemoryThemeStore
+import com.mypayment.gh.core.designsystem.ThemeStore
 import com.mypayment.gh.core.network.InMemoryTokenStore
 import com.mypayment.gh.core.network.InMemoryUserStore
 import com.mypayment.gh.core.network.KtorClientFactory
@@ -19,6 +21,8 @@ import org.mypayment.gh.feature.account.domain.usecase.GetAccountsUseCase
 import org.mypayment.gh.feature.account.domain.usecase.GetAccountsUseCaseImpl
 import org.mypayment.gh.feature.account.domain.usecase.GetProvidersUseCase
 import org.mypayment.gh.feature.account.domain.usecase.GetProvidersUseCaseImpl
+import org.mypayment.gh.feature.account.domain.usecase.UpdateAccountUseCase
+import org.mypayment.gh.feature.account.domain.usecase.UpdateAccountUseCaseImpl
 import org.mypayment.gh.feature.account.presentation.AddAccountViewModel
 import org.mypayment.gh.feature.auth.data.PhoneVerificationApiImpl
 import org.mypayment.gh.feature.auth.data.PhoneVerificationRepositoryImpl
@@ -46,8 +50,8 @@ import org.mypayment.gh.feature.share.domain.usecase.QRCodeGenerator
 import org.mypayment.gh.feature.share.presentation.SharePaymentViewModel
 import org.mypayment.gh.feature.share.util.QRCodeBitmapProvider
 import org.mypayment.gh.feature.share.util.QRCodeBitmapProviderImpl
-import org.mypayment.gh.feature.verification.data.CompleteSignupRepositoryImpl
 import org.mypayment.gh.feature.verification.data.CompleteSignupApiImpl
+import org.mypayment.gh.feature.verification.data.CompleteSignupRepositoryImpl
 import org.mypayment.gh.feature.verification.data.VerificationCodeApiImpl
 import org.mypayment.gh.feature.verification.data.VerificationCodeRepositoryImpl
 import org.mypayment.gh.feature.verification.data.mapper.UserInfoResponseMapper
@@ -72,6 +76,7 @@ val coreModule = module {
     single<TokenStore> { InMemoryTokenStore() }
     single<TokenRepository> { TokenRepositoryImpl(get()) }
     single<UserStore> { InMemoryUserStore() }
+    single<ThemeStore> { InMemoryThemeStore() }
     single { KtorClientFactory(host = API_HOST, tokens = get(), apiKey = API_KEY).create() }
 }
 
@@ -110,6 +115,7 @@ val accountModule = module {
     single<AccountRepository> { AccountRepositoryImpl(get(), base = BASE_URL) }
     factory<GetProvidersUseCase> { GetProvidersUseCaseImpl(get()) }
     factory<AddAccountUseCase> { AddAccountUseCaseImpl(get()) }
+    factory<UpdateAccountUseCase> { UpdateAccountUseCaseImpl(get()) }
     viewModelOf(::AddAccountViewModel)
 }
 

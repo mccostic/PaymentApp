@@ -1,10 +1,12 @@
 package org.mypayment.gh.feature.dashboard.presentation
 
+import com.mypayment.gh.core.designsystem.ThemeStore
 import com.mypayment.gh.core.mvi.MviViewModel
 import com.mypayment.gh.core.mvi.util.AppConstants.ONE_SECOND
 import com.mypayment.gh.core.network.BusinessException
 import com.mypayment.gh.core.network.UserStore
 import org.mypayment.gh.feature.account.domain.usecase.GetAccountsUseCase
+import org.mypayment.gh.feature.account.domain.usecase.UpdateAccountUseCase
 import org.mypayment.gh.feature.auth.domain.LogoutUseCase
 import org.mypayment.gh.feature.request.domain.model.PaymentRequest
 import org.mypayment.gh.feature.request.domain.model.PaymentRequestStatus
@@ -16,7 +18,9 @@ class DashboardViewModel(
     private val getAccountsUseCase: GetAccountsUseCase,
     private val logoutUseCase: LogoutUseCase,
     private val getPaymentRequestsUseCase: GetPaymentRequestsUseCase,
-    private val userStore: UserStore
+    private val userStore: UserStore,
+    private val updateAccountUseCase: UpdateAccountUseCase,
+    private val themeStore: ThemeStore
 ) : MviViewModel<DashboardIntent, DashboardState, DashboardEffect>(
     initialState = DashboardState()
 ) {
@@ -28,7 +32,8 @@ class DashboardViewModel(
             copy(
                 userPhone = userStore.getPhone(),
                 userFirstName = userStore.getFirstName(),
-                userLastName = userStore.getLastName()
+                userLastName = userStore.getLastName(),
+                themePreference = themeStore.preference
             )
         }
     }
@@ -77,6 +82,36 @@ class DashboardViewModel(
             is DashboardIntent.AccountAdded -> {
                 val updated = state.value.accounts + intent.account
                 setState { copy(accounts = updated) }
+            }
+
+            is DashboardIntent.ShowAccountSheet -> setState {
+                copy(
+                    editingAccount = intent.account,
+                    editLabel = intent.account.accountLabel.orEmpty(),
+                    editIsDefault = intent.account.isDefault,
+                    updateError = null
+                )
+            }
+
+            DashboardIntent.HideAccountSheet -> setState {
+                copy(editingAccount = null, updateError = null)
+            }
+
+            is DashboardIntent.UpdateEditLabel -> setState { copy(editLabel = intent.label) }
+
+            is DashboardIntent.ToggleEditDefault -> setState { copy(editIsDefault = intent.isDefault) }
+
+            DashboardIntent.SaveAccountChanges -> saveAccountChanges()
+
+            is DashboardIntent.RequestPaymentForAccount -> setState {
+                copy(selectedTab = 0, pendingRequestAccountId = intent.accountId)
+            }
+
+            DashboardIntent.ClearPendingAccount -> setState { copy(pendingRequestAccountId = null) }
+
+            is DashboardIntent.SetTheme -> {
+                themeStore.preference = intent.pref
+                setState { copy(themePreference = intent.pref) }
             }
         }
     }
@@ -155,6 +190,31 @@ class DashboardViewModel(
             //postEffect(DashboardEffect.NavigateToShare(requestId))
             postEffect(DashboardEffect.ShowSuccess("Payment request created"))
         }
+    }
+
+    private fun saveAccountChanges() {
+        val s = state.value
+        val account = s.editingAccount ?: return
+        setState { copy(isUpdatingAccount = true, updateError = null) }
+        launchApi(
+            call = {
+                updateAccountUseCase(
+                    id = account.id.toInt(),
+                    isDefault = s.editIsDefault,
+                    accountLabel = s.editLabel.ifBlank { null }
+                )
+            },
+            onSuccess = { updated ->
+                val refreshed = state.value.accounts.map { if (it.id == updated.id) updated else it }
+                setState {
+                    copy(
+                        accounts = refreshed,
+                        editingAccount = null,
+                        isUpdatingAccount = false
+                    )
+                }
+            }
+        ).invokeOnCompletion { setState { copy(isUpdatingAccount = false) } }
     }
 
     private fun logout() {

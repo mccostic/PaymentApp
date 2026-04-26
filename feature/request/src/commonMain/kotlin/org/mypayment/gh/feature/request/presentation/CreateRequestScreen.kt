@@ -1,19 +1,14 @@
 package org.mypayment.gh.feature.request.presentation
 
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
-import com.mypayment.gh.core.designsystem.MLinkIcons
 import com.mypayment.gh.core.designsystem.MLinkSpacing
 import com.mypayment.gh.core.mvi.CommonEffect
 import kotlinx.coroutines.flow.Flow
-import org.mypayment.gh.feature.request.presentation.components.AccountSelectionCard
-import org.mypayment.gh.feature.request.presentation.components.EmptyStateCard
 import org.mypayment.gh.feature.request.presentation.components.PaymentDetailsCard
 
 @Composable
@@ -36,7 +31,8 @@ fun CreateRequestScreen(
                     eff.description,
                     eff.accountId,
                     eff.paymentLink,
-                    eff.token)
+                    eff.token
+                )
                 CreateRequestEffect.NavigateToAddAccount -> onNavigateToAddAccount()
                 is CreateRequestEffect.ShowSuccess -> {}
                 is CreateRequestEffect.ShowError -> {}
@@ -45,9 +41,9 @@ fun CreateRequestScreen(
     }
 
     LaunchedEffect(Unit) {
-        commonEffect.collect { effect ->
-            when (effect) {
-                is CommonEffect.Toast -> println("Toast: ${effect.message}")
+        commonEffect.collect { eff ->
+            when (eff) {
+                is CommonEffect.Toast -> println("Toast: ${eff.message}")
                 else -> {}
             }
         }
@@ -58,39 +54,21 @@ fun CreateRequestScreen(
         contentPadding = PaddingValues(MLinkSpacing.Medium)
     ) {
         item {
-            AccountSelectionCard(
+            PaymentDetailsCard(
                 accounts = state.accounts,
                 selectedAccount = state.selectedAccount,
+                amount = state.amount,
+                description = state.description,
+                allowPayerAmount = state.allowPayerAmount,
+                loading = state.loading,
+                error = state.error,
                 onSelectAccount = { action(CreateRequestIntent.SelectAccount(it?.id)) },
-                onAddAccount = { action(CreateRequestIntent.NavigateToAddAccount) }
+                onAddAccount = { action(CreateRequestIntent.NavigateToAddAccount) },
+                onAmountChange = { action(CreateRequestIntent.UpdateAmount(it)) },
+                onDescriptionChange = { action(CreateRequestIntent.UpdateDescription(it)) },
+                onTogglePayerAmount = { action(CreateRequestIntent.ToggleAllowPayerAmount(it)) },
+                onCreateRequest = { action(CreateRequestIntent.CreatePaymentRequest) }
             )
-            Spacer(modifier = Modifier.height(MLinkSpacing.Medium))
-        }
-
-        if (state.selectedAccount != null) {
-            item {
-                PaymentDetailsCard(
-                    amount = state.amount,
-                    description = state.description,
-                    allowPayerAmount = state.allowPayerAmount,
-                    selectedAccount = state.selectedAccount,
-                    loading = state.loading,
-                    error = state.error,
-                    onAmountChange = { action(CreateRequestIntent.UpdateAmount(it)) },
-                    onDescriptionChange = { action(CreateRequestIntent.UpdateDescription(it)) },
-                    onTogglePayerAmount = { action(CreateRequestIntent.ToggleAllowPayerAmount(it)) },
-                    onCreateRequest = { action(CreateRequestIntent.CreatePaymentRequest) }
-                )
-            }
-        } else if (state.accounts.isNotEmpty()) {
-            item {
-                EmptyStateCard(
-                    icon = MLinkIcons.ArrowUp(),
-                    title = "Select an account above",
-                    subtitle = "Choose where you want to receive the money"
-                )
-            }
         }
     }
 }
-
