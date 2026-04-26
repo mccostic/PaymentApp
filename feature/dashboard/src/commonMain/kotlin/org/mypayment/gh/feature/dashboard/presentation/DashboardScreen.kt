@@ -60,7 +60,7 @@ fun DashboardScreen(
         Box(
             modifier = modifier
                 .fillMaxSize()
-                .padding(bottom = padding.calculateBottomPadding())
+                .padding(padding)
                 .background(MaterialTheme.colorScheme.background)
         ) {
             when (state.selectedTab) {
