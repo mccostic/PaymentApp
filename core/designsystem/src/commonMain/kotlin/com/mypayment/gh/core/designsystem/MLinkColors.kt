@@ -54,4 +54,16 @@ object MLinkColors {
     val Green700 = Color(0xFF388E3C)
     val Blue600 = Color(0xFF1E88E5)
     val Blue700 = Color(0xFF1976D2)
+
+    // Dark theme surfaces
+    val Dark900 = Color(0xFF0B0D1C)
+    val Dark800 = Color(0xFF131629)
+    val Dark700 = Color(0xFF1A1E35)
+    val Dark600 = Color(0xFF252A45)
+    val DarkTextPrimary = Color(0xFFFFFFFF)
+    val DarkTextSecondary = Color(0xFF8B8FA8)
+
+    // Amounts / accent
+    val Orange500 = Color(0xFFF97316)
+    val Orange400 = Color(0xFFFB923C)
 }

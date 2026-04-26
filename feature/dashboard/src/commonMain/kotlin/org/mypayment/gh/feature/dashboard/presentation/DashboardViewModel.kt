@@ -1,5 +1,6 @@
 package org.mypayment.gh.feature.dashboard.presentation
 
+import com.mypayment.gh.core.designsystem.ThemeStore
 import com.mypayment.gh.core.mvi.MviViewModel
 import com.mypayment.gh.core.mvi.util.AppConstants.ONE_SECOND
 import com.mypayment.gh.core.network.BusinessException
@@ -18,7 +19,8 @@ class DashboardViewModel(
     private val logoutUseCase: LogoutUseCase,
     private val getPaymentRequestsUseCase: GetPaymentRequestsUseCase,
     private val userStore: UserStore,
-    private val updateAccountUseCase: UpdateAccountUseCase
+    private val updateAccountUseCase: UpdateAccountUseCase,
+    private val themeStore: ThemeStore
 ) : MviViewModel<DashboardIntent, DashboardState, DashboardEffect>(
     initialState = DashboardState()
 ) {
@@ -30,7 +32,8 @@ class DashboardViewModel(
             copy(
                 userPhone = userStore.getPhone(),
                 userFirstName = userStore.getFirstName(),
-                userLastName = userStore.getLastName()
+                userLastName = userStore.getLastName(),
+                themePreference = themeStore.preference
             )
         }
     }
@@ -105,6 +108,11 @@ class DashboardViewModel(
             }
 
             DashboardIntent.ClearPendingAccount -> setState { copy(pendingRequestAccountId = null) }
+
+            is DashboardIntent.SetTheme -> {
+                themeStore.preference = intent.pref
+                setState { copy(themePreference = intent.pref) }
+            }
         }
     }
 

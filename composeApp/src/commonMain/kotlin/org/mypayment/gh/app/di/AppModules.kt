@@ -1,5 +1,7 @@
 package org.mypayment.gh.app.di
 
+import com.mypayment.gh.core.designsystem.InMemoryThemeStore
+import com.mypayment.gh.core.designsystem.ThemeStore
 import com.mypayment.gh.core.network.InMemoryTokenStore
 import com.mypayment.gh.core.network.InMemoryUserStore
 import com.mypayment.gh.core.network.KtorClientFactory
@@ -74,6 +76,7 @@ val coreModule = module {
     single<TokenStore> { InMemoryTokenStore() }
     single<TokenRepository> { TokenRepositoryImpl(get()) }
     single<UserStore> { InMemoryUserStore() }
+    single<ThemeStore> { InMemoryThemeStore() }
     single { KtorClientFactory(host = API_HOST, tokens = get(), apiKey = API_KEY).create() }
 }
 

@@ -5,7 +5,8 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
-import androidx.compose.material3.MaterialTheme
+import com.mypayment.gh.core.designsystem.MLinkTheme
+import com.mypayment.gh.core.designsystem.ThemeStore
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -81,9 +82,9 @@ data class SharePaymentRoute(
 
 @Composable
 fun App() {
-    MaterialTheme {
+    val themeStore = koinInject<ThemeStore>()
+    MLinkTheme(preference = themeStore.preference) {
         val navController = rememberNavController()
-
         AppNavHost(
             navController = navController,
             modifier = Modifier.fillMaxSize()
