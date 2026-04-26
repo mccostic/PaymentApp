@@ -1,5 +1,4 @@
-package org.mypayment.gh.feature.dashboard.presentation.tabs
-
+package org.mypayment.gh.feature.request.presentation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -7,9 +6,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import org.koin.compose.viewmodel.koinViewModel
-import org.mypayment.gh.feature.request.presentation.CreateRequestIntent
-import org.mypayment.gh.feature.request.presentation.CreateRequestScreen
-import org.mypayment.gh.feature.request.presentation.CreateRequestViewModel
 
 @Composable
 fun CreateRequestTab(

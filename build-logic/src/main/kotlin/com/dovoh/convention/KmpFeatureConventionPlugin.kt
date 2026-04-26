@@ -2,6 +2,7 @@ package com.dovoh.convention
 
 import com.android.build.api.dsl.ApplicationExtension
 import com.android.build.api.dsl.androidLibrary
+import io.gitlab.arturbosch.detekt.Detekt
 import io.gitlab.arturbosch.detekt.extensions.DetektExtension
 import org.gradle.api.Plugin
 import org.gradle.api.Project
@@ -136,6 +137,15 @@ class KmpFeatureConventionPlugin : Plugin<Project> {
                 )
             )
             basePath = rootProject.projectDir.absolutePath
+        }
+
+        tasks.withType<Detekt>().configureEach {
+            reports {
+                html.required.set(true)
+                xml.required.set(true)
+                sarif.required.set(true)
+                md.required.set(false)
+            }
         }
     }
 }

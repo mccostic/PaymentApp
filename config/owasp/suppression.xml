@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<suppressions xmlns="https://jeremylong.github.io/DependencyCheck/dependency-suppression.1.3.xsd">
+    <!--
+        Add false-positive suppressions here.
+
+        Example — suppress a specific CVE for a specific artifact:
+
+        <suppress>
+            <notes>False positive: CVE-XXXX-YYYY does not affect this usage</notes>
+            <gav regex="true">^com\.example:library:.*$</gav>
+            <cve>CVE-XXXX-YYYY</cve>
+        </suppress>
+
+        Example — suppress all findings for a test-only dependency:
+
+        <suppress>
+            <notes>Test-only dependency, not shipped in production</notes>
+            <gav regex="true">^org\.mockito:.*$</gav>
+            <vulnerabilityName regex="true">.*</vulnerabilityName>
+        </suppress>
+    -->
+</suppressions>

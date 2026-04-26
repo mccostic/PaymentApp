@@ -7,9 +7,9 @@ kotlin {
         commonMain {
             dependencies {
                 api(compose.components.resources)
-                implementation(libs.kotlinx.datetime)
-                implementation(project(":feature:auth"))
                 implementation(project(":feature:account"))
+                implementation(project(":feature:history"))
+                implementation(project(":feature:profile"))
                 implementation(project(":feature:request"))
             }
         }

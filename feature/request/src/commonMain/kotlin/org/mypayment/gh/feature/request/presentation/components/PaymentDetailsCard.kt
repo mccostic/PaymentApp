@@ -38,7 +38,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mypayment.gh.core.designsystem.MLCard
 import com.mypayment.gh.core.designsystem.MLHorizontalDivider
-import com.mypayment.gh.core.designsystem.MLIconButton
 import com.mypayment.gh.core.designsystem.MLPrimaryButton
 import com.mypayment.gh.core.designsystem.MLTextField
 import com.mypayment.gh.core.designsystem.MLinkColors
