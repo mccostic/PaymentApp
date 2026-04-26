@@ -13,10 +13,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -32,8 +35,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.unit.dp
 import com.mypayment.gh.core.designsystem.MLCard
+import com.mypayment.gh.core.designsystem.MLCheckbox
+import com.mypayment.gh.core.designsystem.MLGreenButton
 import com.mypayment.gh.core.designsystem.MLHorizontalDivider
 import com.mypayment.gh.core.designsystem.MLIconCircle
+import com.mypayment.gh.core.designsystem.MLOutlinedButton
+import com.mypayment.gh.core.designsystem.MLTextField
 import com.mypayment.gh.core.designsystem.MLinkColors
 import com.mypayment.gh.core.designsystem.MLinkIcons
 import com.mypayment.gh.core.designsystem.MLinkShapes
@@ -103,10 +110,17 @@ fun DashboardScreen(
                 0 -> CreateRequestTab(
                     onNavigateToAddAccount = onNavigateToAddAccount,
                     onNavigateToShare = onNavigateToShare,
-                    modifier = modifier)
+                    pendingRequestAccountId = state.pendingRequestAccountId,
+                    onPendingAccountConsumed = { action(DashboardIntent.ClearPendingAccount) },
+                    modifier = modifier
+                )
                 1 -> HistoryTab(state, action)
                 2 -> AccountsTab(state, action)
                 3 -> ProfileTab(state, action)
+            }
+
+            if (state.editingAccount != null) {
+                AccountEditSheet(state = state, action = action)
             }
         }
     }
@@ -423,7 +437,7 @@ private fun AccountsTab(
                     verticalArrangement = Arrangement.spacedBy(MLinkSpacing.Small)
                 ) {
                     items(state.accounts) { account ->
-                        AccountItem(account)
+                        AccountItem(account, action)
                     }
                     item {
                         Spacer(modifier = Modifier.height(MLinkSpacing.Small))
@@ -459,8 +473,11 @@ private fun AccountsTab(
 }
 
 @Composable
-private fun AccountItem(account: org.mypayment.gh.feature.account.domain.model.Account) {
-    MLCard {
+private fun AccountItem(
+    account: org.mypayment.gh.feature.account.domain.model.Account,
+    action: (DashboardIntent) -> Unit
+) {
+    MLCard(onClick = { action(DashboardIntent.ShowAccountSheet(account)) }) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -507,6 +524,86 @@ private fun AccountItem(account: org.mypayment.gh.feature.account.domain.model.A
                     text = if (isMobileMoney) "Mobile Money" else "Bank",
                     style = MLinkTypography.Caption,
                     color = if (isMobileMoney) MLinkColors.Yellow800 else MLinkColors.Blue800
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun AccountEditSheet(
+    state: DashboardState,
+    action: (DashboardIntent) -> Unit
+) {
+    val account = state.editingAccount ?: return
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+
+    ModalBottomSheet(
+        onDismissRequest = { action(DashboardIntent.HideAccountSheet) },
+        sheetState = sheetState,
+        containerColor = MLinkColors.White
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = MLinkSpacing.Medium)
+                .padding(bottom = MLinkSpacing.XLarge),
+            verticalArrangement = Arrangement.spacedBy(MLinkSpacing.Medium)
+        ) {
+            Text(
+                text = account.displayName,
+                style = MLinkTypography.Heading3,
+                color = MLinkColors.Gray900
+            )
+            Text(
+                text = "•••• ${account.number}",
+                style = MLinkTypography.Body,
+                color = MLinkColors.Gray500
+            )
+
+            MLHorizontalDivider()
+
+            MLTextField(
+                value = state.editLabel,
+                onValueChange = { action(DashboardIntent.UpdateEditLabel(it)) },
+                placeholder = "Account label (optional)"
+            )
+
+            MLCheckbox(
+                checked = state.editIsDefault,
+                onCheckedChange = { action(DashboardIntent.ToggleEditDefault(it)) },
+                label = "Set as default account"
+            )
+
+            if (state.updateError != null) {
+                Text(
+                    text = state.updateError,
+                    style = MLinkTypography.Body,
+                    color = MLinkColors.Red600
+                )
+            }
+
+            MLHorizontalDivider()
+
+            if (state.isUpdatingAccount) {
+                Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(color = MLinkColors.Green500)
+                }
+            } else {
+                MLGreenButton(
+                    text = "Save Changes",
+                    onClick = { action(DashboardIntent.SaveAccountChanges) },
+                    modifier = Modifier.fillMaxWidth()
+                )
+                MLOutlinedButton(
+                    text = "Request Payment",
+                    onClick = {
+                        action(DashboardIntent.HideAccountSheet)
+                        action(DashboardIntent.RequestPaymentForAccount(account.id))
+                        action(DashboardIntent.SelectTab(0))
+                    },
+                    modifier = Modifier.fillMaxWidth()
                 )
             }
         }

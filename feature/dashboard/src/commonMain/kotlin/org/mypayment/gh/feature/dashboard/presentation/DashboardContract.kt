@@ -22,6 +22,15 @@ sealed interface DashboardIntent {
     data class LoadTransactions(val refresh: Boolean = false) : DashboardIntent
     data class LoadAccounts(val refresh: Boolean = false) : DashboardIntent
     data class AccountAdded(val account: Account) : DashboardIntent
+    // Account edit sheet
+    data class ShowAccountSheet(val account: Account) : DashboardIntent
+    object HideAccountSheet : DashboardIntent
+    data class UpdateEditLabel(val label: String) : DashboardIntent
+    data class ToggleEditDefault(val isDefault: Boolean) : DashboardIntent
+    object SaveAccountChanges : DashboardIntent
+    // Send money from account
+    data class RequestPaymentForAccount(val accountId: Long) : DashboardIntent
+    object ClearPendingAccount : DashboardIntent
 }
 
 // State
@@ -40,7 +49,15 @@ data class DashboardState(
     val isRefreshingAccounts: Boolean = false,
     val userPhone: String? = null,
     val userFirstName: String? = null,
-    val userLastName: String? = null
+    val userLastName: String? = null,
+    // Account edit sheet
+    val editingAccount: Account? = null,
+    val editLabel: String = "",
+    val editIsDefault: Boolean = false,
+    val isUpdatingAccount: Boolean = false,
+    val updateError: String? = null,
+    // Pre-select account for request tab
+    val pendingRequestAccountId: Long? = null
 )
 
 

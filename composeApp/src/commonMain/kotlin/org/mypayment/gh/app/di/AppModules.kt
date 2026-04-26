@@ -19,6 +19,8 @@ import org.mypayment.gh.feature.account.domain.usecase.GetAccountsUseCase
 import org.mypayment.gh.feature.account.domain.usecase.GetAccountsUseCaseImpl
 import org.mypayment.gh.feature.account.domain.usecase.GetProvidersUseCase
 import org.mypayment.gh.feature.account.domain.usecase.GetProvidersUseCaseImpl
+import org.mypayment.gh.feature.account.domain.usecase.UpdateAccountUseCase
+import org.mypayment.gh.feature.account.domain.usecase.UpdateAccountUseCaseImpl
 import org.mypayment.gh.feature.account.presentation.AddAccountViewModel
 import org.mypayment.gh.feature.auth.data.PhoneVerificationApiImpl
 import org.mypayment.gh.feature.auth.data.PhoneVerificationRepositoryImpl
@@ -110,6 +112,7 @@ val accountModule = module {
     single<AccountRepository> { AccountRepositoryImpl(get(), base = BASE_URL) }
     factory<GetProvidersUseCase> { GetProvidersUseCaseImpl(get()) }
     factory<AddAccountUseCase> { AddAccountUseCaseImpl(get()) }
+    factory<UpdateAccountUseCase> { UpdateAccountUseCaseImpl(get()) }
     viewModelOf(::AddAccountViewModel)
 }
 
