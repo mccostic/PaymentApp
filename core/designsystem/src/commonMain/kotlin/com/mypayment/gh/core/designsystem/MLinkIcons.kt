@@ -21,6 +21,7 @@ import paymentapp.core.designsystem.generated.resources.mobile
 import paymentapp.core.designsystem.generated.resources.phone
 import paymentapp.core.designsystem.generated.resources.qr_code
 import paymentapp.core.designsystem.generated.resources.send
+import paymentapp.core.designsystem.generated.resources.info
 import paymentapp.core.designsystem.generated.resources.settings
 import paymentapp.core.designsystem.generated.resources.shield
 import paymentapp.core.designsystem.generated.resources.user
@@ -48,5 +49,6 @@ object MLinkIcons {
     val QRCode: @Composable () -> Painter = { painterResource(Res.drawable.qr_code) }
     val Copy: @Composable () -> Painter = { painterResource(Res.drawable.copy) }
     val Download: @Composable () -> Painter = { painterResource(Res.drawable.ic_file) }
+    val Info: @Composable () -> Painter = { painterResource(Res.drawable.info) }
     val Close: @Composable () -> Painter = { painterResource(Res.drawable.arrow_left) }
 }
