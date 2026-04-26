@@ -29,6 +29,8 @@ kotlinx-datetime = "0.7.1"
 turbine = "1.2.1"
 skiko = "0.9.37.3"
 versions = "0.53.0"
+sonarqube = "6.2.0.5505"
+owaspDepCheck = "12.1.0"
 
 
 [libraries]
@@ -93,3 +95,5 @@ kotlinxSerialization = { id = "org.jetbrains.kotlin.plugin.serialization", versi
 detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }
 kmpFeature = { id = "com.dovoh.convention.kmp-feature", version.ref = "kmp-feature" }
 benManesVersions = { id = "com.github.ben-manes.versions", version.ref = "versions" }
+sonarqube = { id = "org.sonarqube", version.ref = "sonarqube" }
+owaspDepCheck = { id = "org.owasp.dependencycheck", version.ref = "owaspDepCheck" }

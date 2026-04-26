@@ -48,7 +48,8 @@ class HistoryViewModel(
             status = status,
             date = createdAt,
             accountName = account.displayName,
-            allowPayerAmount = allowPayerAmount
+            allowPayerAmount = allowPayerAmount,
+            currency = currency
         )
     }
 

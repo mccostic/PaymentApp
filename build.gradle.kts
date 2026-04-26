@@ -15,6 +15,8 @@ plugins {
     alias(libs.plugins.detekt) apply false
     id("jacoco")
     alias(libs.plugins.benManesVersions) apply false
+    alias(libs.plugins.sonarqube)
+    alias(libs.plugins.owaspDepCheck)
 }
 
 val execOps = project.serviceOf<ExecOperations>()
@@ -311,6 +313,34 @@ tasks.register("coverageSummary") {
         }
         println("=".repeat(80) + "\n")
     }
+}
+
+// ── SonarQube / SonarCloud ─────────────────────────────────────────────────────
+sonar {
+    properties {
+        property("sonar.projectKey", System.getenv("SONAR_PROJECT_KEY") ?: "mccostic_paymentapp")
+        property("sonar.organization", System.getenv("SONAR_ORGANIZATION") ?: "mccostic")
+        property("sonar.host.url", "https://sonarcloud.io")
+        property("sonar.sourceEncoding", "UTF-8")
+        property("sonar.sources", "composeApp/src,feature,core")
+        property("sonar.exclusions", "**/build/**,**/generated/**,**/composeResources/**,**/*.xml,**/res/**")
+        property("sonar.coverage.jacoco.xmlReportPaths",
+            "${layout.buildDirectory.get().asFile}/reports/jacoco/aggregated/jacocoAggregated.xml")
+        property("sonar.kotlin.detekt.reportPaths",
+            subprojects.joinToString(",") {
+                "${it.layout.buildDirectory.get().asFile}/reports/detekt/detekt.xml"
+            })
+    }
+}
+
+// ── OWASP Dependency-Check ─────────────────────────────────────────────────────
+dependencyCheck {
+    failBuildOnCVSS = 7.0f
+    format = "ALL"
+    outputDirectory = "${layout.buildDirectory.get().asFile}/reports/dependency-check"
+    suppressionFile = rootProject.file("config/owasp/suppression.xml").absolutePath
+    nvd.apiKey = System.getenv("NVD_API_KEY") ?: ""
+    analyzers.assemblyEnabled = false
 }
 
 fun parseJacocoXml(xmlFile: File): Double {

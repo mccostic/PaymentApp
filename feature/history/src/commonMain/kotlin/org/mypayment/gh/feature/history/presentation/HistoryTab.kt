@@ -37,7 +37,10 @@ import androidx.compose.ui.unit.dp
 import com.mypayment.gh.core.designsystem.MLinkColors
 import com.mypayment.gh.core.designsystem.MLinkIcons
 import com.mypayment.gh.core.designsystem.MLinkSpacing
+import com.mypayment.gh.core.designsystem.MLinkSpacing.Medium
+import com.mypayment.gh.core.designsystem.MLinkSpacing.MediumLarge
 import com.mypayment.gh.core.designsystem.MLinkTypography
+import com.mypayment.gh.core.designsystem.util.currencySymbol
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.minus
@@ -85,7 +88,7 @@ fun HistoryTab(modifier: Modifier = Modifier) {
                 modifier = Modifier.fillMaxSize(),
                 color = MaterialTheme.colorScheme.surface
             ) {
-                LazyColumn(modifier = Modifier.fillMaxSize()) {
+                LazyColumn(modifier = Modifier.fillMaxSize().padding(horizontal = Medium)) {
                     itemsIndexed(state.transactions) { index, transaction ->
                         TransactionRow(transaction)
                         if (index < state.transactions.lastIndex) {
@@ -137,7 +140,7 @@ private fun TransactionRow(transaction: Transaction) {
         modifier = Modifier
             .fillMaxWidth()
             .clickable {}
-            .padding(horizontal = MLinkSpacing.Medium, vertical = MLinkSpacing.MediumLarge),
+            .padding(horizontal = Medium, vertical = MediumLarge),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
@@ -176,21 +179,12 @@ private fun TransactionRow(transaction: Transaction) {
         Spacer(modifier = Modifier.width(MLinkSpacing.Small))
 
         Column(horizontalAlignment = Alignment.End) {
-            if (transaction.allowPayerAmount) {
-                Text(
-                    text = "Open",
-                    style = MLinkTypography.BodyMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            } else {
-                Text(
-                    text = "€${transaction.amount}",
-                    style = MLinkTypography.BodyMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = amountColor
-                )
-            }
+            Text(
+                text = "${currencySymbol(transaction.currency)}${if (transaction.allowPayerAmount) "----" else transaction.amount}",
+                style = MLinkTypography.BodyMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = amountColor
+            )
             Text(text = statusLabel, style = MLinkTypography.Caption, color = amountColor)
         }
 

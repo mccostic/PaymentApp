@@ -7,7 +7,8 @@ data class Transaction(
     val status: TransactionStatus,
     val date: Long,
     val accountName: String,
-    val allowPayerAmount: Boolean = false
+    val allowPayerAmount: Boolean = false,
+    val currency: String = "EUR"
 )
 
 enum class TransactionStatus {

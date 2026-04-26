@@ -18,10 +18,12 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -74,37 +76,23 @@ fun AccountsTab(
         }
     }
 
-    Column(modifier = modifier.fillMaxSize()) {
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            color = MaterialTheme.colorScheme.surface,
-            shadowElevation = 1.dp
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = MLinkSpacing.Medium, vertical = MLinkSpacing.Medium),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+    val pullState = rememberPullToRefreshState()
+
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        floatingActionButton = {
+            FloatingActionButton(
+                onClick = { viewModel.sendIntent(AccountsIntent.NavigateToAddAccount) },
+                containerColor = MLinkColors.Green500,
+                contentColor = MaterialTheme.colorScheme.onPrimary
             ) {
-                Text(
-                    text = "My Accounts",
-                    style = MLinkTypography.Heading2,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
                 Icon(
                     painter = MLinkIcons.Plus(),
-                    contentDescription = "Add account",
-                    tint = MLinkColors.Green500,
-                    modifier = Modifier
-                        .size(28.dp)
-                        .clickable { viewModel.sendIntent(AccountsIntent.NavigateToAddAccount) }
-                        .padding(2.dp)
+                    contentDescription = "Add account"
                 )
             }
         }
-
-        val pullState = rememberPullToRefreshState()
+    ) { _ ->
         PullToRefreshBox(
             isRefreshing = state.isRefreshing,
             onRefresh = { viewModel.sendIntent(AccountsIntent.LoadAccounts(refresh = true)) },
@@ -146,45 +134,6 @@ fun AccountsTab(
                                     color = MaterialTheme.colorScheme.outlineVariant,
                                     thickness = 0.5.dp,
                                     modifier = Modifier.padding(start = 76.dp)
-                                )
-                            }
-                        }
-                        item {
-                            HorizontalDivider(
-                                color = MaterialTheme.colorScheme.outlineVariant,
-                                thickness = 0.5.dp
-                            )
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable {
-                                        viewModel.sendIntent(AccountsIntent.NavigateToAddAccount)
-                                    }
-                                    .padding(
-                                        horizontal = MLinkSpacing.Medium,
-                                        vertical = MLinkSpacing.MediumLarge
-                                    ),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(44.dp)
-                                        .background(MLinkColors.Green50, shape = CircleShape),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        painter = MLinkIcons.Plus(),
-                                        contentDescription = null,
-                                        tint = MLinkColors.Green500,
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                }
-                                Spacer(modifier = Modifier.width(MLinkSpacing.Medium))
-                                Text(
-                                    text = "Add Account",
-                                    style = MLinkTypography.Body,
-                                    fontWeight = FontWeight.Medium,
-                                    color = MLinkColors.Green500
                                 )
                             }
                         }
