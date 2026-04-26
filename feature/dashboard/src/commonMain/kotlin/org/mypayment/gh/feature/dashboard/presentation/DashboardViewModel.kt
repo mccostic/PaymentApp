@@ -61,6 +61,8 @@ class DashboardViewModel(
 
             is DashboardIntent.LoadTransactions -> loadTransactions(intent.refresh)
 
+            is DashboardIntent.LoadAccounts -> loadAccounts(intent.refresh)
+
             DashboardIntent.Logout -> logout()
 
             is DashboardIntent.AccountAdded -> {
@@ -70,24 +72,22 @@ class DashboardViewModel(
         }
     }
 
-    private fun loadAccounts() {
+    private fun loadAccounts(refresh: Boolean = false) {
+        if (refresh) setState { copy(isRefreshingAccounts = true) }
         launchApi(
             call = { getAccountsUseCase() },
-            onSuccess = { accounts ->
-                setState {
-                    copy(accounts = accounts)
-                }
-            }
-        )
+            onSuccess = { accounts -> setState { copy(accounts = accounts) } }
+        ).invokeOnCompletion { setState { copy(isRefreshingAccounts = false) } }
     }
 
     private fun loadTransactions(refresh: Boolean = false) {
+        if (refresh) setState { copy(isRefreshingHistory = true) }
         launchApi(
             call = { getPaymentRequestsUseCase() },
             onSuccess = { requests ->
                 setState { copy(transactions = requests.map { it.toTransaction() }) }
             }
-        )
+        ).invokeOnCompletion { setState { copy(isRefreshingHistory = false) } }
     }
 
     private fun PaymentRequest.toTransaction(): Transaction {
