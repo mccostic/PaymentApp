@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -30,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.unit.dp
 import com.mypayment.gh.core.designsystem.MLCard
+import com.mypayment.gh.core.designsystem.MLHorizontalDivider
 import com.mypayment.gh.core.designsystem.MLIconCircle
 import com.mypayment.gh.core.designsystem.MLinkColors
 import com.mypayment.gh.core.designsystem.MLinkIcons
@@ -103,7 +106,7 @@ fun DashboardScreen(
                     modifier = modifier)
                 1 -> HistoryTab(state, action)
                 2 -> AccountsTab(state, action)
-                3 -> ProfileTab()
+                3 -> ProfileTab(state, action)
             }
         }
     }
@@ -212,10 +215,21 @@ private fun HistoryTab(
     state: DashboardState,
     action: (DashboardIntent) -> Unit
 ) {
+    val pullState = rememberPullToRefreshState()
     PullToRefreshBox(
         isRefreshing = state.isRefreshingHistory,
         onRefresh = { action(DashboardIntent.LoadTransactions(refresh = true)) },
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier.fillMaxSize(),
+        state = pullState,
+        indicator = {
+            PullToRefreshDefaults.Indicator(
+                state = pullState,
+                isRefreshing = state.isRefreshingHistory,
+                modifier = Modifier.align(Alignment.TopCenter),
+                color = MLinkColors.Green500,
+                containerColor = MLinkColors.White
+            )
+        }
     ) {
         if (state.transactions.isEmpty()) {
             Box(
@@ -378,10 +392,21 @@ private fun AccountsTab(
             }
         }
 
+        val pullState = rememberPullToRefreshState()
         PullToRefreshBox(
             isRefreshing = state.isRefreshingAccounts,
             onRefresh = { action(DashboardIntent.LoadAccounts(refresh = true)) },
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.fillMaxSize(),
+            state = pullState,
+            indicator = {
+                PullToRefreshDefaults.Indicator(
+                    state = pullState,
+                    isRefreshing = state.isRefreshingAccounts,
+                    modifier = Modifier.align(Alignment.TopCenter),
+                    color = MLinkColors.Green500,
+                    containerColor = MLinkColors.White
+                )
+            }
         ) {
             if (state.accounts.isEmpty()) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -489,12 +514,131 @@ private fun AccountItem(account: org.mypayment.gh.feature.account.domain.model.A
 }
 
 @Composable
-private fun ProfileTab() {
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
+private fun ProfileTab(state: DashboardState, action: (DashboardIntent) -> Unit) {
+    val fullName = listOfNotNull(state.userFirstName, state.userLastName)
+        .joinToString(" ")
+        .ifBlank { "My Account" }
+    val initials = listOfNotNull(state.userFirstName?.firstOrNull(), state.userLastName?.firstOrNull())
+        .joinToString("").uppercase().ifBlank { "?" }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MLinkColors.Gray50)
     ) {
-        Text("Profile - Coming Soon")
+        // Header card with avatar + name
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            color = MLinkColors.White,
+            shadowElevation = 1.dp
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(MLinkSpacing.XLarge),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(72.dp)
+                        .background(MLinkColors.Green100, shape = MLinkShapes.Circle)
+                        .border(2.dp, MLinkColors.Green200, shape = MLinkShapes.Circle),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = initials,
+                        style = MLinkTypography.Heading2,
+                        color = MLinkColors.Green700
+                    )
+                }
+                Spacer(modifier = Modifier.height(MLinkSpacing.Medium))
+                Text(
+                    text = fullName,
+                    style = MLinkTypography.Heading3,
+                    color = MLinkColors.Gray900
+                )
+                if (!state.userPhone.isNullOrBlank()) {
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = state.userPhone,
+                        style = MLinkTypography.Body,
+                        color = MLinkColors.Gray500
+                    )
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(MLinkSpacing.Medium))
+
+        // Info rows
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = MLinkSpacing.Medium),
+            shape = MLinkShapes.Medium,
+            color = MLinkColors.White,
+            shadowElevation = 1.dp
+        ) {
+            Column {
+                ProfileRow(label = "Full name", value = fullName)
+                if (!state.userPhone.isNullOrBlank()) {
+                    MLHorizontalDivider()
+                    ProfileRow(label = "Phone", value = state.userPhone)
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.weight(1f))
+
+        // Logout button
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(MLinkSpacing.Medium)
+        ) {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = MLinkShapes.Medium,
+                color = MLinkColors.Red100,
+                onClick = { action(DashboardIntent.Logout) }
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(MLinkSpacing.Medium),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        painter = MLinkIcons.ArrowLeft(),
+                        contentDescription = null,
+                        tint = MLinkColors.Red600,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Spacer(modifier = Modifier.width(MLinkSpacing.Small))
+                    Text(
+                        text = "Sign Out",
+                        style = MLinkTypography.BodyLarge,
+                        color = MLinkColors.Red600
+                    )
+                }
+            }
+        }
+        Spacer(modifier = Modifier.height(MLinkSpacing.Medium))
+    }
+}
+
+@Composable
+private fun ProfileRow(label: String, value: String) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = MLinkSpacing.Medium, vertical = MLinkSpacing.Medium),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(text = label, style = MLinkTypography.Body, color = MLinkColors.Gray500)
+        Text(text = value, style = MLinkTypography.Body, color = MLinkColors.Gray900)
     }
 }
 

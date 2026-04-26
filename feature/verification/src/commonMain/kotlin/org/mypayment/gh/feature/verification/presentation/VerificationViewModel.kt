@@ -3,6 +3,7 @@ package org.mypayment.gh.feature.verification.presentation
 import com.mypayment.gh.core.mvi.MviViewModel
 import com.mypayment.gh.core.mvi.util.AppConstants.SIX
 import com.mypayment.gh.core.network.BusinessException
+import com.mypayment.gh.core.network.UserStore
 import org.mypayment.gh.feature.auth.domain.SendVerificationCodeUseCase
 import org.mypayment.gh.feature.verification.domain.VerificationException
 import org.mypayment.gh.feature.verification.domain.VerificationFlow
@@ -10,7 +11,8 @@ import org.mypayment.gh.feature.verification.domain.VerifyCodeUseCase
 
 class VerificationViewModel(
     private val verifyCode: VerifyCodeUseCase,
-    private val sendVerificationCodeUseCase: SendVerificationCodeUseCase
+    private val sendVerificationCodeUseCase: SendVerificationCodeUseCase,
+    private val userStore: UserStore
 ) : MviViewModel<VerificationIntent, VerificationState, VerificationEffect>(
     initialState = VerificationState()
 ) {
@@ -50,7 +52,14 @@ class VerificationViewModel(
                             phoneNumber = result.phoneNumber.orEmpty().ifBlank { s.phoneNumber }
                         )
                     )
-                    VerificationFlow.LOGIN -> postEffect(VerificationEffect.NavigateToDashboard)
+                    VerificationFlow.LOGIN -> {
+                        userStore.save(
+                            phone = result.phoneNumber.orEmpty().ifBlank { s.phoneNumber },
+                            firstName = result.user?.firstName,
+                            lastName = result.user?.lastName
+                        )
+                        postEffect(VerificationEffect.NavigateToDashboard)
+                    }
                 }
             }
         ).invokeOnCompletion { setState { copy(loading = false) } }

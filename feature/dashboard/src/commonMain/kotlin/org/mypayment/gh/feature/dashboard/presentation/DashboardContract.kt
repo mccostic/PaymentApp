@@ -37,7 +37,10 @@ data class DashboardState(
     val error: String? = null,
     val createdRequestId: String? = null,
     val isRefreshingHistory: Boolean = false,
-    val isRefreshingAccounts: Boolean = false
+    val isRefreshingAccounts: Boolean = false,
+    val userPhone: String? = null,
+    val userFirstName: String? = null,
+    val userLastName: String? = null
 )
 
 

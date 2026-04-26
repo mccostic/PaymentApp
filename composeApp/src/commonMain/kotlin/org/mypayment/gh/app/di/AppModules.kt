@@ -1,10 +1,12 @@
 package org.mypayment.gh.app.di
 
 import com.mypayment.gh.core.network.InMemoryTokenStore
+import com.mypayment.gh.core.network.InMemoryUserStore
 import com.mypayment.gh.core.network.KtorClientFactory
 import com.mypayment.gh.core.network.TokenRepository
 import com.mypayment.gh.core.network.TokenRepositoryImpl
 import com.mypayment.gh.core.network.TokenStore
+import com.mypayment.gh.core.network.UserStore
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 import org.mypayment.gh.feature.account.data.AccountRepositoryImpl
@@ -69,6 +71,7 @@ const val API_KEY = "change-me-to-a-32-char-random-secret"
 val coreModule = module {
     single<TokenStore> { InMemoryTokenStore() }
     single<TokenRepository> { TokenRepositoryImpl(get()) }
+    single<UserStore> { InMemoryUserStore() }
     single { KtorClientFactory(host = API_HOST, tokens = get(), apiKey = API_KEY).create() }
 }
 
@@ -76,7 +79,7 @@ val authModule = module {
     single<PhoneVerificationApi> { PhoneVerificationApiImpl(get(), base = BASE_URL) }
     single<PhoneVerificationRepository> { PhoneVerificationRepositoryImpl(get()) }
     factory<SendVerificationCodeUseCase> { SendVerificationCodeImpl(get()) }
-    single { LogoutUseCase(get(), BASE_URL, get()) }
+    single { LogoutUseCase(get(), BASE_URL, get(), get()) }
     viewModelOf(::PhoneNumberViewModel)
 }
 
