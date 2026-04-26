@@ -18,19 +18,25 @@ class ProviderRepositoryImpl(
     private val base: String
 ) : ProviderRepository {
 
-    override suspend fun getProviders(type: ProviderType?): ApiResult<List<Provider>> =
-        safeApiCall(Dispatchers.IO) {
+    private val cache = mutableMapOf<ProviderType?, List<Provider>>()
+
+    override suspend fun getProviders(type: ProviderType?): ApiResult<List<Provider>> {
+        cache[type]?.let { return ApiResult.Success(it) }
+        return safeApiCall(Dispatchers.IO) {
             val response: ProvidersResponse = http.get("$base/api/providers") {
                 type?.let { parameter("type", it.toApiString()) }
             }.body()
-            response.providers.orEmpty().map { dto ->
+            val providers = response.providers.orEmpty().map { dto ->
                 Provider(
                     id = dto.id,
                     name = dto.name,
                     type = if (dto.type == "mobile_money") ProviderType.MOBILE_MONEY else ProviderType.BANK
                 )
             }
+            cache[type] = providers
+            providers
         }
+    }
 
     private fun ProviderType.toApiString() = when (this) {
         ProviderType.BANK -> "bank"

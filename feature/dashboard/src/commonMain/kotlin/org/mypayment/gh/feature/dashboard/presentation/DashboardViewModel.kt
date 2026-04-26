@@ -3,6 +3,7 @@ package org.mypayment.gh.feature.dashboard.presentation
 import com.mypayment.gh.core.mvi.MviViewModel
 import com.mypayment.gh.core.mvi.util.AppConstants.ONE_SECOND
 import com.mypayment.gh.core.network.BusinessException
+import com.mypayment.gh.core.network.UserStore
 import org.mypayment.gh.feature.account.domain.usecase.GetAccountsUseCase
 import org.mypayment.gh.feature.auth.domain.LogoutUseCase
 import org.mypayment.gh.feature.request.domain.model.PaymentRequest
@@ -14,7 +15,8 @@ import kotlin.time.ExperimentalTime
 class DashboardViewModel(
     private val getAccountsUseCase: GetAccountsUseCase,
     private val logoutUseCase: LogoutUseCase,
-    private val getPaymentRequestsUseCase: GetPaymentRequestsUseCase
+    private val getPaymentRequestsUseCase: GetPaymentRequestsUseCase,
+    private val userStore: UserStore
 ) : MviViewModel<DashboardIntent, DashboardState, DashboardEffect>(
     initialState = DashboardState()
 ) {
@@ -22,6 +24,13 @@ class DashboardViewModel(
     init {
         loadAccounts()
         loadTransactions()
+        setState {
+            copy(
+                userPhone = userStore.getPhone(),
+                userFirstName = userStore.getFirstName(),
+                userLastName = userStore.getLastName()
+            )
+        }
     }
 
     override suspend fun handleIntent(intent: DashboardIntent) {

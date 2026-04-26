@@ -2,10 +2,12 @@ package org.mypayment.gh.feature.verification.presentation
 
 import com.mypayment.gh.core.mvi.MviViewModel
 import com.mypayment.gh.core.network.BusinessException
+import com.mypayment.gh.core.network.UserStore
 import org.mypayment.gh.feature.verification.domain.CompleteSignupUseCase
 
 class CompleteSignupViewModel(
-    private val completeSignupUseCase: CompleteSignupUseCase
+    private val completeSignupUseCase: CompleteSignupUseCase,
+    private val userStore: UserStore
 ) : MviViewModel<CompleteSignupIntent, CompleteSignupState, CompleteSignupEffect>(
     initialState = CompleteSignupState()
 ) {
@@ -39,6 +41,11 @@ class CompleteSignupViewModel(
         launchApi(
             call = { completeSignupUseCase.invoke(s.signupTicket, s.firstName, s.lastName) },
             onSuccess = {
+                userStore.save(
+                    phone = s.phoneNumber,
+                    firstName = s.firstName,
+                    lastName = s.lastName
+                )
                 setState { copy(loading = false) }
                 postEffect(CompleteSignupEffect.NavigateToDashboard)
             }
