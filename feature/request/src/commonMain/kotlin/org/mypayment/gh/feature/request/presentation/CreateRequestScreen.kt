@@ -57,16 +57,6 @@ fun CreateRequestScreen(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(MLinkSpacing.Medium)
     ) {
-        item {
-            AccountSelectionCard(
-                accounts = state.accounts,
-                selectedAccount = state.selectedAccount,
-                onSelectAccount = { action(CreateRequestIntent.SelectAccount(it?.id)) },
-                onAddAccount = { action(CreateRequestIntent.NavigateToAddAccount) }
-            )
-            Spacer(modifier = Modifier.height(MLinkSpacing.Medium))
-        }
-
         if (state.selectedAccount != null) {
             item {
                 PaymentDetailsCard(
@@ -81,15 +71,26 @@ fun CreateRequestScreen(
                     onTogglePayerAmount = { action(CreateRequestIntent.ToggleAllowPayerAmount(it)) },
                     onCreateRequest = { action(CreateRequestIntent.CreatePaymentRequest) }
                 )
+                Spacer(modifier = Modifier.height(MLinkSpacing.Medium))
             }
         } else if (state.accounts.isNotEmpty()) {
             item {
                 EmptyStateCard(
-                    icon = MLinkIcons.ArrowUp(),
-                    title = "Select an account above",
+                    icon = MLinkIcons.CreditCard(),
+                    title = "Select an account below",
                     subtitle = "Choose where you want to receive the money"
                 )
+                Spacer(modifier = Modifier.height(MLinkSpacing.Medium))
             }
+        }
+
+        item {
+            AccountSelectionCard(
+                accounts = state.accounts,
+                selectedAccount = state.selectedAccount,
+                onSelectAccount = { action(CreateRequestIntent.SelectAccount(it?.id)) },
+                onAddAccount = { action(CreateRequestIntent.NavigateToAddAccount) }
+            )
         }
     }
 }
