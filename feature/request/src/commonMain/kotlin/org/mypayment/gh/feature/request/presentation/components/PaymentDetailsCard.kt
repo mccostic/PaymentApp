@@ -58,7 +58,6 @@ fun PaymentDetailsCard(
     loading: Boolean,
     error: String?,
     onSelectAccount: (Account?) -> Unit,
-    onAddAccount: () -> Unit,
     onAmountChange: (String) -> Unit,
     onDescriptionChange: (String) -> Unit,
     onTogglePayerAmount: (Boolean) -> Unit,
@@ -68,6 +67,7 @@ fun PaymentDetailsCard(
     val interactionSource = remember { MutableInteractionSource() }
 
     var accountsExpanded by remember { mutableStateOf(selectedAccount == null) }
+
     LaunchedEffect(selectedAccount) {
         if (selectedAccount != null) accountsExpanded = false
     }
@@ -89,7 +89,9 @@ fun PaymentDetailsCard(
                 if (selectedAccount != null) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.weight(1f).clickable{
+                            accountsExpanded = !accountsExpanded
+                        }
                     ) {
                         val isMobileMoney = selectedAccount.type == AccountType.MOBILE_MONEY
                         val avatarBg = if (isMobileMoney) MLinkColors.Yellow100 else MLinkColors.Blue50
@@ -127,30 +129,16 @@ fun PaymentDetailsCard(
                     )
                 }
 
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    MLIconButton(
-                        onClick = onAddAccount,
-                        backgroundColor = MLinkColors.Green500
-                    ) {
-                        Icon(
-                            painter = MLinkIcons.Plus(),
-                            contentDescription = "Add account",
-                            tint = MLinkColors.White,
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
-                    if (selectedAccount != null) {
-                        Spacer(modifier = Modifier.width(MLinkSpacing.Small))
-                        Icon(
-                            painter = if (accountsExpanded) MLinkIcons.ArrowUp() else MLinkIcons.ArrowLeft(),
-                            contentDescription = if (accountsExpanded) "Collapse" else "Expand",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier
-                                .size(20.dp)
-                                .rotate(if (accountsExpanded) 0f else 180f)
-                                .clickable { accountsExpanded = !accountsExpanded }
-                        )
-                    }
+                if (selectedAccount != null) {
+                    Spacer(modifier = Modifier.width(MLinkSpacing.Small))
+                    Icon(
+                        painter = if (accountsExpanded) MLinkIcons.ExpandUp() else MLinkIcons.ExpandDown(),
+                        contentDescription = if (accountsExpanded) "Collapse" else "Expand",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier
+                            .size(20.dp)
+                            .clickable { accountsExpanded = !accountsExpanded }
+                    )
                 }
             }
 

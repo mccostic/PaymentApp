@@ -18,6 +18,9 @@ import paymentapp.core.designsystem.generated.resources.send
 import paymentapp.core.designsystem.generated.resources.user
 import paymentapp.core.designsystem.generated.resources.copy
 import paymentapp.core.designsystem.generated.resources.ic_file
+import paymentapp.core.designsystem.generated.resources.arrow_down
+import paymentapp.core.designsystem.generated.resources.expand_down
+import paymentapp.core.designsystem.generated.resources.expand_up
 
 
 object MLinkIcons {
@@ -48,6 +51,18 @@ object MLinkIcons {
 
     val ArrowUp: @Composable () -> Painter = {
         painterResource(Res.drawable.arrow_up)
+    }
+
+    val ArrowDown: @Composable () -> Painter = {
+        painterResource(Res.drawable.arrow_down)
+    }
+
+    val ExpandDown: @Composable () -> Painter = {
+        painterResource(Res.drawable.expand_down)
+    }
+
+    val ExpandUp: @Composable () -> Painter = {
+        painterResource(Res.drawable.expand_up)
     }
 
     val Clock: @Composable () -> Painter = {

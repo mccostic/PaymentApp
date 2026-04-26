@@ -72,6 +72,7 @@ kotlin {
             implementation(libs.koin.compose.viewmodel)
 
             // Add these core module dependencies
+            implementation(project(":core:designsystem"))
             implementation(project(":core:mvi"))
             implementation(project(":core:network"))
             implementation(project(":feature:auth"))

@@ -19,6 +19,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -40,7 +41,6 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.mypayment.gh.core.designsystem.MLCard
 import com.mypayment.gh.core.designsystem.MLCheckbox
 import com.mypayment.gh.core.designsystem.MLGreenButton
 import com.mypayment.gh.core.designsystem.MLHorizontalDivider
@@ -50,8 +50,11 @@ import com.mypayment.gh.core.designsystem.MLinkColors
 import com.mypayment.gh.core.designsystem.MLinkIcons
 import com.mypayment.gh.core.designsystem.MLinkShapes
 import com.mypayment.gh.core.designsystem.MLinkSpacing
+import com.mypayment.gh.core.designsystem.MLinkSpacing.Medium
+import com.mypayment.gh.core.designsystem.MLinkSpacing.MediumLarge
 import com.mypayment.gh.core.designsystem.MLinkTypography
 import com.mypayment.gh.core.designsystem.ThemePreference
+import com.mypayment.gh.core.designsystem.util.currencySymbol
 import com.mypayment.gh.core.mvi.CommonEffect
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.DateTimeUnit
@@ -211,7 +214,7 @@ private fun HistoryTab(state: DashboardState, action: (DashboardIntent) -> Unit)
                 modifier = Modifier.fillMaxSize(),
                 color = MaterialTheme.colorScheme.surface
             ) {
-                LazyColumn(modifier = Modifier.fillMaxSize()) {
+                LazyColumn(modifier = Modifier.fillMaxSize().padding(horizontal = Medium)) {
                     itemsIndexed(state.transactions) { index, transaction ->
                         TransactionRow(transaction)
                         if (index < state.transactions.lastIndex) {
@@ -257,7 +260,7 @@ private fun TransactionRow(transaction: Transaction) {
         modifier = Modifier
             .fillMaxWidth()
             .clickable {}
-            .padding(horizontal = MLinkSpacing.Medium, vertical = MLinkSpacing.MediumLarge),
+            .padding(horizontal = Medium, vertical = MediumLarge),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
@@ -296,21 +299,12 @@ private fun TransactionRow(transaction: Transaction) {
         Spacer(modifier = Modifier.width(MLinkSpacing.Small))
 
         Column(horizontalAlignment = Alignment.End) {
-            if (transaction.allowPayerAmount) {
-                Text(
-                    text = "Open",
-                    style = MLinkTypography.BodyMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            } else {
-                Text(
-                    text = "€${transaction.amount}",
-                    style = MLinkTypography.BodyMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = amountColor
-                )
-            }
+            Text(
+                text = "${currencySymbol(transaction.currency)}${if(transaction.allowPayerAmount) "----" else transaction.amount}",
+                style = MLinkTypography.BodyMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = amountColor
+            )
             Text(
                 text = statusLabel,
                 style = MLinkTypography.Caption,
@@ -335,108 +329,64 @@ private fun TransactionRow(transaction: Transaction) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun AccountsTab(state: DashboardState, action: (DashboardIntent) -> Unit) {
-    Column(modifier = Modifier.fillMaxSize()) {
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            color = MaterialTheme.colorScheme.surface,
-            shadowElevation = 1.dp
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = MLinkSpacing.Medium, vertical = MLinkSpacing.Medium),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "My Accounts",
-                    style = MLinkTypography.Heading2,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Icon(
-                    painter = MLinkIcons.Plus(),
-                    contentDescription = "Add account",
-                    tint = MLinkColors.Green500,
-                    modifier = Modifier
-                        .size(28.dp)
-                        .clickable { action(DashboardIntent.NavigateToAddAccount) }
-                        .padding(2.dp)
-                )
-            }
-        }
+    val pullState = rememberPullToRefreshState()
 
-        val pullState = rememberPullToRefreshState()
-        PullToRefreshBox(
-            isRefreshing = state.isRefreshingAccounts,
-            onRefresh = { action(DashboardIntent.LoadAccounts(refresh = true)) },
-            modifier = Modifier.fillMaxSize(),
-            state = pullState,
-            indicator = {
-                PullToRefreshDefaults.Indicator(
-                    state = pullState,
-                    isRefreshing = state.isRefreshingAccounts,
-                    modifier = Modifier.align(Alignment.TopCenter),
-                    color = MLinkColors.Green500,
-                    containerColor = MaterialTheme.colorScheme.surface
-                )
-            }
+    Scaffold (floatingActionButton = {
+        FloatingActionButton(
+            onClick = { action(DashboardIntent.NavigateToAddAccount) },
+            containerColor = MLinkColors.Green500,
+            contentColor = MaterialTheme.colorScheme.onPrimary
         ) {
-            if (state.accounts.isEmpty()) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    EmptyStateMessage(
-                        icon = MLinkIcons.CreditCard(),
-                        title = "No accounts yet",
-                        subtitle = "Add a bank or mobile money account to get started"
+            Icon(
+                painter = MLinkIcons.Plus(),
+                contentDescription = "Add account"
+            )
+        }
+    }){ _ ->
+        Column(modifier = Modifier.fillMaxSize()) {
+
+
+            PullToRefreshBox(
+                isRefreshing = state.isRefreshingAccounts,
+                onRefresh = { action(DashboardIntent.LoadAccounts(refresh = true)) },
+                modifier = Modifier.fillMaxSize(),
+                state = pullState,
+                indicator = {
+                    PullToRefreshDefaults.Indicator(
+                        state = pullState,
+                        isRefreshing = state.isRefreshingAccounts,
+                        modifier = Modifier.align(Alignment.TopCenter),
+                        color = MLinkColors.Green500,
+                        containerColor = MaterialTheme.colorScheme.surface
                     )
                 }
-            } else {
-                Surface(
-                    modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.surface
-                ) {
-                    LazyColumn(modifier = Modifier.fillMaxSize()) {
-                        itemsIndexed(state.accounts) { index, account ->
-                            AccountRow(
-                                account = account,
-                                onClick = { action(DashboardIntent.ShowAccountSheet(account)) }
-                            )
-                            if (index < state.accounts.lastIndex) {
-                                HorizontalDivider(
-                                    color = MaterialTheme.colorScheme.outlineVariant,
-                                    thickness = 0.5.dp,
-                                    modifier = Modifier.padding(start = 76.dp)
+            ) {
+                if (state.accounts.isEmpty()) {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        EmptyStateMessage(
+                            icon = MLinkIcons.CreditCard(),
+                            title = "No accounts yet",
+                            subtitle = "Add a bank or mobile money account to get started"
+                        )
+                    }
+                } else {
+                    Surface(
+                        modifier = Modifier.fillMaxSize(),
+                        color = MaterialTheme.colorScheme.surface
+                    ) {
+                        LazyColumn(modifier = Modifier.fillMaxSize()) {
+                            itemsIndexed(state.accounts) { index, account ->
+                                AccountRow(
+                                    account = account,
+                                    onClick = { action(DashboardIntent.ShowAccountSheet(account)) }
                                 )
-                            }
-                        }
-                        item {
-                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant, thickness = 0.5.dp)
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable { action(DashboardIntent.NavigateToAddAccount) }
-                                    .padding(horizontal = MLinkSpacing.Medium, vertical = MLinkSpacing.MediumLarge),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(44.dp)
-                                        .background(MLinkColors.Green50, shape = CircleShape),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        painter = MLinkIcons.Plus(),
-                                        contentDescription = null,
-                                        tint = MLinkColors.Green500,
-                                        modifier = Modifier.size(20.dp)
+                                if (index < state.accounts.lastIndex) {
+                                    HorizontalDivider(
+                                        color = MaterialTheme.colorScheme.outlineVariant,
+                                        thickness = 0.5.dp,
+                                        modifier = Modifier.padding(start = 76.dp)
                                     )
                                 }
-                                Spacer(modifier = Modifier.width(MLinkSpacing.Medium))
-                                Text(
-                                    text = "Add Account",
-                                    style = MLinkTypography.Body,
-                                    fontWeight = FontWeight.Medium,
-                                    color = MLinkColors.Green500
-                                )
                             }
                         }
                     }
@@ -444,6 +394,7 @@ private fun AccountsTab(state: DashboardState, action: (DashboardIntent) -> Unit
             }
         }
     }
+
 }
 
 @Composable
