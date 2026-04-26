@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -203,31 +205,38 @@ private fun BottomNavItem(
 }
 
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Suppress("unused")
 @Composable
 private fun HistoryTab(
     state: DashboardState,
     action: (DashboardIntent) -> Unit
 ) {
-    if (state.transactions.isEmpty()) {
-        Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center
-        ) {
-            EmptyStateCard(
-                icon = MLinkIcons.History(),
-                title = "No transactions yet",
-                subtitle = "Your payment requests will appear here"
-            )
-        }
-    } else {
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(MLinkSpacing.Medium)
-        ) {
-            items(state.transactions) { transaction ->
-                TransactionItem(transaction)
-                Spacer(modifier = Modifier.height(MLinkSpacing.Small))
+    PullToRefreshBox(
+        isRefreshing = state.isRefreshingHistory,
+        onRefresh = { action(DashboardIntent.LoadTransactions(refresh = true)) },
+        modifier = Modifier.fillMaxSize()
+    ) {
+        if (state.transactions.isEmpty()) {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                EmptyStateCard(
+                    icon = MLinkIcons.History(),
+                    title = "No transactions yet",
+                    subtitle = "Your payment requests will appear here"
+                )
+            }
+        } else {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(MLinkSpacing.Medium)
+            ) {
+                items(state.transactions) { transaction ->
+                    TransactionItem(transaction)
+                    Spacer(modifier = Modifier.height(MLinkSpacing.Small))
+                }
             }
         }
     }
@@ -331,6 +340,7 @@ private fun TransactionStatusBadge(status: TransactionStatus) {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Suppress("unused")
 @Composable
 private fun AccountsTab(
@@ -368,47 +378,53 @@ private fun AccountsTab(
             }
         }
 
-        if (state.accounts.isEmpty()) {
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                EmptyStateCard(
-                    icon = MLinkIcons.CreditCard(),
-                    title = "No accounts yet",
-                    subtitle = "Add a bank or mobile money account to get started"
-                )
-            }
-        } else {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(MLinkSpacing.Medium),
-                verticalArrangement = Arrangement.spacedBy(MLinkSpacing.Small)
-            ) {
-                items(state.accounts) { account ->
-                    AccountItem(account)
+        PullToRefreshBox(
+            isRefreshing = state.isRefreshingAccounts,
+            onRefresh = { action(DashboardIntent.LoadAccounts(refresh = true)) },
+            modifier = Modifier.fillMaxSize()
+        ) {
+            if (state.accounts.isEmpty()) {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    EmptyStateCard(
+                        icon = MLinkIcons.CreditCard(),
+                        title = "No accounts yet",
+                        subtitle = "Add a bank or mobile money account to get started"
+                    )
                 }
-                item {
-                    Spacer(modifier = Modifier.height(MLinkSpacing.Small))
-                    MLCard(
-                        onClick = { action(DashboardIntent.NavigateToAddAccount) },
-                        backgroundColor = MLinkColors.Green50,
-                        borderColor = MLinkColors.Green200
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.Center,
-                            verticalAlignment = Alignment.CenterVertically
+            } else {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(MLinkSpacing.Medium),
+                    verticalArrangement = Arrangement.spacedBy(MLinkSpacing.Small)
+                ) {
+                    items(state.accounts) { account ->
+                        AccountItem(account)
+                    }
+                    item {
+                        Spacer(modifier = Modifier.height(MLinkSpacing.Small))
+                        MLCard(
+                            onClick = { action(DashboardIntent.NavigateToAddAccount) },
+                            backgroundColor = MLinkColors.Green50,
+                            borderColor = MLinkColors.Green200
                         ) {
-                            Icon(
-                                painter = MLinkIcons.Plus(),
-                                contentDescription = null,
-                                tint = MLinkColors.Green600,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Spacer(modifier = Modifier.width(MLinkSpacing.Small))
-                            Text(
-                                text = "Add Account",
-                                style = MLinkTypography.BodyLarge,
-                                color = MLinkColors.Green600
-                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.Center,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    painter = MLinkIcons.Plus(),
+                                    contentDescription = null,
+                                    tint = MLinkColors.Green600,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(modifier = Modifier.width(MLinkSpacing.Small))
+                                Text(
+                                    text = "Add Account",
+                                    style = MLinkTypography.BodyLarge,
+                                    color = MLinkColors.Green600
+                                )
+                            }
                         }
                     }
                 }

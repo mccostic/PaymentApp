@@ -20,6 +20,7 @@ sealed interface DashboardIntent {
     object NavigateToAddAccount : DashboardIntent
     object Logout : DashboardIntent
     data class LoadTransactions(val refresh: Boolean = false) : DashboardIntent
+    data class LoadAccounts(val refresh: Boolean = false) : DashboardIntent
     data class AccountAdded(val account: Account) : DashboardIntent
 }
 
@@ -34,7 +35,9 @@ data class DashboardState(
     val transactions: List<Transaction> = emptyList(),
     val loading: Boolean = false,
     val error: String? = null,
-    val createdRequestId: String? = null
+    val createdRequestId: String? = null,
+    val isRefreshingHistory: Boolean = false,
+    val isRefreshingAccounts: Boolean = false
 )
 
 
