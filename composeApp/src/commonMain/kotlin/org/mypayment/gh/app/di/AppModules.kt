@@ -48,8 +48,8 @@ import org.mypayment.gh.feature.share.domain.usecase.QRCodeGenerator
 import org.mypayment.gh.feature.share.presentation.SharePaymentViewModel
 import org.mypayment.gh.feature.share.util.QRCodeBitmapProvider
 import org.mypayment.gh.feature.share.util.QRCodeBitmapProviderImpl
-import org.mypayment.gh.feature.verification.data.CompleteSignupRepositoryImpl
 import org.mypayment.gh.feature.verification.data.CompleteSignupApiImpl
+import org.mypayment.gh.feature.verification.data.CompleteSignupRepositoryImpl
 import org.mypayment.gh.feature.verification.data.VerificationCodeApiImpl
 import org.mypayment.gh.feature.verification.data.VerificationCodeRepositoryImpl
 import org.mypayment.gh.feature.verification.data.mapper.UserInfoResponseMapper
