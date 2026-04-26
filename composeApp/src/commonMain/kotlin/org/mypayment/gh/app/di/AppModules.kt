@@ -23,6 +23,7 @@ import org.mypayment.gh.feature.account.domain.usecase.GetProvidersUseCase
 import org.mypayment.gh.feature.account.domain.usecase.GetProvidersUseCaseImpl
 import org.mypayment.gh.feature.account.domain.usecase.UpdateAccountUseCase
 import org.mypayment.gh.feature.account.domain.usecase.UpdateAccountUseCaseImpl
+import org.mypayment.gh.feature.account.presentation.AccountsViewModel
 import org.mypayment.gh.feature.account.presentation.AddAccountViewModel
 import org.mypayment.gh.feature.auth.data.PhoneVerificationApiImpl
 import org.mypayment.gh.feature.auth.data.PhoneVerificationRepositoryImpl
@@ -33,7 +34,8 @@ import org.mypayment.gh.feature.auth.domain.SendVerificationCodeImpl
 import org.mypayment.gh.feature.auth.domain.SendVerificationCodeUseCase
 import org.mypayment.gh.feature.auth.presentation.PhoneNumberViewModel
 import org.mypayment.gh.feature.dashboard.presentation.DashboardViewModel
-import org.mypayment.gh.feature.request.data.MockPublicPayRepository
+import org.mypayment.gh.feature.history.presentation.HistoryViewModel
+import org.mypayment.gh.feature.profile.presentation.ProfileViewModel
 import org.mypayment.gh.feature.request.data.PaymentRequestRepositoryImpl
 import org.mypayment.gh.feature.request.data.PublicPayRepositoryImpl
 import org.mypayment.gh.feature.request.domain.PaymentRequestRepository
@@ -72,6 +74,7 @@ import org.mypayment.gh.feature.verification.presentation.VerificationViewModel
 const val BASE_URL = "https://bankapi.pbadministration.nl/public"
 const val API_HOST = "bankapi.pbadministration.nl"
 const val API_KEY = "change-me-to-a-32-char-random-secret"
+
 val coreModule = module {
     single<TokenStore> { InMemoryTokenStore() }
     single<TokenRepository> { TokenRepositoryImpl(get()) }
@@ -105,8 +108,6 @@ val completeSignupModule = module {
 }
 
 val dashboardModule = module {
-    factory<GetAccountsUseCase> { GetAccountsUseCaseImpl(get()) }
-    factory<GetPaymentRequestsUseCase> { GetPaymentRequestsUseCaseImpl(get()) }
     viewModelOf(::DashboardViewModel)
 }
 
@@ -115,8 +116,19 @@ val accountModule = module {
     single<AccountRepository> { AccountRepositoryImpl(get(), base = BASE_URL) }
     factory<GetProvidersUseCase> { GetProvidersUseCaseImpl(get()) }
     factory<AddAccountUseCase> { AddAccountUseCaseImpl(get()) }
+    factory<GetAccountsUseCase> { GetAccountsUseCaseImpl(get()) }
     factory<UpdateAccountUseCase> { UpdateAccountUseCaseImpl(get()) }
     viewModelOf(::AddAccountViewModel)
+    viewModelOf(::AccountsViewModel)
+}
+
+val historyModule = module {
+    factory<GetPaymentRequestsUseCase> { GetPaymentRequestsUseCaseImpl(get()) }
+    viewModelOf(::HistoryViewModel)
+}
+
+val profileModule = module {
+    viewModelOf(::ProfileViewModel)
 }
 
 val paymentRequestModule = module {
@@ -145,6 +157,8 @@ val appModule = module {
         completeSignupModule,
         dashboardModule,
         accountModule,
+        historyModule,
+        profileModule,
         paymentRequestModule,
         publicPayModule,
         shareModule

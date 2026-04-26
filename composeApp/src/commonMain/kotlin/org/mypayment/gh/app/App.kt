@@ -1,13 +1,8 @@
 package org.mypayment.gh.app
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBars
 import com.mypayment.gh.core.designsystem.MLinkTheme
 import com.mypayment.gh.core.designsystem.ThemeStore
-import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -22,15 +17,15 @@ import androidx.navigation.toRoute
 import kotlinx.serialization.Serializable
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
+import org.mypayment.gh.feature.account.presentation.AccountsIntent
+import org.mypayment.gh.feature.account.presentation.AccountsViewModel
 import org.mypayment.gh.feature.account.presentation.AddAccountEffect
 import org.mypayment.gh.feature.account.presentation.AddAccountScreen
 import org.mypayment.gh.feature.account.presentation.AddAccountViewModel
 import org.mypayment.gh.feature.auth.presentation.PhoneNumberEffect
 import org.mypayment.gh.feature.auth.presentation.PhoneNumberScreen
 import org.mypayment.gh.feature.auth.presentation.PhoneNumberViewModel
-import org.mypayment.gh.feature.dashboard.presentation.DashboardIntent
 import org.mypayment.gh.feature.dashboard.presentation.DashboardScreen
-import org.mypayment.gh.feature.dashboard.presentation.DashboardViewModel
 import org.mypayment.gh.feature.request.presentation.CreateRequestIntent
 import org.mypayment.gh.feature.request.presentation.CreateRequestViewModel
 import org.mypayment.gh.feature.share.platform.ClipboardManager
@@ -102,12 +97,10 @@ fun AppNavHost(
         startDestination = PhoneNumberRoute,
         modifier = modifier
     ) {
-        // Phone Number Entry Screen
         composable<PhoneNumberRoute> {
             val viewModel = koinViewModel<PhoneNumberViewModel>()
             val state by viewModel.state.collectAsStateWithLifecycle()
 
-            // Handle navigation effects
             LaunchedEffect(Unit) {
                 viewModel.effect.collect { effect ->
                     when (effect) {
@@ -117,7 +110,6 @@ fun AppNavHost(
                     }
                 }
             }
-
 
             PhoneNumberScreen(
                 state = state,
@@ -130,7 +122,6 @@ fun AppNavHost(
             )
         }
 
-        // Verification Screen
         composable<VerificationRoute> { backStackEntry ->
             val args = backStackEntry.toRoute<VerificationRoute>()
             val viewModel = koinViewModel<VerificationViewModel>()
@@ -151,7 +142,9 @@ fun AppNavHost(
                     }
                 },
                 onNavigateToCompleteSignup = { ticket, phone ->
-                    navController.navigate(CompleteSignupRoute(signupTicket = ticket, phoneNumber = phone)) {
+                    navController.navigate(
+                        CompleteSignupRoute(signupTicket = ticket, phoneNumber = phone)
+                    ) {
                         popUpTo(PhoneNumberRoute) { inclusive = true }
                     }
                 },
@@ -159,17 +152,18 @@ fun AppNavHost(
             )
         }
 
-
         composable<CompleteSignupRoute> { backStackEntry ->
             val args = backStackEntry.toRoute<CompleteSignupRoute>()
             val viewModel = koinViewModel<CompleteSignupViewModel>()
             val state by viewModel.state.collectAsStateWithLifecycle()
 
             LaunchedEffect(args) {
-                viewModel.sendIntent(CompleteSignupIntent.Initialize(
-                    signupTicket = args.signupTicket,
-                    phoneNumber = args.phoneNumber
-                ))
+                viewModel.sendIntent(
+                    CompleteSignupIntent.Initialize(
+                        signupTicket = args.signupTicket,
+                        phoneNumber = args.phoneNumber
+                    )
+                )
             }
 
             CompleteSignupScreen(
@@ -185,73 +179,56 @@ fun AppNavHost(
             )
         }
 
-
         composable<DashboardRoute> {
-            val viewModel = koinViewModel<DashboardViewModel>()
-            val state by viewModel.state.collectAsStateWithLifecycle()
-
-            Scaffold(
-                contentWindowInsets = WindowInsets.statusBars
-            ) { paddingValues ->
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(paddingValues)
-                ) {
-                    DashboardScreen(
-                        state = state,
-                        effect = viewModel.effect,
-                        commonEffect = viewModel.commonEffect,
-                        action = viewModel::sendIntent,
-                        onNavigateToAddAccount = { navController.navigate(AddAccountRoute) },
-                        onLogout = {
-                            navController.navigate(PhoneNumberRoute) {
-                                popUpTo(DashboardRoute) { inclusive = true }
-                            }
-                        },
-                        onNavigateToShare = { requestId, amount, allowPayerAmount, description, accountId, paymentLink, token ->
-                            navController.navigate(SharePaymentRoute(
-                                id = requestId,
-                                amount = amount,
-                                allowPayerAmount = allowPayerAmount,
-                                description = description,
-                                accountId = accountId,
-                                paymentLink = paymentLink,
-                                token = token
-                            ))
-                        }
+            DashboardScreen(
+                onNavigateToAddAccount = { navController.navigate(AddAccountRoute) },
+                onLogout = {
+                    navController.navigate(PhoneNumberRoute) {
+                        popUpTo(DashboardRoute) { inclusive = true }
+                    }
+                },
+                onNavigateToShare = { id, amount, allowPayerAmount, description, accountId, paymentLink, token ->
+                    navController.navigate(
+                        SharePaymentRoute(
+                            id = id,
+                            amount = amount,
+                            allowPayerAmount = allowPayerAmount,
+                            description = description,
+                            accountId = accountId,
+                            paymentLink = paymentLink,
+                            token = token
+                        )
                     )
-                }
-            }
+                },
+                modifier = Modifier.fillMaxSize()
+            )
         }
-
 
         composable<AddAccountRoute> {
             val viewModel = koinViewModel<AddAccountViewModel>()
             val state by viewModel.state.collectAsStateWithLifecycle()
 
-            // Get the Dashboard ViewModel from the back stack
             val dashboardEntry = remember(navController) {
                 navController.getBackStackEntry(DashboardRoute)
             }
-
             val createRequestViewModel = koinViewModel<CreateRequestViewModel>(
                 viewModelStoreOwner = dashboardEntry
             )
-            val dashboardViewModel = koinViewModel<DashboardViewModel>(
+            val accountsViewModel = koinViewModel<AccountsViewModel>(
                 viewModelStoreOwner = dashboardEntry
             )
 
-            // Listen for AccountAdded effect and send to Dashboard
             LaunchedEffect(Unit) {
                 viewModel.effect.collect { effect ->
                     when (effect) {
-                        AddAccountEffect.NavigateBack -> {
-                            navController.popBackStack()
-                        }
+                        AddAccountEffect.NavigateBack -> navController.popBackStack()
                         is AddAccountEffect.AccountAdded -> {
-                            createRequestViewModel.sendIntent(CreateRequestIntent.OnAccountAdded(effect.account))
-                            dashboardViewModel.sendIntent(DashboardIntent.AccountAdded(effect.account))
+                            createRequestViewModel.sendIntent(
+                                CreateRequestIntent.OnAccountAdded(effect.account)
+                            )
+                            accountsViewModel.sendIntent(
+                                AccountsIntent.AccountAdded(effect.account)
+                            )
                         }
                         else -> {}
                     }
@@ -262,12 +239,9 @@ fun AppNavHost(
                 state = state,
                 commonEffect = viewModel.commonEffect,
                 action = viewModel::sendIntent,
-                onNavigateBack = {
-                    navController.popBackStack()
-                }
+                onNavigateBack = { navController.popBackStack() }
             )
         }
-
 
         composable<SharePaymentRoute> { backStackEntry ->
             val args = backStackEntry.toRoute<SharePaymentRoute>()
@@ -278,16 +252,17 @@ fun AppNavHost(
             val shareManager = koinInject<ShareManager>()
             val fileManager = koinInject<FileManager>()
 
-            // Set phone number from navigation args
             LaunchedEffect(args) {
-                viewModel.sendIntent(SharePaymentIntent.Initialize(
-                    accountId = args.accountId,
-                    id = args.id,
-                    amount =  args.amount,
-                    allowPayerAmount = args.allowPayerAmount,
-                    description =  args.description,
-                    paymentLink =  args.paymentLink
-                ))
+                viewModel.sendIntent(
+                    SharePaymentIntent.Initialize(
+                        accountId = args.accountId,
+                        id = args.id,
+                        amount = args.amount,
+                        allowPayerAmount = args.allowPayerAmount,
+                        description = args.description,
+                        paymentLink = args.paymentLink
+                    )
+                )
             }
 
             SharePaymentScreenWrapper(
@@ -302,7 +277,6 @@ fun AppNavHost(
                 modifier = Modifier
             )
         }
-
 
         composable<PublicPayRoute> { backStackEntry ->
             val args = backStackEntry.toRoute<PublicPayRoute>()
@@ -323,5 +297,3 @@ fun AppNavHost(
         }
     }
 }
-
-

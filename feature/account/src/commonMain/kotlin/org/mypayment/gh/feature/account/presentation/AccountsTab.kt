@@ -1,4 +1,4 @@
-package org.mypayment.gh.feature.dashboard.presentation.tabs
+package org.mypayment.gh.feature.account.presentation
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -16,39 +16,65 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.mypayment.gh.core.designsystem.MLCheckbox
+import com.mypayment.gh.core.designsystem.MLGreenButton
+import com.mypayment.gh.core.designsystem.MLHorizontalDivider
+import com.mypayment.gh.core.designsystem.MLOutlinedButton
+import com.mypayment.gh.core.designsystem.MLTextField
 import com.mypayment.gh.core.designsystem.MLinkColors
 import com.mypayment.gh.core.designsystem.MLinkIcons
 import com.mypayment.gh.core.designsystem.MLinkShapes
 import com.mypayment.gh.core.designsystem.MLinkSpacing
 import com.mypayment.gh.core.designsystem.MLinkTypography
+import org.koin.compose.viewmodel.koinViewModel
 import org.mypayment.gh.feature.account.domain.model.Account
 import org.mypayment.gh.feature.account.domain.model.AccountType
-import org.mypayment.gh.feature.dashboard.presentation.DashboardIntent
-import org.mypayment.gh.feature.dashboard.presentation.DashboardState
-import org.mypayment.gh.feature.dashboard.presentation.EmptyStateMessage
-import org.mypayment.gh.feature.dashboard.presentation.accountInitials
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun AccountsTab(state: DashboardState, action: (DashboardIntent) -> Unit) {
-    Column(modifier = Modifier.fillMaxSize()) {
+fun AccountsTab(
+    onNavigateToAddAccount: () -> Unit,
+    onRequestPaymentForAccount: (Long) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val viewModel: AccountsViewModel = koinViewModel()
+    val state by viewModel.state.collectAsState()
+
+    LaunchedEffect(Unit) {
+        viewModel.effect.collect { effect ->
+            when (effect) {
+                AccountsEffect.NavigateToAddAccount -> onNavigateToAddAccount()
+                is AccountsEffect.RequestPaymentForAccount ->
+                    onRequestPaymentForAccount(effect.accountId)
+            }
+        }
+    }
+
+    Column(modifier = modifier.fillMaxSize()) {
         Surface(
             modifier = Modifier.fillMaxWidth(),
             color = MaterialTheme.colorScheme.surface,
@@ -72,7 +98,7 @@ internal fun AccountsTab(state: DashboardState, action: (DashboardIntent) -> Uni
                     tint = MLinkColors.Green500,
                     modifier = Modifier
                         .size(28.dp)
-                        .clickable { action(DashboardIntent.NavigateToAddAccount) }
+                        .clickable { viewModel.sendIntent(AccountsIntent.NavigateToAddAccount) }
                         .padding(2.dp)
                 )
             }
@@ -80,14 +106,14 @@ internal fun AccountsTab(state: DashboardState, action: (DashboardIntent) -> Uni
 
         val pullState = rememberPullToRefreshState()
         PullToRefreshBox(
-            isRefreshing = state.isRefreshingAccounts,
-            onRefresh = { action(DashboardIntent.LoadAccounts(refresh = true)) },
+            isRefreshing = state.isRefreshing,
+            onRefresh = { viewModel.sendIntent(AccountsIntent.LoadAccounts(refresh = true)) },
             modifier = Modifier.fillMaxSize(),
             state = pullState,
             indicator = {
                 PullToRefreshDefaults.Indicator(
                     state = pullState,
-                    isRefreshing = state.isRefreshingAccounts,
+                    isRefreshing = state.isRefreshing,
                     modifier = Modifier.align(Alignment.TopCenter),
                     color = MLinkColors.Green500,
                     containerColor = MaterialTheme.colorScheme.surface
@@ -111,7 +137,9 @@ internal fun AccountsTab(state: DashboardState, action: (DashboardIntent) -> Uni
                         itemsIndexed(state.accounts) { index, account ->
                             AccountRow(
                                 account = account,
-                                onClick = { action(DashboardIntent.ShowAccountSheet(account)) }
+                                onClick = {
+                                    viewModel.sendIntent(AccountsIntent.ShowAccountSheet(account))
+                                }
                             )
                             if (index < state.accounts.lastIndex) {
                                 HorizontalDivider(
@@ -129,7 +157,9 @@ internal fun AccountsTab(state: DashboardState, action: (DashboardIntent) -> Uni
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clickable { action(DashboardIntent.NavigateToAddAccount) }
+                                    .clickable {
+                                        viewModel.sendIntent(AccountsIntent.NavigateToAddAccount)
+                                    }
                                     .padding(
                                         horizontal = MLinkSpacing.Medium,
                                         vertical = MLinkSpacing.MediumLarge
@@ -160,6 +190,86 @@ internal fun AccountsTab(state: DashboardState, action: (DashboardIntent) -> Uni
                         }
                     }
                 }
+            }
+        }
+    }
+
+    if (state.editingAccount != null) {
+        AccountEditSheet(state = state, action = viewModel::sendIntent)
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun AccountEditSheet(state: AccountsState, action: (AccountsIntent) -> Unit) {
+    val account = state.editingAccount ?: return
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+
+    ModalBottomSheet(
+        onDismissRequest = { action(AccountsIntent.HideAccountSheet) },
+        sheetState = sheetState,
+        containerColor = MaterialTheme.colorScheme.surface
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = MLinkSpacing.Medium)
+                .padding(bottom = MLinkSpacing.XLarge),
+            verticalArrangement = Arrangement.spacedBy(MLinkSpacing.Medium)
+        ) {
+            Text(
+                text = account.displayName,
+                style = MLinkTypography.Heading3,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Text(
+                text = "•••• ${account.number}",
+                style = MLinkTypography.Body,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            MLHorizontalDivider()
+
+            MLTextField(
+                value = state.editLabel,
+                onValueChange = { action(AccountsIntent.UpdateEditLabel(it)) },
+                placeholder = "Account label (optional)"
+            )
+
+            MLCheckbox(
+                checked = state.editIsDefault,
+                onCheckedChange = { action(AccountsIntent.ToggleEditDefault(it)) },
+                label = "Set as default account"
+            )
+
+            if (state.updateError != null) {
+                Text(
+                    text = state.updateError,
+                    style = MLinkTypography.Body,
+                    color = MLinkColors.Red600
+                )
+            }
+
+            MLHorizontalDivider()
+
+            if (state.isUpdatingAccount) {
+                Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(color = MLinkColors.Green500)
+                }
+            } else {
+                MLGreenButton(
+                    text = "Save Changes",
+                    onClick = { action(AccountsIntent.SaveAccountChanges) },
+                    modifier = Modifier.fillMaxWidth()
+                )
+                MLOutlinedButton(
+                    text = "Request Payment",
+                    onClick = {
+                        action(AccountsIntent.HideAccountSheet)
+                        action(AccountsIntent.RequestPaymentForAccount(account.id))
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
         }
     }
@@ -232,9 +342,41 @@ private fun AccountRow(account: Account, onClick: () -> Unit) {
             painter = MLinkIcons.ArrowLeft(),
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
-            modifier = Modifier
-                .size(16.dp)
-                .rotate(180f)
+            modifier = Modifier.size(16.dp).rotate(180f)
         )
+    }
+}
+
+@Composable
+private fun EmptyStateMessage(icon: Painter, title: String, subtitle: String) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(MLinkSpacing.XLarge),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Icon(
+            painter = icon,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
+            modifier = Modifier.size(64.dp)
+        )
+        Spacer(modifier = Modifier.height(MLinkSpacing.Medium))
+        Text(text = title, style = MLinkTypography.BodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(modifier = Modifier.height(MLinkSpacing.Small))
+        Text(
+            text = subtitle,
+            style = MLinkTypography.Body,
+            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+        )
+    }
+}
+
+private fun accountInitials(name: String): String {
+    val parts = name.trim().split(" ").filter { it.isNotBlank() }
+    return when {
+        parts.size >= 2 -> "${parts[0].first()}${parts[1].first()}".uppercase()
+        parts.size == 1 -> parts[0].take(2).uppercase()
+        else -> "??"
     }
 }

@@ -1,4 +1,4 @@
-package org.mypayment.gh.feature.dashboard.presentation.tabs
+package org.mypayment.gh.feature.history.presentation
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -25,9 +25,12 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -35,26 +38,34 @@ import com.mypayment.gh.core.designsystem.MLinkColors
 import com.mypayment.gh.core.designsystem.MLinkIcons
 import com.mypayment.gh.core.designsystem.MLinkSpacing
 import com.mypayment.gh.core.designsystem.MLinkTypography
-import org.mypayment.gh.feature.dashboard.presentation.DashboardIntent
-import org.mypayment.gh.feature.dashboard.presentation.DashboardState
-import org.mypayment.gh.feature.dashboard.presentation.EmptyStateMessage
-import org.mypayment.gh.feature.dashboard.presentation.Transaction
-import org.mypayment.gh.feature.dashboard.presentation.TransactionStatus
-import org.mypayment.gh.feature.dashboard.presentation.formatDate
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.minus
+import kotlinx.datetime.number
+import kotlinx.datetime.toLocalDateTime
+import org.koin.compose.viewmodel.koinViewModel
+import org.mypayment.gh.feature.history.domain.model.Transaction
+import org.mypayment.gh.feature.history.domain.model.TransactionStatus
+import kotlin.time.Clock
+import kotlin.time.ExperimentalTime
+import kotlin.time.Instant
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun HistoryTab(state: DashboardState, action: (DashboardIntent) -> Unit) {
+fun HistoryTab(modifier: Modifier = Modifier) {
+    val viewModel: HistoryViewModel = koinViewModel()
+    val state by viewModel.state.collectAsState()
     val pullState = rememberPullToRefreshState()
+
     PullToRefreshBox(
-        isRefreshing = state.isRefreshingHistory,
-        onRefresh = { action(DashboardIntent.LoadTransactions(refresh = true)) },
-        modifier = Modifier.fillMaxSize(),
+        isRefreshing = state.isRefreshing,
+        onRefresh = { viewModel.sendIntent(HistoryIntent.Load(refresh = true)) },
+        modifier = modifier.fillMaxSize(),
         state = pullState,
         indicator = {
             PullToRefreshDefaults.Indicator(
                 state = pullState,
-                isRefreshing = state.isRefreshingHistory,
+                isRefreshing = state.isRefreshing,
                 modifier = Modifier.align(Alignment.TopCenter),
                 color = MLinkColors.Green500,
                 containerColor = MaterialTheme.colorScheme.surface
@@ -180,11 +191,7 @@ private fun TransactionRow(transaction: Transaction) {
                     color = amountColor
                 )
             }
-            Text(
-                text = statusLabel,
-                style = MLinkTypography.Caption,
-                color = amountColor
-            )
+            Text(text = statusLabel, style = MLinkTypography.Caption, color = amountColor)
         }
 
         Spacer(modifier = Modifier.width(MLinkSpacing.Small))
@@ -192,9 +199,46 @@ private fun TransactionRow(transaction: Transaction) {
             painter = MLinkIcons.ArrowLeft(),
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
-            modifier = Modifier
-                .size(16.dp)
-                .rotate(180f)
+            modifier = Modifier.size(16.dp).rotate(180f)
         )
+    }
+}
+
+@Composable
+private fun EmptyStateMessage(icon: Painter, title: String, subtitle: String) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(MLinkSpacing.XLarge),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Icon(
+            painter = icon,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
+            modifier = Modifier.size(64.dp)
+        )
+        Spacer(modifier = Modifier.height(MLinkSpacing.Medium))
+        Text(text = title, style = MLinkTypography.BodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(modifier = Modifier.height(MLinkSpacing.Small))
+        Text(
+            text = subtitle,
+            style = MLinkTypography.Body,
+            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+        )
+    }
+}
+
+@OptIn(ExperimentalTime::class)
+private fun formatDate(timestamp: Long): String {
+    val instant = Instant.fromEpochMilliseconds(timestamp)
+    val timeZone = TimeZone.currentSystemDefault()
+    val date = instant.toLocalDateTime(timeZone).date
+    val today = Clock.System.now().toLocalDateTime(timeZone).date
+    val yesterday = today.minus(1, DateTimeUnit.DAY)
+    return when (date) {
+        today -> "Today"
+        yesterday -> "Yesterday"
+        else -> "${date.day.toString().padStart(2, '0')}/${date.month.number.toString().padStart(2, '0')}/${date.year}"
     }
 }

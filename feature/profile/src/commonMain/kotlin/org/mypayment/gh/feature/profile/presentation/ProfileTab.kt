@@ -1,4 +1,4 @@
-package org.mypayment.gh.feature.dashboard.presentation.tabs
+package org.mypayment.gh.feature.profile.presentation
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -20,6 +20,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -31,11 +34,37 @@ import com.mypayment.gh.core.designsystem.MLinkShapes
 import com.mypayment.gh.core.designsystem.MLinkSpacing
 import com.mypayment.gh.core.designsystem.MLinkTypography
 import com.mypayment.gh.core.designsystem.ThemePreference
-import org.mypayment.gh.feature.dashboard.presentation.DashboardIntent
-import org.mypayment.gh.feature.dashboard.presentation.DashboardState
+import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
-internal fun ProfileTab(state: DashboardState, action: (DashboardIntent) -> Unit) {
+fun ProfileTab(
+    onLogout: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val viewModel: ProfileViewModel = koinViewModel()
+    val state by viewModel.state.collectAsState()
+
+    LaunchedEffect(Unit) {
+        viewModel.effect.collect { effect ->
+            when (effect) {
+                ProfileEffect.NavigateToLogin -> onLogout()
+            }
+        }
+    }
+
+    ProfileContent(
+        state = state,
+        action = viewModel::sendIntent,
+        modifier = modifier
+    )
+}
+
+@Composable
+private fun ProfileContent(
+    state: ProfileState,
+    action: (ProfileIntent) -> Unit,
+    modifier: Modifier = Modifier
+) {
     val fullName = listOfNotNull(state.userFirstName, state.userLastName)
         .joinToString(" ").ifBlank { "My Account" }
     val initials = listOfNotNull(
@@ -44,7 +73,7 @@ internal fun ProfileTab(state: DashboardState, action: (DashboardIntent) -> Unit
     ).joinToString("").uppercase().ifBlank { "?" }
 
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
@@ -125,19 +154,19 @@ internal fun ProfileTab(state: DashboardState, action: (DashboardIntent) -> Unit
                 ThemeOption(
                     label = "Light",
                     selected = state.themePreference == ThemePreference.LIGHT,
-                    onClick = { action(DashboardIntent.SetTheme(ThemePreference.LIGHT)) }
+                    onClick = { action(ProfileIntent.SetTheme(ThemePreference.LIGHT)) }
                 )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant, thickness = 0.5.dp)
                 ThemeOption(
                     label = "Dark",
                     selected = state.themePreference == ThemePreference.DARK,
-                    onClick = { action(DashboardIntent.SetTheme(ThemePreference.DARK)) }
+                    onClick = { action(ProfileIntent.SetTheme(ThemePreference.DARK)) }
                 )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant, thickness = 0.5.dp)
                 ThemeOption(
                     label = "System default",
                     selected = state.themePreference == ThemePreference.SYSTEM,
-                    onClick = { action(DashboardIntent.SetTheme(ThemePreference.SYSTEM)) }
+                    onClick = { action(ProfileIntent.SetTheme(ThemePreference.SYSTEM)) }
                 )
             }
         }
@@ -149,7 +178,7 @@ internal fun ProfileTab(state: DashboardState, action: (DashboardIntent) -> Unit
                 modifier = Modifier.fillMaxWidth(),
                 shape = MLinkShapes.Medium,
                 color = MLinkColors.Red100,
-                onClick = { action(DashboardIntent.Logout) }
+                onClick = { action(ProfileIntent.Logout) }
             ) {
                 Row(
                     modifier = Modifier

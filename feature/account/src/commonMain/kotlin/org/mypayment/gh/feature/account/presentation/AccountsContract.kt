@@ -1,0 +1,30 @@
+package org.mypayment.gh.feature.account.presentation
+
+import org.mypayment.gh.feature.account.domain.model.Account
+
+sealed interface AccountsIntent {
+    data class LoadAccounts(val refresh: Boolean = false) : AccountsIntent
+    data class ShowAccountSheet(val account: Account) : AccountsIntent
+    object HideAccountSheet : AccountsIntent
+    data class UpdateEditLabel(val label: String) : AccountsIntent
+    data class ToggleEditDefault(val isDefault: Boolean) : AccountsIntent
+    object SaveAccountChanges : AccountsIntent
+    object NavigateToAddAccount : AccountsIntent
+    data class RequestPaymentForAccount(val accountId: Long) : AccountsIntent
+    data class AccountAdded(val account: Account) : AccountsIntent
+}
+
+sealed interface AccountsEffect {
+    object NavigateToAddAccount : AccountsEffect
+    data class RequestPaymentForAccount(val accountId: Long) : AccountsEffect
+}
+
+data class AccountsState(
+    val accounts: List<Account> = emptyList(),
+    val isRefreshing: Boolean = false,
+    val editingAccount: Account? = null,
+    val editLabel: String = "",
+    val editIsDefault: Boolean = false,
+    val isUpdatingAccount: Boolean = false,
+    val updateError: String? = null
+)
