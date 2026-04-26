@@ -1,7 +1,7 @@
 package org.mypayment.gh.feature.profile.presentation
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,9 +11,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -23,11 +27,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.mypayment.gh.core.designsystem.MLHorizontalDivider
 import com.mypayment.gh.core.designsystem.MLinkColors
 import com.mypayment.gh.core.designsystem.MLinkIcons
 import com.mypayment.gh.core.designsystem.MLinkShapes
@@ -35,6 +46,11 @@ import com.mypayment.gh.core.designsystem.MLinkSpacing
 import com.mypayment.gh.core.designsystem.MLinkTypography
 import com.mypayment.gh.core.designsystem.ThemePreference
 import org.koin.compose.viewmodel.koinViewModel
+
+private val HeaderTop = Color(0xFF1B2B5E)
+private val HeaderBottom = Color(0xFF0D1530)
+private val AvatarBg = Color(0xFFB8C8F8)
+private val AvatarText = Color(0xFF2B4BAD)
 
 @Composable
 fun ProfileTab(
@@ -52,11 +68,7 @@ fun ProfileTab(
         }
     }
 
-    ProfileContent(
-        state = state,
-        action = viewModel::sendIntent,
-        modifier = modifier
-    )
+    ProfileContent(state = state, action = viewModel::sendIntent, modifier = modifier)
 }
 
 @Composable
@@ -71,169 +83,334 @@ private fun ProfileContent(
         state.userFirstName?.firstOrNull(),
         state.userLastName?.firstOrNull()
     ).joinToString("").uppercase().ifBlank { "?" }
+    val phone = state.userPhone.orEmpty()
+
+    var appearanceExpanded by remember { mutableStateOf(false) }
 
     Column(
         modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
+            .verticalScroll(rememberScrollState())
     ) {
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            color = MaterialTheme.colorScheme.surface,
-            shadowElevation = 1.dp
+        ProfileHeader(initials = initials, fullName = fullName, phone = phone)
+
+        Spacer(modifier = Modifier.height(MLinkSpacing.Large))
+
+        SectionLabel("PROFILE")
+        Spacer(modifier = Modifier.height(6.dp))
+
+        MenuCard(
+            modifier = Modifier.padding(horizontal = MLinkSpacing.Medium)
         ) {
-            Column(
+            MenuRow(
+                icon = MLinkIcons.User(),
+                label = "Account",
+                subtitle = "Account verified",
+                subtitleColor = MLinkColors.Green500
+            )
+            RowDivider()
+            MenuRow(
+                icon = MLinkIcons.CheckCircle(),
+                label = "Verification Status",
+                subtitle = "Approved",
+                subtitleColor = MLinkColors.Green500
+            )
+            RowDivider()
+            MenuRow(
+                icon = MLinkIcons.CreditCard(),
+                label = "Account Limits"
+            )
+            RowDivider()
+            MenuRow(
+                icon = MLinkIcons.Settings(),
+                label = "Appearance",
+                subtitle = when (state.themePreference) {
+                    ThemePreference.LIGHT -> "Light"
+                    ThemePreference.DARK -> "Dark"
+                    ThemePreference.SYSTEM -> "System default"
+                },
+                trailingIcon = if (appearanceExpanded) MLinkIcons.ExpandUp() else MLinkIcons.ExpandDown(),
+                onClick = { appearanceExpanded = !appearanceExpanded }
+            )
+            AnimatedVisibility(visible = appearanceExpanded) {
+                Column {
+                    RowDivider()
+                    ThemeRow(
+                        label = "Light",
+                        selected = state.themePreference == ThemePreference.LIGHT,
+                        onClick = { action(ProfileIntent.SetTheme(ThemePreference.LIGHT)) }
+                    )
+                    RowDivider()
+                    ThemeRow(
+                        label = "Dark",
+                        selected = state.themePreference == ThemePreference.DARK,
+                        onClick = { action(ProfileIntent.SetTheme(ThemePreference.DARK)) }
+                    )
+                    RowDivider()
+                    ThemeRow(
+                        label = "System default",
+                        selected = state.themePreference == ThemePreference.SYSTEM,
+                        onClick = { action(ProfileIntent.SetTheme(ThemePreference.SYSTEM)) }
+                    )
+                }
+            }
+            RowDivider()
+            MenuRow(icon = MLinkIcons.Shield(), label = "Security Settings")
+            RowDivider()
+            MenuRow(icon = MLinkIcons.Bell(), label = "Notifications")
+        }
+
+        Spacer(modifier = Modifier.height(MLinkSpacing.Large))
+
+        SectionLabel("SUPPORT")
+        Spacer(modifier = Modifier.height(6.dp))
+
+        MenuCard(
+            modifier = Modifier.padding(horizontal = MLinkSpacing.Medium)
+        ) {
+            MenuRow(icon = MLinkIcons.Phone(), label = "About Us")
+            RowDivider()
+            MenuRow(icon = MLinkIcons.Mobile(), label = "Get Help")
+        }
+
+        Spacer(modifier = Modifier.height(MLinkSpacing.XLarge))
+
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = MLinkSpacing.Medium),
+            shape = MLinkShapes.Medium,
+            color = MaterialTheme.colorScheme.surface,
+            onClick = { action(ProfileIntent.Logout) }
+        ) {
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(MLinkSpacing.XLarge),
-                horizontalAlignment = Alignment.CenterHorizontally
+                    .padding(MLinkSpacing.Medium),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(72.dp)
-                        .background(MLinkColors.Green100, shape = MLinkShapes.Circle)
-                        .border(2.dp, MLinkColors.Green200, shape = MLinkShapes.Circle),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(text = initials, style = MLinkTypography.Heading2, color = MLinkColors.Green700)
-                }
-                Spacer(modifier = Modifier.height(MLinkSpacing.Medium))
-                Text(text = fullName, style = MLinkTypography.Heading3, color = MaterialTheme.colorScheme.onSurface)
-                if (!state.userPhone.isNullOrBlank()) {
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = state.userPhone,
-                        style = MLinkTypography.Body,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-        }
-
-        Spacer(modifier = Modifier.height(MLinkSpacing.Medium))
-
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = MLinkSpacing.Medium),
-            shape = MLinkShapes.Medium,
-            color = MaterialTheme.colorScheme.surface,
-            shadowElevation = 1.dp
-        ) {
-            Column {
-                ProfileRow(label = "Full name", value = fullName)
-                if (!state.userPhone.isNullOrBlank()) {
-                    MLHorizontalDivider()
-                    ProfileRow(label = "Phone", value = state.userPhone)
-                }
-            }
-        }
-
-        Spacer(modifier = Modifier.height(MLinkSpacing.Medium))
-
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = MLinkSpacing.Medium),
-            shape = MLinkShapes.Medium,
-            color = MaterialTheme.colorScheme.surface,
-            shadowElevation = 1.dp
-        ) {
-            Column {
+                Icon(
+                    painter = MLinkIcons.ArrowLeft(),
+                    contentDescription = null,
+                    tint = MLinkColors.Red500,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(MLinkSpacing.Small))
                 Text(
-                    text = "Appearance",
-                    style = MLinkTypography.BodyMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(
-                        horizontal = MLinkSpacing.Medium,
-                        vertical = MLinkSpacing.Small
-                    )
-                )
-                MLHorizontalDivider()
-                ThemeOption(
-                    label = "Light",
-                    selected = state.themePreference == ThemePreference.LIGHT,
-                    onClick = { action(ProfileIntent.SetTheme(ThemePreference.LIGHT)) }
-                )
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant, thickness = 0.5.dp)
-                ThemeOption(
-                    label = "Dark",
-                    selected = state.themePreference == ThemePreference.DARK,
-                    onClick = { action(ProfileIntent.SetTheme(ThemePreference.DARK)) }
-                )
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant, thickness = 0.5.dp)
-                ThemeOption(
-                    label = "System default",
-                    selected = state.themePreference == ThemePreference.SYSTEM,
-                    onClick = { action(ProfileIntent.SetTheme(ThemePreference.SYSTEM)) }
+                    text = "Sign Out",
+                    style = MLinkTypography.BodyLarge,
+                    fontWeight = FontWeight.Medium,
+                    color = MLinkColors.Red500
                 )
             }
         }
 
-        Spacer(modifier = Modifier.weight(1f))
-
-        Box(modifier = Modifier.fillMaxWidth().padding(MLinkSpacing.Medium)) {
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = MLinkShapes.Medium,
-                color = MLinkColors.Red100,
-                onClick = { action(ProfileIntent.Logout) }
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(MLinkSpacing.Medium),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        painter = MLinkIcons.ArrowLeft(),
-                        contentDescription = null,
-                        tint = MLinkColors.Red600,
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Spacer(modifier = Modifier.width(MLinkSpacing.Small))
-                    Text(text = "Sign Out", style = MLinkTypography.BodyLarge, color = MLinkColors.Red600)
-                }
-            }
-        }
-        Spacer(modifier = Modifier.height(MLinkSpacing.Medium))
+        Spacer(modifier = Modifier.height(MLinkSpacing.XLarge))
     }
 }
 
 @Composable
-private fun ThemeOption(label: String, selected: Boolean, onClick: () -> Unit) {
+private fun ProfileHeader(initials: String, fullName: String, phone: String) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(Brush.verticalGradient(listOf(HeaderTop, HeaderBottom))),
+        contentAlignment = Alignment.Center
+    ) {
+        // Decorative background circles
+        Box(
+            modifier = Modifier
+                .size(220.dp)
+                .offset(x = 80.dp, y = (-40).dp)
+                .clip(CircleShape)
+                .background(Color.White.copy(alpha = 0.04f))
+                .align(Alignment.TopEnd)
+        )
+        Box(
+            modifier = Modifier
+                .size(160.dp)
+                .offset(x = (-60).dp, y = 40.dp)
+                .clip(CircleShape)
+                .background(Color.White.copy(alpha = 0.04f))
+                .align(Alignment.BottomStart)
+        )
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 36.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(84.dp)
+                    .clip(CircleShape)
+                    .background(AvatarBg),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = initials,
+                    style = MLinkTypography.Heading2,
+                    fontWeight = FontWeight.Bold,
+                    color = AvatarText
+                )
+            }
+
+            Spacer(modifier = Modifier.height(MLinkSpacing.Medium))
+
+            Text(
+                text = fullName,
+                style = MLinkTypography.Heading2,
+                fontWeight = FontWeight.Bold,
+                color = Color.White
+            )
+
+            if (phone.isNotBlank()) {
+                Spacer(modifier = Modifier.height(MLinkSpacing.Small))
+                Row(
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .background(Color.White.copy(alpha = 0.12f))
+                        .padding(horizontal = 14.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = phone,
+                        style = MLinkTypography.Body,
+                        color = Color.White.copy(alpha = 0.9f)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Icon(
+                        painter = MLinkIcons.Copy(),
+                        contentDescription = "Copy phone",
+                        tint = Color.White.copy(alpha = 0.6f),
+                        modifier = Modifier.size(14.dp)
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SectionLabel(text: String) {
+    Text(
+        text = text,
+        style = MLinkTypography.Caption,
+        fontWeight = FontWeight.Medium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+        modifier = Modifier.padding(horizontal = 28.dp)
+    )
+}
+
+@Composable
+private fun MenuCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = MLinkShapes.Medium,
+        color = MaterialTheme.colorScheme.surface,
+        shadowElevation = 1.dp
+    ) {
+        Column { content() }
+    }
+}
+
+@Composable
+private fun MenuRow(
+    icon: Painter,
+    label: String,
+    subtitle: String? = null,
+    subtitleColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+    trailingIcon: Painter? = null,
+    onClick: () -> Unit = {}
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(horizontal = MLinkSpacing.Medium, vertical = MLinkSpacing.Medium),
-        horizontalArrangement = Arrangement.SpaceBetween,
+            .padding(horizontal = MLinkSpacing.Medium, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(text = label, style = MLinkTypography.Body, color = MaterialTheme.colorScheme.onSurface)
-        if (selected) {
+        Box(
+            modifier = Modifier
+                .size(36.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.surfaceVariant),
+            contentAlignment = Alignment.Center
+        ) {
             Icon(
-                painter = MLinkIcons.Check(),
-                contentDescription = "Selected",
-                tint = MLinkColors.Green500,
-                modifier = Modifier.size(20.dp)
+                painter = icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(18.dp)
+            )
+        }
+
+        Spacer(modifier = Modifier.width(MLinkSpacing.Medium))
+
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = label,
+                style = MLinkTypography.Body,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            if (subtitle != null) {
+                Text(text = subtitle, style = MLinkTypography.Caption, color = subtitleColor)
+            }
+        }
+
+        if (trailingIcon != null) {
+            Icon(
+                painter = trailingIcon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                modifier = Modifier.size(18.dp)
+            )
+        } else {
+            Icon(
+                painter = MLinkIcons.ArrowLeft(),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f),
+                modifier = Modifier.size(16.dp).rotate(180f)
             )
         }
     }
 }
 
 @Composable
-private fun ProfileRow(label: String, value: String) {
+private fun ThemeRow(label: String, selected: Boolean, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = MLinkSpacing.Medium, vertical = MLinkSpacing.Medium),
+            .clickable(onClick = onClick)
+            .padding(start = 68.dp, end = MLinkSpacing.Medium, top = 12.dp, bottom = 12.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(text = label, style = MLinkTypography.Body, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(text = value, style = MLinkTypography.Body, color = MaterialTheme.colorScheme.onSurface)
+        Text(
+            text = label,
+            style = MLinkTypography.Body,
+            color = if (selected) MaterialTheme.colorScheme.onSurface
+            else MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        if (selected) {
+            Icon(
+                painter = MLinkIcons.Check(),
+                contentDescription = null,
+                tint = MLinkColors.Green500,
+                modifier = Modifier.size(18.dp)
+            )
+        }
     }
+}
+
+@Composable
+private fun RowDivider() {
+    HorizontalDivider(
+        color = MaterialTheme.colorScheme.outlineVariant,
+        thickness = 0.5.dp,
+        modifier = Modifier.padding(start = 68.dp)
+    )
 }
