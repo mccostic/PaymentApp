@@ -89,6 +89,7 @@ class AccountRepositoryImpl(
             providerId = providerId?.toString() ?: "",
             providerName = providerName ?: "",
             displayName = accountLabel ?: "${providerName ?: ""} $last4",
+            currency = providerCurrency ?: "",
             isDefault = isDefault == 1,
             isActive = isActive == 1,
             accountLabel = accountLabel,

@@ -13,6 +13,7 @@ data class AccountDto(
     @SerialName("account_number_last4") val accountNumberLast4: String? = null,
     @SerialName("account_label") val accountLabel: String? = null,
     @SerialName("account_holder_name") val accountHolderName: String? = null,
+    @SerialName("provider_currency") val providerCurrency: String? = null,
     @SerialName("is_default") val isDefault: Int = 0,
     @SerialName("is_active") val isActive: Int = 1
 )
