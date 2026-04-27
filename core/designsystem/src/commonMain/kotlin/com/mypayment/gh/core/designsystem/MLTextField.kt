@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
@@ -39,9 +40,11 @@ fun MLTextField(
     maxLength: Int? = null,
     singleLine: Boolean = true,
     enabled: Boolean = true,
-    onWhiteBackground: Boolean = true
+    @Suppress("UNUSED_PARAMETER") onWhiteBackground: Boolean = true
 ) {
     val keyboardController = LocalSoftwareKeyboardController.current
+    val containerColor = MaterialTheme.colorScheme.surfaceVariant
+    val textColor = MaterialTheme.colorScheme.onSurface
 
     OutlinedTextField(
         value = value,
@@ -54,7 +57,7 @@ fun MLTextField(
             Text(
                 text = placeholder,
                 style = MLinkTypography.BodyLarge,
-                color = MLinkColors.Gray400
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
             )
         },
         leadingIcon = leadingIcon,
@@ -64,8 +67,6 @@ fun MLTextField(
         textStyle = MLinkTypography.BodyLarge,
         singleLine = singleLine,
         enabled = enabled,
-
-        // ✅ Keyboard setup
         keyboardOptions = KeyboardOptions(
             keyboardType = keyboardType,
             imeAction = imeAction
@@ -76,15 +77,15 @@ fun MLTextField(
                 onDone?.invoke()
             }
         ),
-
         colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = if (onWhiteBackground) MLinkColors.Green500 else MLinkColors.White,
+            focusedBorderColor = MLinkColors.Green500,
             unfocusedBorderColor = Color.Transparent,
-            focusedContainerColor = MLinkColors.White,
-            unfocusedContainerColor = MLinkColors.White,
-            disabledContainerColor = MLinkColors.Gray50,
-            focusedTextColor = MLinkColors.Gray900,
-            unfocusedTextColor = MLinkColors.Gray900
+            focusedContainerColor = containerColor,
+            unfocusedContainerColor = containerColor,
+            disabledContainerColor = containerColor.copy(alpha = 0.5f),
+            focusedTextColor = textColor,
+            unfocusedTextColor = textColor,
+            cursorColor = MLinkColors.Green500
         ),
         shape = MLinkShapes.Medium
     )
