@@ -104,22 +104,6 @@ fun PaymentDetailsCard(
                 maxLength = 50
             )
 
-            Spacer(modifier = Modifier.height(MLinkSpacing.Medium))
-
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Checkbox(
-                    checked = allowPayerAmount,
-                    onCheckedChange = onTogglePayerAmount,
-                    colors = CheckboxDefaults.colors(checkedColor = MLinkColors.Green500)
-                )
-                Spacer(modifier = Modifier.width(MLinkSpacing.Small))
-                Text(
-                    text = "Let payer enter amount",
-                    style = MLinkTypography.Body,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            }
-
             if (!allowPayerAmount) {
                 Spacer(modifier = Modifier.height(MLinkSpacing.Medium))
                 MLTextField(
@@ -137,6 +121,22 @@ fun PaymentDetailsCard(
                                 MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
+                )
+            }
+
+            Spacer(modifier = Modifier.height(MLinkSpacing.Small))
+
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Checkbox(
+                    checked = allowPayerAmount,
+                    onCheckedChange = onTogglePayerAmount,
+                    colors = CheckboxDefaults.colors(checkedColor = MLinkColors.Green500)
+                )
+                Spacer(modifier = Modifier.width(MLinkSpacing.Small))
+                Text(
+                    text = "Let payer enter amount",
+                    style = MLinkTypography.Body,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
 
