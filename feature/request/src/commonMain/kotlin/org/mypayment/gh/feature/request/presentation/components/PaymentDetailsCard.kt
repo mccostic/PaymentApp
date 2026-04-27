@@ -46,6 +46,7 @@ import com.mypayment.gh.core.designsystem.MLinkShapes
 import com.mypayment.gh.core.designsystem.MLinkSpacing
 import com.mypayment.gh.core.designsystem.MLinkTypography
 import com.mypayment.gh.core.designsystem.shimmerBrush
+import com.mypayment.gh.core.designsystem.util.currencySymbol
 import org.mypayment.gh.feature.account.domain.model.Account
 import org.mypayment.gh.feature.account.domain.model.AccountType
 
@@ -110,7 +111,7 @@ fun PaymentDetailsCard(
                     keyboardType = KeyboardType.Decimal,
                     leadingIcon = {
                         Text(
-                            text = selectedAccount?.currency?.takeIf { it.isNotBlank() } ?: "—",
+                            text = selectedAccount?.currency?.takeIf { it.isNotBlank() }?.let { currencySymbol(it) } ?: "—",
                             style = MLinkTypography.BodyLarge,
                             color = if (selectedAccount?.currency.isNullOrBlank())
                                 MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
