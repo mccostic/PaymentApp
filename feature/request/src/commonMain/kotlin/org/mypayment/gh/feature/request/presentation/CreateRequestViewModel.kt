@@ -32,7 +32,10 @@ class CreateRequestViewModel(
     private fun loadAccounts() {
         launchApi(
             call = { getAccountsUseCase(page = 1, perPage = 10) },
-            onSuccess = { result -> setState { copy(accounts = result.data, isLoadingAccounts = false) } }
+            onSuccess = { result ->
+                val sorted = result.data.sortedByDescending { it.lastTransactionAt ?: "" }
+                setState { copy(accounts = sorted, isLoadingAccounts = false) }
+            }
         ).invokeOnCompletion { setState { copy(isLoadingAccounts = false) } }
     }
 

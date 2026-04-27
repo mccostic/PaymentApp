@@ -91,7 +91,8 @@ class AddAccountViewModel(
                     accountLabel = null,
                     isDefault = false,
                     providerName = s.selectedProvider.name,
-                    providerType = if (s.accountType == AccountTypeSelection.BANK) AccountType.BANK else AccountType.MOBILE_MONEY
+                    providerType = if (s.accountType == AccountTypeSelection.BANK) AccountType.BANK else AccountType.MOBILE_MONEY,
+                    providerCurrency = s.selectedProvider.currency
                 )
             },
             onSuccess = { account ->
