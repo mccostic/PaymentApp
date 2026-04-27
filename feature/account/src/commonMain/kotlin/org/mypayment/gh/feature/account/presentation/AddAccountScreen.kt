@@ -100,24 +100,6 @@ fun AddAccountScreen(
                 )
             )
         },
-        bottomBar = {
-            if (state.accountType != AccountTypeSelection.NONE && state.selectedProvider != null) {
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    color = MaterialTheme.colorScheme.background,
-                    shadowElevation = 8.dp
-                ) {
-                    MLGreenButton(
-                        text = if (state.loading) "Adding..." else "Add account",
-                        onClick = { action(AddAccountIntent.SubmitAccount) },
-                        enabled = !state.loading && state.accountNumber.length >= 10,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = MLinkSpacing.Large, vertical = MLinkSpacing.Medium)
-                    )
-                }
-            }
-        },
         containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
         Column(
@@ -200,7 +182,8 @@ fun AddAccountScreen(
                         error = state.error,
                         onAccountNumberChange = { action(AddAccountIntent.UpdateAccountNumber(it)) },
                         onChangeProvider = { action(AddAccountIntent.ShowProviderSheet) },
-                        onChangeAccountType = { action(AddAccountIntent.ShowAccountTypeSheet) }
+                        onChangeAccountType = { action(AddAccountIntent.ShowAccountTypeSheet) },
+                        onSubmit = { action(AddAccountIntent.SubmitAccount) }
                     )
                 }
             }
@@ -327,7 +310,8 @@ private fun AccountNumberEntryContent(
     error: String?,
     onAccountNumberChange: (String) -> Unit,
     onChangeProvider: () -> Unit,
-    onChangeAccountType: () -> Unit
+    onChangeAccountType: () -> Unit,
+    onSubmit: () -> Unit
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -445,6 +429,14 @@ private fun AccountNumberEntryContent(
         }
 
         Spacer(modifier = Modifier.height(MLinkSpacing.Medium))
+
+        MLGreenButton(
+            text = if (loading) "Adding..." else "Add account",
+            onClick = onSubmit,
+            enabled = !loading && accountNumber.length >= 10
+        )
+
+        Spacer(modifier = Modifier.height(MLinkSpacing.Large))
     }
 }
 
