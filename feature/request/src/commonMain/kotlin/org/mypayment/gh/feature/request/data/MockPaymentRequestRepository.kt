@@ -2,6 +2,8 @@ package org.mypayment.gh.feature.request.data
 
 import com.mypayment.gh.core.network.ApiResult
 import com.mypayment.gh.core.network.AppException
+import com.mypayment.gh.core.network.model.PaginatedResult
+import com.mypayment.gh.core.network.model.PaginationInfo
 import kotlinx.coroutines.delay
 import org.mypayment.gh.feature.account.domain.model.Account
 import org.mypayment.gh.feature.account.domain.model.AccountType
@@ -13,9 +15,24 @@ import kotlin.random.Random
 class MockPaymentRequestRepository : PaymentRequestRepository {
     private val paymentRequests = mutableMapOf<String, PaymentRequest>()
 
-    override suspend fun getPaymentRequests(): ApiResult<List<PaymentRequest>> {
+    override suspend fun getPaymentRequests(page: Int, perPage: Int): ApiResult<PaginatedResult<PaymentRequest>> {
         delay(500)
-        return ApiResult.Success(paymentRequests.values.toList())
+        val all = paymentRequests.values.toList()
+        val paged = all.drop((page - 1) * perPage).take(perPage)
+        val totalPages = (all.size + perPage - 1) / perPage
+        return ApiResult.Success(
+            PaginatedResult(
+                data = paged,
+                pagination = PaginationInfo(
+                    page = page,
+                    perPage = perPage,
+                    total = all.size,
+                    totalPages = totalPages,
+                    hasNext = page < totalPages,
+                    hasPrev = page > 1
+                )
+            )
+        )
     }
 
     override suspend fun getPaymentRequest(id: String): ApiResult<PaymentRequest> {
