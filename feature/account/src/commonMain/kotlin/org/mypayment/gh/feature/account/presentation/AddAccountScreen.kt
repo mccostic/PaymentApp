@@ -14,9 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -109,7 +107,6 @@ fun AddAccountScreen(
                 .clickable(interactionSource = interactionSource, indication = null) {
                     focusManager.clearFocus()
                 }
-                .verticalScroll(rememberScrollState())
                 .padding(horizontal = MLinkSpacing.Large, vertical = MLinkSpacing.Large),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -183,7 +180,8 @@ fun AddAccountScreen(
                         onAccountNumberChange = { action(AddAccountIntent.UpdateAccountNumber(it)) },
                         onChangeProvider = { action(AddAccountIntent.ShowProviderSheet) },
                         onChangeAccountType = { action(AddAccountIntent.ShowAccountTypeSheet) },
-                        onSubmit = { action(AddAccountIntent.SubmitAccount) }
+                        onSubmit = { action(AddAccountIntent.SubmitAccount) },
+                        modifier = Modifier.weight(1f)
                     )
                 }
             }
@@ -311,10 +309,11 @@ private fun AccountNumberEntryContent(
     onAccountNumberChange: (String) -> Unit,
     onChangeProvider: () -> Unit,
     onChangeAccountType: () -> Unit,
-    onSubmit: () -> Unit
+    onSubmit: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     Column(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(MLinkSpacing.Medium)
     ) {
         Surface(
@@ -428,7 +427,7 @@ private fun AccountNumberEntryContent(
             )
         }
 
-        Spacer(modifier = Modifier.height(MLinkSpacing.Medium))
+        Spacer(modifier = Modifier.weight(1f))
 
         MLGreenButton(
             text = if (loading) "Adding..." else "Add account",
