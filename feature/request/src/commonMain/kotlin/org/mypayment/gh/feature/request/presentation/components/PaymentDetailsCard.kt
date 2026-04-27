@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.Icon
@@ -39,8 +38,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mypayment.gh.core.designsystem.MLCard
+import com.mypayment.gh.core.designsystem.MLGreenButton
 import com.mypayment.gh.core.designsystem.MLHorizontalDivider
-import com.mypayment.gh.core.designsystem.MLPrimaryButton
 import com.mypayment.gh.core.designsystem.MLTextField
 import com.mypayment.gh.core.designsystem.MLinkColors
 import com.mypayment.gh.core.designsystem.MLinkIcons
@@ -164,8 +163,19 @@ fun PaymentDetailsCard(
             ) {
                 if (selectedAccount != null && !accountsExpanded) {
                     val isMobileMoney = selectedAccount.type == AccountType.MOBILE_MONEY
-                    val avatarBg = if (isMobileMoney) MLinkColors.Yellow100 else MLinkColors.Blue50
-                    val avatarText = if (isMobileMoney) MLinkColors.Yellow800 else MLinkColors.Blue800
+                    val isDark = MaterialTheme.colorScheme.background == MLinkColors.Dark900
+                    val avatarBg = when {
+                        isMobileMoney && isDark -> MLinkColors.Yellow800.copy(alpha = 0.3f)
+                        isMobileMoney -> MLinkColors.Yellow100
+                        isDark -> MLinkColors.Blue800.copy(alpha = 0.3f)
+                        else -> MLinkColors.Blue50
+                    }
+                    val avatarText = when {
+                        isMobileMoney && isDark -> MLinkColors.Yellow100
+                        isMobileMoney -> MLinkColors.Yellow800
+                        isDark -> MLinkColors.Blue200
+                        else -> MLinkColors.Blue800
+                    }
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier.weight(1f)
@@ -281,12 +291,8 @@ fun PaymentDetailsCard(
             Spacer(modifier = Modifier.height(MLinkSpacing.Medium))
 
             // ── Create button ─────────────────────────────────────
-            MLPrimaryButton(
+            MLGreenButton(
                 text = if (loading) "Creating..." else "Create request",
-                elevation = ButtonDefaults.buttonElevation(
-                    defaultElevation = 0.dp,
-                    pressedElevation = 1.dp
-                ),
                 onClick = onCreateRequest,
                 enabled = !loading && selectedAccount != null &&
                     description.isNotBlank() && (allowPayerAmount || amount.isNotBlank())
@@ -319,9 +325,21 @@ private fun AccountRowSkeleton() {
 
 @Composable
 private fun AccountRow(account: Account, selected: Boolean, onClick: () -> Unit) {
+    val isDark = MaterialTheme.colorScheme.background == MLinkColors.Dark900
     val isMobileMoney = account.type == AccountType.MOBILE_MONEY
-    val avatarBg = if (isMobileMoney) MLinkColors.Yellow100 else MLinkColors.Blue50
-    val avatarText = if (isMobileMoney) MLinkColors.Yellow800 else MLinkColors.Blue800
+    val avatarBg = when {
+        isMobileMoney && isDark -> MLinkColors.Yellow800.copy(alpha = 0.3f)
+        isMobileMoney -> MLinkColors.Yellow100
+        isDark -> MLinkColors.Blue800.copy(alpha = 0.3f)
+        else -> MLinkColors.Blue50
+    }
+    val avatarText = when {
+        isMobileMoney && isDark -> MLinkColors.Yellow100
+        isMobileMoney -> MLinkColors.Yellow800
+        isDark -> MLinkColors.Blue200
+        else -> MLinkColors.Blue800
+    }
+    val selectedBg = if (isDark) MLinkColors.Green500.copy(alpha = 0.15f) else MLinkColors.Green50
 
     Row(
         modifier = Modifier
@@ -333,7 +351,7 @@ private fun AccountRow(account: Account, selected: Boolean, onClick: () -> Unit)
                 shape = MLinkShapes.Medium
             )
             .background(
-                color = if (selected) MLinkColors.Green50 else MaterialTheme.colorScheme.surface,
+                color = if (selected) selectedBg else MaterialTheme.colorScheme.surface,
                 shape = MLinkShapes.Medium
             )
             .clickable(onClick = onClick)
