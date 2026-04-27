@@ -74,7 +74,7 @@ fun PaymentDetailsCard(
     val focusManager = LocalFocusManager.current
     val interactionSource = remember { MutableInteractionSource() }
 
-    var accountsExpanded by remember { mutableStateOf(true) }
+    var accountsExpanded by remember { mutableStateOf(selectedAccount == null) }
 
     LaunchedEffect(selectedAccount) {
         if (selectedAccount != null) accountsExpanded = false
