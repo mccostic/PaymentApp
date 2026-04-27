@@ -1,6 +1,8 @@
 package org.mypayment.gh.feature.account.data
 
 import com.mypayment.gh.core.network.ApiResult
+import com.mypayment.gh.core.network.model.PaginatedResult
+import com.mypayment.gh.core.network.model.PaginationInfo
 import org.mypayment.gh.feature.account.domain.AccountRepository
 import org.mypayment.gh.feature.account.domain.model.Account
 import org.mypayment.gh.feature.account.domain.model.AccountType
@@ -27,8 +29,23 @@ class MockAccountRepository : AccountRepository {
         )
     )
 
-    override suspend fun getAccounts(): ApiResult<List<Account>> =
-        ApiResult.Success(accounts.toList())
+    override suspend fun getAccounts(page: Int, perPage: Int): ApiResult<PaginatedResult<Account>> {
+        val paged = accounts.drop((page - 1) * perPage).take(perPage)
+        val totalPages = (accounts.size + perPage - 1) / perPage
+        return ApiResult.Success(
+            PaginatedResult(
+                data = paged,
+                pagination = PaginationInfo(
+                    page = page,
+                    perPage = perPage,
+                    total = accounts.size,
+                    totalPages = totalPages,
+                    hasNext = page < totalPages,
+                    hasPrev = page > 1
+                )
+            )
+        )
+    }
 
     @OptIn(ExperimentalTime::class)
     override suspend fun addAccount(

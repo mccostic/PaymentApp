@@ -54,32 +54,3 @@ data class UpdateAccountRequest(
     @SerialName("is_active") val isActive: Boolean? = null,
     @SerialName("account_label") val accountLabel: String? = null
 )
-
-@Serializable
-data class AccountResponse(
-    val ok: Boolean? = null,
-    val account: AccountDto? = null
-)
-
-@Serializable
-data class AddAccountResponse(
-    val ok: Boolean? = null,
-    val id: Int? = null,
-    val message: String? = null
-)
-
-@Serializable
-data class CreateAccountRequest(
-    @SerialName("provider_id") val providerId: Int,
-    @SerialName("account_number") val accountNumber: String,
-    @SerialName("account_label") val accountLabel: String? = null,
-    @SerialName("account_holder_name") val accountHolderName: String? = null,
-    @SerialName("is_default") val isDefault: Boolean = false
-)
-
-@Serializable
-data class UpdateAccountRequest(
-    @SerialName("is_default") val isDefault: Boolean? = null,
-    @SerialName("is_active") val isActive: Boolean? = null,
-    @SerialName("account_label") val accountLabel: String? = null
-)
