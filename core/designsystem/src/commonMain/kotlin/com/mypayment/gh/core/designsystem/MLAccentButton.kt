@@ -41,12 +41,12 @@ fun MLAccentButton(
         onClick = onClick,
         modifier = modifier
             .fillMaxWidth()
-            .height(64.dp),
+            .height(52.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = backgroundColor,
             contentColor = contentColor
         ),
-        shape = MLinkShapes.Large,
+        shape = MLinkShapes.Small,
         border = BorderStroke(2.dp, MLinkColors.Green400)
     ) {
         Row(

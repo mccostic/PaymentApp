@@ -87,6 +87,6 @@ fun MLTextField(
             unfocusedTextColor = textColor,
             cursorColor = MLinkColors.Green500
         ),
-        shape = MLinkShapes.Medium
+        shape = MLinkShapes.Small
     )
 }

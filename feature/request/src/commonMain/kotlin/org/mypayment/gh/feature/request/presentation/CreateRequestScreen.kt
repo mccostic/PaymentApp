@@ -85,7 +85,11 @@ fun CreateRequestScreen(
             modifier = modifier
                 .fillMaxSize()
                 .padding(paddingValues),
-            contentPadding = PaddingValues(MLinkSpacing.Medium)
+            contentPadding = PaddingValues(
+                start = MLinkSpacing.Medium,
+                end = MLinkSpacing.Medium,
+                bottom = MLinkSpacing.Medium,
+                top = MLinkSpacing.Small)
         ) {
             item {
                 PaymentDetailsCard(

@@ -36,7 +36,7 @@ fun MLGreenButton(
         onClick = onClick,
         modifier = modifier
             .fillMaxWidth()
-            .height(56.dp),
+            .height(52.dp),
         enabled = enabled,
         colors = ButtonDefaults.buttonColors(
             containerColor = MLinkColors.Green500,
@@ -44,7 +44,7 @@ fun MLGreenButton(
             disabledContainerColor = MLinkColors.Green500.copy(alpha = 0.5f),
             disabledContentColor = MLinkColors.White.copy(alpha = 0.5f)
         ),
-        shape = MLinkShapes.Large
+        shape = MLinkShapes.Small
     ) {
         Row(
             horizontalArrangement = Arrangement.Center,
