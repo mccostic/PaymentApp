@@ -1,10 +1,11 @@
 package org.mypayment.gh.feature.request.domain
 
 import com.mypayment.gh.core.network.ApiResult
+import com.mypayment.gh.core.network.model.PaginatedResult
 import org.mypayment.gh.feature.request.domain.model.PaymentRequest
 
 interface PaymentRequestRepository {
-    suspend fun getPaymentRequests(): ApiResult<List<PaymentRequest>>
+    suspend fun getPaymentRequests(page: Int = 1, perPage: Int = 20): ApiResult<PaginatedResult<PaymentRequest>>
     suspend fun getPaymentRequest(id: String): ApiResult<PaymentRequest>
     suspend fun createPaymentRequest(
         payoutAccountId: Int,

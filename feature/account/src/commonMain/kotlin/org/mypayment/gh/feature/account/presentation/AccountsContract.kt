@@ -4,6 +4,7 @@ import org.mypayment.gh.feature.account.domain.model.Account
 
 sealed interface AccountsIntent {
     data class LoadAccounts(val refresh: Boolean = false) : AccountsIntent
+    object LoadMore : AccountsIntent
     data class ShowAccountSheet(val account: Account) : AccountsIntent
     object HideAccountSheet : AccountsIntent
     data class UpdateEditLabel(val label: String) : AccountsIntent
@@ -23,6 +24,9 @@ data class AccountsState(
     val accounts: List<Account> = emptyList(),
     val isLoading: Boolean = true,
     val isRefreshing: Boolean = false,
+    val isLoadingMore: Boolean = false,
+    val currentPage: Int = 1,
+    val hasNextPage: Boolean = false,
     val editingAccount: Account? = null,
     val editLabel: String = "",
     val editIsDefault: Boolean = false,

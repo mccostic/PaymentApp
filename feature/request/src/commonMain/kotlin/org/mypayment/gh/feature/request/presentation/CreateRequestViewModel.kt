@@ -31,8 +31,8 @@ class CreateRequestViewModel(
 
     private fun loadAccounts() {
         launchApi(
-            call = { getAccountsUseCase() },
-            onSuccess = { accounts -> setState { copy(accounts = accounts, isLoadingAccounts = false) } }
+            call = { getAccountsUseCase(page = 1) },
+            onSuccess = { result -> setState { copy(accounts = result.data, isLoadingAccounts = false) } }
         ).invokeOnCompletion { setState { copy(isLoadingAccounts = false) } }
     }
 

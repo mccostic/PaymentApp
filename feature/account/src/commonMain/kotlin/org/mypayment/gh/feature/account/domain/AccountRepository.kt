@@ -1,11 +1,12 @@
 package org.mypayment.gh.feature.account.domain
 
 import com.mypayment.gh.core.network.ApiResult
+import com.mypayment.gh.core.network.model.PaginatedResult
 import org.mypayment.gh.feature.account.domain.model.Account
 import org.mypayment.gh.feature.account.domain.model.AccountType
 
 interface AccountRepository {
-    suspend fun getAccounts(): ApiResult<List<Account>>
+    suspend fun getAccounts(page: Int = 1, perPage: Int = 20): ApiResult<PaginatedResult<Account>>
     suspend fun addAccount(
         providerId: Int,
         accountNumber: String,

@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -25,9 +26,14 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -109,7 +115,20 @@ fun HistoryTab(modifier: Modifier = Modifier) {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.surface
                 ) {
-                    LazyColumn(modifier = Modifier.fillMaxSize().padding(horizontal = Medium)) {
+                    val listState = rememberLazyListState()
+                    val reachedBottom by remember {
+                        derivedStateOf {
+                            val last = listState.layoutInfo.visibleItemsInfo.lastOrNull()
+                            last != null && last.index >= listState.layoutInfo.totalItemsCount - 2
+                        }
+                    }
+                    LaunchedEffect(reachedBottom) {
+                        if (reachedBottom) viewModel.sendIntent(HistoryIntent.LoadMore)
+                    }
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize().padding(horizontal = Medium),
+                        state = listState
+                    ) {
                         itemsIndexed(state.transactions) { index, transaction ->
                             TransactionRow(transaction)
                             if (index < state.transactions.lastIndex) {
@@ -118,6 +137,22 @@ fun HistoryTab(modifier: Modifier = Modifier) {
                                     thickness = 0.5.dp,
                                     modifier = Modifier.padding(start = 76.dp)
                                 )
+                            }
+                        }
+                        if (state.isLoadingMore) {
+                            item {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(Medium),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    CircularProgressIndicator(
+                                        modifier = Modifier.size(24.dp),
+                                        color = MLinkColors.Green500,
+                                        strokeWidth = 2.dp
+                                    )
+                                }
                             }
                         }
                     }

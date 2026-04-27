@@ -1,6 +1,8 @@
 package org.mypayment.gh.feature.request.data
 
 import com.mypayment.gh.core.network.ApiResult
+import com.mypayment.gh.core.network.model.PaginatedResult
+import com.mypayment.gh.core.network.model.defaultPagination
 import com.mypayment.gh.core.network.safeApiCall
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -31,10 +33,18 @@ class PaymentRequestRepositoryImpl(
     private val base: String
 ) : PaymentRequestRepository {
 
-    override suspend fun getPaymentRequests(): ApiResult<List<PaymentRequest>> =
+    override suspend fun getPaymentRequests(page: Int, perPage: Int): ApiResult<PaginatedResult<PaymentRequest>> =
         safeApiCall(Dispatchers.IO) {
-            val response: PaymentRequestsResponse = http.get("$base/api/payment-requests").body()
-            response.paymentRequests.orEmpty().map { it.toDomain() }
+            val response: PaymentRequestsResponse = http.get("$base/api/payment-requests") {
+                url {
+                    parameters.append("page", page.toString())
+                    parameters.append("per_page", perPage.toString())
+                }
+            }.body()
+            PaginatedResult(
+                data = response.paymentRequests.orEmpty().map { it.toDomain() },
+                pagination = response.pagination?.toInfo() ?: defaultPagination(page)
+            )
         }
 
     override suspend fun getPaymentRequest(id: String): ApiResult<PaymentRequest> =
