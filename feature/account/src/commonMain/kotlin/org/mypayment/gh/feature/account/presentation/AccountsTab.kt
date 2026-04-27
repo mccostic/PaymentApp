@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -83,26 +84,23 @@ fun AccountsTab(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        bottomBar = {
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                color = MaterialTheme.colorScheme.surface,
-                shadowElevation = 8.dp
+        floatingActionButton = {
+            FloatingActionButton(
+                onClick = { viewModel.sendIntent(AccountsIntent.NavigateToAddAccount) },
+                containerColor = MLinkColors.Green500,
+                contentColor = MaterialTheme.colorScheme.onPrimary
             ) {
-                MLGreenButton(
-                    text = "Add Account",
-                    onClick = { viewModel.sendIntent(AccountsIntent.NavigateToAddAccount) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = MLinkSpacing.Medium, vertical = MLinkSpacing.Medium)
+                Icon(
+                    painter = MLinkIcons.Plus(),
+                    contentDescription = "Add account"
                 )
             }
         }
-    ) { innerPadding ->
+    ) { _ ->
         PullToRefreshBox(
             isRefreshing = state.isRefreshing,
             onRefresh = { viewModel.sendIntent(AccountsIntent.LoadAccounts(refresh = true)) },
-            modifier = Modifier.fillMaxSize().padding(innerPadding),
+            modifier = Modifier.fillMaxSize(),
             state = pullState,
             indicator = {
                 PullToRefreshDefaults.Indicator(
