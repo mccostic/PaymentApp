@@ -1,15 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!--
-        Android Splash Screen API theme.
-        windowSplashScreenIconBackgroundColor draws the white circle behind the
-        ML monogram (ic_launcher_foreground), mirroring the Compose splash's
-        MLIconCircle(backgroundColor = White).
+        Post-splash theme. windowBackground matches the Compose splash gradient
+        start color so there is no visible flash between the OS splash exit and
+        the first Compose frame being drawn.
     -->
+    <style name="Theme.App" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#22C55E</item>
+    </style>
+
     <style name="Theme.App.Starting" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@android:color/transparent</item>
         <item name="windowSplashScreenAnimatedIcon">@null</item>
         <item name="windowSplashScreenIconBackgroundColor">#FFFFFF</item>
-        <item name="postSplashScreenTheme">@android:style/Theme.Material.Light.NoActionBar</item>
+        <item name="postSplashScreenTheme">@style/Theme.App</item>
     </style>
 </resources>
