@@ -19,6 +19,7 @@ class AccountsViewModel(
     override suspend fun handleIntent(intent: AccountsIntent) {
         when (intent) {
             is AccountsIntent.LoadAccounts -> loadAccounts(intent.refresh)
+            AccountsIntent.LoadMore -> loadMore()
 
             is AccountsIntent.ShowAccountSheet -> setState {
                 copy(
@@ -53,9 +54,38 @@ class AccountsViewModel(
     private fun loadAccounts(refresh: Boolean = false) {
         if (refresh) setState { copy(isRefreshing = true) }
         launchApi(
-            call = { getAccountsUseCase() },
-            onSuccess = { accounts -> setState { copy(accounts = accounts, isLoading = false) } }
+            call = { getAccountsUseCase(page = 1) },
+            onSuccess = { result ->
+                setState {
+                    copy(
+                        accounts = result.data,
+                        currentPage = 1,
+                        hasNextPage = result.pagination.hasNext,
+                        isLoading = false
+                    )
+                }
+            }
         ).invokeOnCompletion { setState { copy(isRefreshing = false, isLoading = false) } }
+    }
+
+    private fun loadMore() {
+        val s = state.value
+        if (!s.hasNextPage || s.isLoadingMore) return
+        val nextPage = s.currentPage + 1
+        setState { copy(isLoadingMore = true) }
+        launchApi(
+            call = { getAccountsUseCase(page = nextPage) },
+            onSuccess = { result ->
+                setState {
+                    copy(
+                        accounts = accounts + result.data,
+                        currentPage = result.pagination.page,
+                        hasNextPage = result.pagination.hasNext,
+                        isLoadingMore = false
+                    )
+                }
+            }
+        ).invokeOnCompletion { setState { copy(isLoadingMore = false) } }
     }
 
     private fun saveAccountChanges() {

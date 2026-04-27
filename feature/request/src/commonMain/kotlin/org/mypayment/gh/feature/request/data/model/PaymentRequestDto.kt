@@ -1,5 +1,6 @@
 package org.mypayment.gh.feature.request.data.model
 
+import com.mypayment.gh.core.network.model.PaginationDto
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -39,7 +40,8 @@ data class PaymentRequestProviderDto(
 @Serializable
 data class PaymentRequestsResponse(
     val ok: Boolean? = null,
-    @SerialName("payment_requests") val paymentRequests: List<PaymentRequestDto>? = null
+    @SerialName("payment_requests") val paymentRequests: List<PaymentRequestDto>? = null,
+    val pagination: PaginationDto? = null
 )
 
 @Serializable

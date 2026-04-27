@@ -1,6 +1,8 @@
 package org.mypayment.gh.feature.account.data
 
 import com.mypayment.gh.core.network.ApiResult
+import com.mypayment.gh.core.network.model.PaginatedResult
+import com.mypayment.gh.core.network.model.defaultPagination
 import com.mypayment.gh.core.network.safeApiCall
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -27,10 +29,19 @@ class AccountRepositoryImpl(
     private val base: String
 ) : AccountRepository {
 
-    override suspend fun getAccounts(): ApiResult<List<Account>> = safeApiCall(Dispatchers.IO) {
-        val response: AccountsResponse = http.get("$base/api/accounts").body()
-        response.accounts.orEmpty().map { it.toDomain() }
-    }
+    override suspend fun getAccounts(page: Int, perPage: Int): ApiResult<PaginatedResult<Account>> =
+        safeApiCall(Dispatchers.IO) {
+            val response: AccountsResponse = http.get("$base/api/accounts") {
+                url {
+                    parameters.append("page", page.toString())
+                    parameters.append("per_page", perPage.toString())
+                }
+            }.body()
+            PaginatedResult(
+                data = response.accounts.orEmpty().map { it.toDomain() },
+                pagination = response.pagination?.toInfo() ?: defaultPagination(page)
+            )
+        }
 
     override suspend fun addAccount(
         providerId: Int,

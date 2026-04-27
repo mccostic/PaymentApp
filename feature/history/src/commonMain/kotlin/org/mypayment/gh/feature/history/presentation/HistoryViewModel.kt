@@ -21,17 +21,45 @@ class HistoryViewModel(
     override suspend fun handleIntent(intent: HistoryIntent) {
         when (intent) {
             is HistoryIntent.Load -> load(intent.refresh)
+            HistoryIntent.LoadMore -> loadMore()
         }
     }
 
     private fun load(refresh: Boolean = false) {
         if (refresh) setState { copy(isRefreshing = true) }
         launchApi(
-            call = { getPaymentRequestsUseCase() },
-            onSuccess = { requests ->
-                setState { copy(transactions = requests.map { it.toTransaction() }, isLoading = false) }
+            call = { getPaymentRequestsUseCase(page = 1) },
+            onSuccess = { result ->
+                setState {
+                    copy(
+                        transactions = result.data.map { it.toTransaction() },
+                        currentPage = 1,
+                        hasNextPage = result.pagination.hasNext,
+                        isLoading = false
+                    )
+                }
             }
         ).invokeOnCompletion { setState { copy(isRefreshing = false, isLoading = false) } }
+    }
+
+    private fun loadMore() {
+        val s = state.value
+        if (!s.hasNextPage || s.isLoadingMore) return
+        val nextPage = s.currentPage + 1
+        setState { copy(isLoadingMore = true) }
+        launchApi(
+            call = { getPaymentRequestsUseCase(page = nextPage) },
+            onSuccess = { result ->
+                setState {
+                    copy(
+                        transactions = transactions + result.data.map { it.toTransaction() },
+                        currentPage = result.pagination.page,
+                        hasNextPage = result.pagination.hasNext,
+                        isLoadingMore = false
+                    )
+                }
+            }
+        ).invokeOnCompletion { setState { copy(isLoadingMore = false) } }
     }
 
     private fun PaymentRequest.toTransaction(): Transaction {
@@ -54,6 +82,6 @@ class HistoryViewModel(
     }
 
     override fun onBusinessError(e: BusinessException) {
-        setState { copy(isRefreshing = false) }
+        setState { copy(isRefreshing = false, isLoadingMore = false) }
     }
 }
