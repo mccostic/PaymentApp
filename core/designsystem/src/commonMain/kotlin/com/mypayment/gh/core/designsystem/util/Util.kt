@@ -1,7 +1,5 @@
 package com.mypayment.gh.core.designsystem.util
 
-import io.fluidsonic.currency.Currency as FluidCurrency
-
 private val CURRENCY_SYMBOLS = mapOf(
     "AED" to "د.إ", "AFN" to "؋",   "ALL" to "L",    "AMD" to "֏",
     "ANG" to "ƒ",   "AOA" to "Kz",  "ARS" to "$",    "AUD" to "A$",
@@ -28,7 +26,7 @@ private val CURRENCY_SYMBOLS = mapOf(
     "MRU" to "UM",  "MUR" to "Rs",  "MVR" to "Rf",   "MWK" to "MK",
     "MXN" to "MX$", "MYR" to "RM",  "MZN" to "MT",   "NAD" to "$",
     "NGN" to "₦",   "NIO" to "C$",  "NOK" to "kr",   "NPR" to "Rs",
-    "NZD" to "NZ$", "OMR" to "ر.ع","PAB" to "B/.",   "PEN" to "S/",
+    "NZD" to "NZ$", "OMR" to "ر.ع", "PAB" to "B/.",  "PEN" to "S/",
     "PGK" to "K",   "PHP" to "₱",   "PKR" to "Rs",   "PLN" to "zł",
     "PYG" to "₲",   "QAR" to "ر.ق", "RON" to "lei",  "RSD" to "din",
     "RUB" to "₽",   "RWF" to "RF",  "SAR" to "ر.س",  "SBD" to "$",
@@ -44,10 +42,19 @@ private val CURRENCY_SYMBOLS = mapOf(
     "YER" to "﷼",   "ZAR" to "R",   "ZMW" to "ZK",   "ZWL" to "$"
 )
 
+// Currencies that don't use 2 decimal places (sourced from ISO 4217).
+// 0 = no minor unit (e.g. JPY), 3 = milli-unit (e.g. KWD).
+private val CURRENCY_FRACTION_DIGITS = mapOf(
+    "BHD" to 3, "IQD" to 3, "JOD" to 3, "KWD" to 3, "LYD" to 3, "OMR" to 3, "TND" to 3,
+    "BIF" to 0, "CLP" to 0, "DJF" to 0, "GNF" to 0, "ISK" to 0, "JPY" to 0, "KMF" to 0,
+    "KPW" to 0, "KRW" to 0, "MGA" to 0, "PYG" to 0, "RWF" to 0, "UGX" to 0, "VND" to 0,
+    "VUV" to 0, "XAF" to 0, "XOF" to 0, "XPF" to 0
+)
+
 fun currencySymbol(currencyCode: String): String {
     if (currencyCode.isBlank()) return currencyCode
     return CURRENCY_SYMBOLS[currencyCode.uppercase()] ?: currencyCode
 }
 
 fun currencyFractionDigits(currencyCode: String): Int =
-    FluidCurrency.forCodeOrNull(currencyCode)?.defaultFractionDigits?.takeIf { it >= 0 } ?: 2
+    CURRENCY_FRACTION_DIGITS[currencyCode.uppercase()] ?: 2
