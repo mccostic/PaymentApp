@@ -12,7 +12,7 @@ concurrency:
 jobs:
   quality-checks:
     name: 🎯 Quality Checks
-    runs-on: macos-14
+    runs-on: ubuntu-latest
     timeout-minutes: 45
 
     steps:
@@ -61,7 +61,7 @@ jobs:
 
   sonar:
     name: 📊 SonarCloud Analysis
-    runs-on: macos-14
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     needs: quality-checks
 
@@ -90,7 +90,7 @@ jobs:
 
   build-all-variants:
     name: 🏗️ Build All Variants
-    runs-on: macos-14
+    runs-on: ubuntu-latest
     timeout-minutes: 45
     needs: quality-checks
 
