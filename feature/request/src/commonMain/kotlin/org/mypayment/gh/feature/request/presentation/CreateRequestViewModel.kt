@@ -77,14 +77,14 @@ class CreateRequestViewModel(
                     payoutAccountId = s.selectedAccount.id.toInt(),
                     amount = s.amount.ifBlank { null },
                     payerSetsAmount = s.allowPayerAmount,
-                    currency = s.currency,
+                    currency = s.selectedAccount.currency.orEmpty(),
                     description = s.description.ifBlank { null },
                     expiresInHours = 72
                 )
             },
             onSuccess = { result ->
                 val selectedAccount = s.selectedAccount
-                setState { copy(loading = false, amount = "", description = "", allowPayerAmount = false) }
+                setState { copy(loading = false, amount = "", description = "", allowPayerAmount = false, selectedAccount = null) }
                 postEffect(CreateRequestEffect.ShowSuccess("Payment request created"))
                 postEffect(CreateRequestEffect.NavigateToShare(
                     requestId = result.id,
@@ -93,7 +93,8 @@ class CreateRequestViewModel(
                     description = result.description.orEmpty(),
                     accountId = selectedAccount?.id ?: result.account.id,
                     paymentLink = result.paymentLink,
-                    token = result.token
+                    token = result.token,
+                    currency = selectedAccount.currency
                 ))
             }
         ).invokeOnCompletion { setState { copy(loading = false) } }

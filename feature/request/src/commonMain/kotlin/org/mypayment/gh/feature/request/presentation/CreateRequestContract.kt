@@ -17,7 +17,7 @@ data class CreateRequestState(
     val selectedAccount: Account? = null,
     val amount: String = "",
     val description: String = "",
-    val currency: String = "EUR",
+    val currency: String? = null,
     val allowPayerAmount: Boolean = false,
     val loading: Boolean = false,
     val isLoadingAccounts: Boolean = true,
@@ -32,7 +32,8 @@ sealed interface CreateRequestEffect {
         val description: String,
         val accountId: Long,
         val paymentLink: String,
-        val token: String
+        val token: String,
+        val currency: String
     ) : CreateRequestEffect
     object NavigateToAddAccount : CreateRequestEffect
     data class ShowSuccess(val message: String) : CreateRequestEffect

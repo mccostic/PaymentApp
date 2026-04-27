@@ -72,7 +72,8 @@ data class SharePaymentRoute(
     val description: String,
     val accountId: Long,
     val paymentLink: String,
-    val token: String = ""
+    val token: String,
+    val currency: String
 )
 
 @Composable
@@ -187,7 +188,7 @@ fun AppNavHost(
                         popUpTo(DashboardRoute) { inclusive = true }
                     }
                 },
-                onNavigateToShare = { id, amount, allowPayerAmount, description, accountId, paymentLink, token ->
+                onNavigateToShare = { id, amount, allowPayerAmount, description, accountId, paymentLink, token,currency ->
                     navController.navigate(
                         SharePaymentRoute(
                             id = id,
@@ -196,7 +197,8 @@ fun AppNavHost(
                             description = description,
                             accountId = accountId,
                             paymentLink = paymentLink,
-                            token = token
+                            token = token,
+                            currency = currency
                         )
                     )
                 },
@@ -260,7 +262,8 @@ fun AppNavHost(
                         amount = args.amount,
                         allowPayerAmount = args.allowPayerAmount,
                         description = args.description,
-                        paymentLink = args.paymentLink
+                        paymentLink = args.paymentLink,
+                        currency = args.currency
                     )
                 )
             }

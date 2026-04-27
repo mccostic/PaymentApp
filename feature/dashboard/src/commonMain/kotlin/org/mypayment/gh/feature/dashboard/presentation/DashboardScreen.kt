@@ -39,7 +39,7 @@ import org.mypayment.gh.feature.request.presentation.CreateRequestTab
 @Composable
 fun DashboardScreen(
     onNavigateToAddAccount: () -> Unit,
-    onNavigateToShare: (String, String, Boolean, String, Long, String, String) -> Unit,
+    onNavigateToShare: (String, String, Boolean, String, Long, String, String, String) -> Unit,
     onLogout: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {

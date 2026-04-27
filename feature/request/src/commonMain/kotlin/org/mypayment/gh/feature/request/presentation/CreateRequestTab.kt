@@ -10,7 +10,7 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun CreateRequestTab(
     onNavigateToAddAccount: () -> Unit,
-    onNavigateToShare: (String, String, Boolean, String, Long, String, String) -> Unit,
+    onNavigateToShare: (String, String, Boolean, String, Long, String, String, String) -> Unit,
     onShowMoreAccounts: () -> Unit = {},
     pendingRequestAccountId: Long? = null,
     onPendingAccountConsumed: () -> Unit = {},

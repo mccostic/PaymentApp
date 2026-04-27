@@ -9,7 +9,8 @@ sealed interface SharePaymentIntent {
                           val allowPayerAmount: Boolean,
                           val description: String,
                           val accountId: Long,
-                          val paymentLink: String) : SharePaymentIntent
+                          val paymentLink: String,
+                          val currency: String) : SharePaymentIntent
     object SelectLinkMethod : SharePaymentIntent
     object SelectQRMethod : SharePaymentIntent
     object CopyLink : SharePaymentIntent
@@ -30,7 +31,8 @@ data class SharePaymentState(
     val qrCodeData: String = "",
     val loading: Boolean = false,
     val error: String? = null,
-    val bitmap: ImageBitmap? = null
+    val bitmap: ImageBitmap? = null,
+    val currency: String?=null
 )
 
 enum class ShareMethod {

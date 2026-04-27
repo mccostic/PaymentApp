@@ -20,7 +20,8 @@ class SharePaymentViewModel(
                 allowPayerAmount = intent.allowPayerAmount,
                 description = intent.description,
                 accountId = intent.accountId,
-                paymentLink = intent.paymentLink
+                paymentLink = intent.paymentLink,
+                currency = intent.currency
             )
             SharePaymentIntent.SelectLinkMethod -> selectLinkMethod()
             SharePaymentIntent.SelectQRMethod -> selectQRMethod()
@@ -36,7 +37,8 @@ class SharePaymentViewModel(
                             allowPayerAmount: Boolean?,
                             description: String?,
                             accountId: Long?,
-                            paymentLink: String?) {
+                            paymentLink: String?,
+                           currency: String?) {
 
         setState {
             copy(
@@ -47,7 +49,8 @@ class SharePaymentViewModel(
                 allowPayerAmount = allowPayerAmount == true,
                 qrCodeData = paymentLink.orEmpty(),
                 paymentLink = paymentLink.orEmpty(),
-                description = description.orEmpty()
+                description = description.orEmpty(),
+                currency = currency.orEmpty()
             )
         }
     }

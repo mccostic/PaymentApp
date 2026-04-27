@@ -104,7 +104,8 @@ fun SharePaymentScreen(
                 amount = state.amount,
                 allowPayerAmount = state.allowPayerAmount,
                 description = state.description,
-                accountName = state.account?.displayName.orEmpty()
+                accountName = state.account?.displayName.orEmpty(),
+                currency = state.currency.orEmpty()
             )
 
             ShareMethodSelection(
@@ -136,6 +137,7 @@ fun SharePaymentScreen(
 @Composable
 private fun PaymentSummaryCard(
     amount: String,
+    currency: String,
     allowPayerAmount: Boolean,
     description: String,
     accountName: String
@@ -149,7 +151,7 @@ private fun PaymentSummaryCard(
             verticalArrangement = Arrangement.spacedBy(MLinkSpacing.Medium)
         ) {
             Text(
-                text = if (allowPayerAmount) "Amount to be entered" else "€$amount",
+                text = if (allowPayerAmount) "Amount to be entered" else "$currency$amount",
                 style = MLinkTypography.Heading1.copy(color = MLinkColors.Gray900),
                 textAlign = TextAlign.Center
             )
@@ -159,7 +161,7 @@ private fun PaymentSummaryCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Payment to",
+                    text = "Payment for",
                     style = MLinkTypography.Body.copy(color = MLinkColors.Gray600)
                 )
                 Text(
