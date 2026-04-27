@@ -47,6 +47,9 @@ import org.mypayment.gh.feature.verification.presentation.VerificationViewModel
 
 // Navigation Routes
 @Serializable
+object SplashRoute
+
+@Serializable
 data class PublicPayRoute(val token: String)
 
 @Serializable
@@ -95,9 +98,19 @@ fun AppNavHost(
 ) {
     NavHost(
         navController = navController,
-        startDestination = PhoneNumberRoute,
+        startDestination = SplashRoute,
         modifier = modifier
     ) {
+        composable<SplashRoute> {
+            SplashScreen(
+                onComplete = {
+                    navController.navigate(PhoneNumberRoute) {
+                        popUpTo(SplashRoute) { inclusive = true }
+                    }
+                }
+            )
+        }
+
         composable<PhoneNumberRoute> {
             val viewModel = koinViewModel<PhoneNumberViewModel>()
             val state by viewModel.state.collectAsStateWithLifecycle()
