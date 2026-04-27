@@ -17,6 +17,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
@@ -85,6 +86,9 @@ fun PhoneNumberScreen(
         }
     }
 
+    val isDark = MaterialTheme.colorScheme.background == MLinkColors.Dark900
+    val subtitleColor = if (isDark) MLinkColors.Green400 else MLinkColors.Green100
+
     MLGradientBackground {
         Box(
             modifier = modifier.fillMaxSize().clickable(
@@ -126,9 +130,7 @@ fun PhoneNumberScreen(
 
                 Text(
                     text = "Simple payment requests",
-                    style = MLinkTypography.Body.copy(
-                        color = MLinkColors.Green100
-                    ),
+                    style = MLinkTypography.Body.copy(color = subtitleColor),
                     textAlign = TextAlign.Center
                 )
 
