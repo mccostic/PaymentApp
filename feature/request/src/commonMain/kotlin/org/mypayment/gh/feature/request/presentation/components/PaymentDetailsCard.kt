@@ -38,7 +38,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mypayment.gh.core.designsystem.MLCard
-import com.mypayment.gh.core.designsystem.MLGreenButton
 import com.mypayment.gh.core.designsystem.MLHorizontalDivider
 import com.mypayment.gh.core.designsystem.MLTextField
 import com.mypayment.gh.core.designsystem.MLinkColors
@@ -59,14 +58,12 @@ fun PaymentDetailsCard(
     amount: String,
     description: String,
     allowPayerAmount: Boolean,
-    loading: Boolean,
     isLoadingAccounts: Boolean,
     error: String?,
     onSelectAccount: (Account?) -> Unit,
     onAmountChange: (String) -> Unit,
     onDescriptionChange: (String) -> Unit,
     onTogglePayerAmount: (Boolean) -> Unit,
-    onCreateRequest: () -> Unit,
     onAddAccount: () -> Unit,
     onShowMoreAccounts: () -> Unit
 ) {
@@ -289,14 +286,6 @@ fun PaymentDetailsCard(
             }
 
             Spacer(modifier = Modifier.height(MLinkSpacing.Medium))
-
-            // ── Create button ─────────────────────────────────────
-            MLGreenButton(
-                text = if (loading) "Creating..." else "Create request",
-                onClick = onCreateRequest,
-                enabled = !loading && selectedAccount != null &&
-                    description.isNotBlank() && (allowPayerAmount || amount.isNotBlank())
-            )
         }
     }
 }
