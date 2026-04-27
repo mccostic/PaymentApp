@@ -1,19 +1,19 @@
 package org.mypayment.gh.feature.request.presentation
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import com.mypayment.gh.core.designsystem.MLGreenButton
+import com.mypayment.gh.core.designsystem.MLHorizontalDivider
 import com.mypayment.gh.core.designsystem.MLinkSpacing
 import com.mypayment.gh.core.mvi.CommonEffect
 import kotlinx.coroutines.flow.Flow
@@ -65,11 +65,12 @@ fun CreateRequestScreen(
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
-            Surface(
-                color = MaterialTheme.colorScheme.surface,
-                shadowElevation = 8.dp,
-                tonalElevation = 0.dp
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(MaterialTheme.colorScheme.surface)
             ) {
+                MLHorizontalDivider()
                 MLGreenButton(
                     text = if (state.loading) "Creating..." else "Create request",
                     onClick = { action(CreateRequestIntent.CreatePaymentRequest) },
@@ -82,14 +83,13 @@ fun CreateRequestScreen(
         }
     ) { paddingValues ->
         LazyColumn(
-            modifier = modifier
-                .fillMaxSize()
-                .padding(paddingValues),
+            modifier = modifier.fillMaxSize(),
             contentPadding = PaddingValues(
                 start = MLinkSpacing.Medium,
                 end = MLinkSpacing.Medium,
-                bottom = MLinkSpacing.Medium,
-                top = MLinkSpacing.Small)
+                top = paddingValues.calculateTopPadding() + MLinkSpacing.Small,
+                bottom = paddingValues.calculateBottomPadding() + MLinkSpacing.Medium
+            )
         ) {
             item {
                 PaymentDetailsCard(

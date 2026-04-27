@@ -17,8 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -38,6 +36,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mypayment.gh.core.designsystem.MLCard
+import com.mypayment.gh.core.designsystem.MLCheckbox
 import com.mypayment.gh.core.designsystem.MLHorizontalDivider
 import com.mypayment.gh.core.designsystem.MLTextField
 import com.mypayment.gh.core.designsystem.MLinkColors
@@ -124,19 +123,11 @@ fun PaymentDetailsCard(
 
             Spacer(modifier = Modifier.height(MLinkSpacing.Small))
 
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Checkbox(
-                    checked = allowPayerAmount,
-                    onCheckedChange = onTogglePayerAmount,
-                    colors = CheckboxDefaults.colors(checkedColor = MLinkColors.Green500)
-                )
-                Spacer(modifier = Modifier.width(MLinkSpacing.Small))
-                Text(
-                    text = "Let payer enter amount",
-                    style = MLinkTypography.Body,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            }
+            MLCheckbox(
+                checked = allowPayerAmount,
+                onCheckedChange = onTogglePayerAmount,
+                label = "Let payer enter amount"
+            )
 
             if (error != null) {
                 Spacer(modifier = Modifier.height(MLinkSpacing.Small))
