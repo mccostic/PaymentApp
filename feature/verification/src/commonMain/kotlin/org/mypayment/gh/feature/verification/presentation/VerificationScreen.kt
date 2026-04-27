@@ -22,6 +22,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.mypayment.gh.core.designsystem.ErrorDialog
+import androidx.compose.material3.MaterialTheme
 import com.mypayment.gh.core.designsystem.MLGradientBackground
 import com.mypayment.gh.core.designsystem.MLIconCircle
 import com.mypayment.gh.core.designsystem.MLOtpInput
@@ -89,6 +90,9 @@ fun VerificationScreen(
         }
     }
 
+    val isDark = MaterialTheme.colorScheme.background == MLinkColors.Dark900
+    val subtitleColor = if (isDark) MLinkColors.Green400 else MLinkColors.Green100
+
     MLGradientBackground {
         Box(
             modifier = modifier
@@ -132,9 +136,7 @@ fun VerificationScreen(
 
                 Text(
                     text = "Sent to ${state.phoneNumber}",
-                    style = MLinkTypography.Body.copy(
-                        color = MLinkColors.Green100
-                    ),
+                    style = MLinkTypography.Body.copy(color = subtitleColor),
                     textAlign = TextAlign.Center
                 )
 
