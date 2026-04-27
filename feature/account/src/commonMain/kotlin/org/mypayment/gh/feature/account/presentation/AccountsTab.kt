@@ -1,5 +1,6 @@
 package org.mypayment.gh.feature.account.presentation
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -17,6 +18,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
@@ -24,6 +26,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -46,7 +49,6 @@ import androidx.compose.ui.unit.dp
 import com.mypayment.gh.core.designsystem.MLCheckbox
 import com.mypayment.gh.core.designsystem.MLGreenButton
 import com.mypayment.gh.core.designsystem.MLHorizontalDivider
-import com.mypayment.gh.core.designsystem.MLOutlinedButton
 import com.mypayment.gh.core.designsystem.MLTextField
 import com.mypayment.gh.core.designsystem.MLinkColors
 import com.mypayment.gh.core.designsystem.MLinkIcons
@@ -283,14 +285,25 @@ private fun AccountEditSheet(state: AccountsState, action: (AccountsIntent) -> U
                     onClick = { action(AccountsIntent.SaveAccountChanges) },
                     modifier = Modifier.fillMaxWidth()
                 )
-                MLOutlinedButton(
-                    text = "Request Payment",
+                OutlinedButton(
                     onClick = {
                         action(AccountsIntent.HideAccountSheet)
                         action(AccountsIntent.RequestPaymentForAccount(account.id))
                     },
-                    modifier = Modifier.fillMaxWidth()
-                )
+                    modifier = Modifier.fillMaxWidth().height(56.dp),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        contentColor = MLinkColors.Green500
+                    ),
+                    border = BorderStroke(2.dp, MLinkColors.Green500),
+                    shape = MLinkShapes.Large
+                ) {
+                    Text(
+                        text = "Request Payment",
+                        style = MLinkTypography.Button,
+                        color = MLinkColors.Green500
+                    )
+                }
             }
         }
     }
