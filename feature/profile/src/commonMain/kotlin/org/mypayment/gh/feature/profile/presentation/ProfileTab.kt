@@ -47,10 +47,8 @@ import com.mypayment.gh.core.designsystem.MLinkTypography
 import com.mypayment.gh.core.designsystem.ThemePreference
 import org.koin.compose.viewmodel.koinViewModel
 
-private val HeaderTop = Color(0xFF1B2B5E)
-private val HeaderBottom = Color(0xFF0D1530)
-private val AvatarBg = Color(0xFFB8C8F8)
-private val AvatarText = Color(0xFF2B4BAD)
+private val GreenHeaderTop = Color(0xFF14532D)
+private val GreenHeaderBottom = Color(0xFF052E16)
 
 @Composable
 fun ProfileTab(
@@ -213,13 +211,24 @@ private fun ProfileContent(
 
 @Composable
 private fun ProfileHeader(initials: String, fullName: String, phone: String) {
+    val isDark = MaterialTheme.colorScheme.background == MLinkColors.Dark900
+
+    val headerBrush = if (isDark)
+        Brush.verticalGradient(listOf(MLinkColors.Dark800, MLinkColors.Dark900))
+    else
+        Brush.verticalGradient(listOf(GreenHeaderTop, GreenHeaderBottom))
+
+    val nameColor = if (isDark) MLinkColors.Green400 else MLinkColors.Green200
+    val phonePillBg = if (isDark) MLinkColors.Green500.copy(alpha = 0.15f) else Color.White.copy(alpha = 0.12f)
+    val phoneTextColor = if (isDark) MLinkColors.Green400 else MLinkColors.Green200
+    val phoneCopyTint = if (isDark) MLinkColors.Green400.copy(alpha = 0.5f) else MLinkColors.Green200.copy(alpha = 0.6f)
+
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .background(Brush.verticalGradient(listOf(HeaderTop, HeaderBottom))),
+            .background(headerBrush),
         contentAlignment = Alignment.Center
     ) {
-        // Decorative background circles
         Box(
             modifier = Modifier
                 .size(220.dp)
@@ -247,14 +256,14 @@ private fun ProfileHeader(initials: String, fullName: String, phone: String) {
                 modifier = Modifier
                     .size(84.dp)
                     .clip(CircleShape)
-                    .background(AvatarBg),
+                    .background(MLinkColors.Green800),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = initials,
                     style = MLinkTypography.Heading2,
                     fontWeight = FontWeight.Bold,
-                    color = AvatarText
+                    color = MLinkColors.Green100
                 )
             }
 
@@ -264,7 +273,7 @@ private fun ProfileHeader(initials: String, fullName: String, phone: String) {
                 text = fullName,
                 style = MLinkTypography.Heading2,
                 fontWeight = FontWeight.Bold,
-                color = Color.White
+                color = nameColor
             )
 
             if (phone.isNotBlank()) {
@@ -272,20 +281,20 @@ private fun ProfileHeader(initials: String, fullName: String, phone: String) {
                 Row(
                     modifier = Modifier
                         .clip(CircleShape)
-                        .background(Color.White.copy(alpha = 0.12f))
+                        .background(phonePillBg)
                         .padding(horizontal = 14.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
                         text = phone,
                         style = MLinkTypography.Body,
-                        color = Color.White.copy(alpha = 0.9f)
+                        color = phoneTextColor
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Icon(
                         painter = MLinkIcons.Copy(),
                         contentDescription = "Copy phone",
-                        tint = Color.White.copy(alpha = 0.6f),
+                        tint = phoneCopyTint,
                         modifier = Modifier.size(14.dp)
                     )
                 }
