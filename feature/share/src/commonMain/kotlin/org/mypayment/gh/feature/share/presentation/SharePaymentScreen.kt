@@ -16,11 +16,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -32,11 +32,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.mypayment.gh.core.designsystem.MLCard
+import com.mypayment.gh.core.designsystem.MLGreenButton
 import com.mypayment.gh.core.designsystem.MLHorizontalDivider
-import com.mypayment.gh.core.designsystem.MLPrimaryButton
 import com.mypayment.gh.core.designsystem.MLSecondaryButton
 import com.mypayment.gh.core.designsystem.MLinkColors
 import com.mypayment.gh.core.designsystem.MLinkIcons
@@ -74,29 +75,31 @@ fun SharePaymentScreen(
                 title = {
                     Text(
                         text = "Share Payment Request",
-                        style = MLinkTypography.Heading3
+                        style = MLinkTypography.Heading3,
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(
                             painter = MLinkIcons.ArrowLeft(),
-                            contentDescription = "Back"
+                            contentDescription = "Back",
+                            tint = MaterialTheme.colorScheme.onSurface
                         )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MLinkColors.White
+                    containerColor = MaterialTheme.colorScheme.surface
                 )
             )
-        }
+        },
+        containerColor = MaterialTheme.colorScheme.background
     ) { paddingValues ->
         Column(
             modifier = modifier
                 .fillMaxSize()
                 .padding(paddingValues)
                 .verticalScroll(rememberScrollState())
-                .background(MLinkColors.Gray50)
                 .padding(horizontal = MLinkSpacing.Large, vertical = MLinkSpacing.Small),
             verticalArrangement = Arrangement.spacedBy(MLinkSpacing.Medium)
         ) {
@@ -152,7 +155,8 @@ private fun PaymentSummaryCard(
         ) {
             Text(
                 text = if (allowPayerAmount) "Amount to be entered" else "$currency$amount",
-                style = MLinkTypography.Heading1.copy(color = MLinkColors.Gray900),
+                style = MLinkTypography.Heading1,
+                color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center
             )
 
@@ -162,11 +166,13 @@ private fun PaymentSummaryCard(
             ) {
                 Text(
                     text = "Payment for",
-                    style = MLinkTypography.Body.copy(color = MLinkColors.Gray600)
+                    style = MLinkTypography.Body,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
                     text = accountName,
-                    style = MLinkTypography.BodyLarge.copy(color = MLinkColors.Gray900)
+                    style = MLinkTypography.BodyLarge,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
 
@@ -174,7 +180,8 @@ private fun PaymentSummaryCard(
                 MLHorizontalDivider()
                 Text(
                     text = description,
-                    style = MLinkTypography.Body.copy(color = MLinkColors.Gray700),
+                    style = MLinkTypography.Body,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center
                 )
             }
@@ -193,21 +200,19 @@ private fun ShareMethodSelection(
             method = ShareMethod.LINK,
             title = "Share as link",
             subtitle = "Copy or share payment link",
-            icon  = Send(),
+            icon = Send(),
             onClick = onSelectLink
         ),
         ShareMethodItem(
             method = ShareMethod.QR_CODE,
             title = "Share as QR code",
             subtitle = "Scan this QR code to make a payment",
-            icon  = QRCode(),
+            icon = QRCode(),
             onClick = onSelectQR
         )
     )
 
-    Column(
-        verticalArrangement = Arrangement.spacedBy(MLinkSpacing.Medium)
-    ) {
+    Column(verticalArrangement = Arrangement.spacedBy(MLinkSpacing.Medium)) {
         items.forEach { item ->
             MLSelectableCard(
                 isSelected = method == item.method,
@@ -228,10 +233,18 @@ fun MLSelectableCard(
     title: String,
     subtitle: String
 ) {
-    val background = if (isSelected) MLinkColors.Green50 else MLinkColors.Gray50
-    val border = if (isSelected) MLinkColors.Green200 else MLinkColors.Gray200
-    val primaryColor = if (isSelected) MLinkColors.Green600 else MLinkColors.Gray600
-    val secondaryColor = if (isSelected) MLinkColors.Green700 else MLinkColors.Gray700
+    val isDark = MaterialTheme.colorScheme.background == MLinkColors.Dark900
+
+    val background = when {
+        isSelected && isDark -> MLinkColors.Green500.copy(alpha = 0.15f)
+        isSelected -> MLinkColors.Green50
+        isDark -> MaterialTheme.colorScheme.surface
+        else -> MaterialTheme.colorScheme.surface
+    }
+    val border = if (isSelected) MLinkColors.Green500 else MaterialTheme.colorScheme.outlineVariant
+    val iconTint = if (isSelected) MLinkColors.Green500 else MaterialTheme.colorScheme.onSurfaceVariant
+    val titleColor = if (isSelected) MLinkColors.Green600 else MaterialTheme.colorScheme.onSurface
+    val subtitleColor = if (isSelected) MLinkColors.Green600.copy(alpha = 0.7f) else MaterialTheme.colorScheme.onSurfaceVariant
 
     MLCard(
         onClick = onClick,
@@ -248,23 +261,13 @@ fun MLSelectableCard(
             Icon(
                 painter = iconPainter,
                 contentDescription = null,
-                tint = primaryColor,
+                tint = iconTint,
                 modifier = Modifier.size(30.dp)
             )
-
             Spacer(modifier = Modifier.width(MLinkSpacing.Medium))
-
             Column(Modifier.weight(1f)) {
-                Text(
-                    text = title,
-                    style = MLinkTypography.BodyLarge,
-                    color = primaryColor
-                )
-                Text(
-                    text = subtitle,
-                    style = MLinkTypography.BodySmall,
-                    color = secondaryColor
-                )
+                Text(text = title, style = MLinkTypography.BodyLarge, color = titleColor)
+                Text(text = subtitle, style = MLinkTypography.BodySmall, color = subtitleColor)
             }
         }
     }
@@ -275,71 +278,60 @@ private fun LinkSharingCard(
     paymentLink: String,
     onCopyLink: () -> Unit,
     onShareLink: () -> Unit,
-
 ) {
-    Column(
-        verticalArrangement = Arrangement.spacedBy(MLinkSpacing.Medium)
-    ) {
-        MLCard(
-           /* backgroundColor = MLinkColors.Green50,
-            borderColor = MLinkColors.Green200*/
-           ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(MLinkSpacing.Large),
-                verticalArrangement = Arrangement.spacedBy(MLinkSpacing.Medium)
+    MLCard {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(MLinkSpacing.Large),
+            verticalArrangement = Arrangement.spacedBy(MLinkSpacing.Medium)
+        ) {
+            Text(
+                text = "Payment link",
+                style = MLinkTypography.BodyLarge,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                color = MaterialTheme.colorScheme.surfaceVariant,
+                shape = MLinkShapes.Small
             ) {
                 Text(
-                    text = "Payment link",
-                    style = MLinkTypography.BodyLarge.copy(color = MLinkColors.Gray900)
-                )
-
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    color = MLinkColors.Gray50,
-                    shape = MLinkShapes.Small
-                ) {
-                    Text(
-                        text = paymentLink,
-                        style = MLinkTypography.Caption.copy(
-                            color = MLinkColors.Gray600,
-                            fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace
-                        ),
-                        modifier = Modifier.padding(vertical = MLinkSpacing.Small, horizontal =  MLinkSpacing.XSmall)
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(MLinkSpacing.Small))
-
-                MLPrimaryButton(
-                    text = "Copy link",
-                    onClick = onCopyLink,
-                    elevation = ButtonDefaults.buttonElevation(
-                        defaultElevation = 0.dp,
-                        pressedElevation = 1.dp
+                    text = paymentLink,
+                    style = MLinkTypography.Caption.copy(
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontFamily = FontFamily.Monospace
                     ),
-                    icon = {
-                        Icon(
-                            painter = Copy(),
-                            contentDescription = null,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                )
-
-                MLSecondaryButton(
-                    text = "Share link",
-                    onClick = onShareLink,
-                    icon = {
-                        Icon(
-                            painter = Send(),
-                            contentDescription = null,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
+                    modifier = Modifier.padding(vertical = MLinkSpacing.Small, horizontal = MLinkSpacing.XSmall)
                 )
             }
+
+            Spacer(modifier = Modifier.height(MLinkSpacing.Small))
+
+            MLGreenButton(
+                text = "Copy link",
+                onClick = onCopyLink,
+                icon = {
+                    Icon(
+                        painter = Copy(),
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            )
+
+            MLSecondaryButton(
+                text = "Share link",
+                onClick = onShareLink,
+                icon = {
+                    Icon(
+                        painter = Send(),
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            )
         }
     }
 }
@@ -352,68 +344,54 @@ private fun QRCodeSharingCard(
     onShareQR: () -> Unit,
     isLoading: Boolean
 ) {
-    Column(
-        verticalArrangement = Arrangement.spacedBy(MLinkSpacing.Medium)
-    ) {
-        MLCard(
-          /*  backgroundColor = MLinkColors.Green50,
-            borderColor = MLinkColors.Green200*/
+    MLCard {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(MLinkSpacing.Large),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(MLinkSpacing.Small)
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(MLinkSpacing.Large),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(MLinkSpacing.Small)
+            Surface(
+                modifier = Modifier.size(150.dp),
+                color = MaterialTheme.colorScheme.surface,
+                shape = MLinkShapes.Medium,
+                shadowElevation = 1.dp
             ) {
-                Surface(
-                    modifier = Modifier.size(150.dp),
-                    color = MLinkColors.White,
-                    shape = MLinkShapes.Medium,
-                    shadowElevation = 1.dp
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(MLinkSpacing.Large),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(MLinkSpacing.Large),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        if (qrCodeBitmap != null) {
-                            Image(
-                                bitmap = qrCodeBitmap,
-                                contentDescription = "QR Code",
-                                modifier = Modifier.fillMaxSize()
-                            )
-                        } else {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(48.dp),
-                                color = MLinkColors.Green500
-                            )
-                        }
-                    }
-                }
-
-                MLPrimaryButton(
-                    text = "Save",
-                    onClick = onSaveQR,
-                    elevation = ButtonDefaults.buttonElevation(
-                        defaultElevation = 0.dp,
-                        pressedElevation = 1.dp
-                    )
-                )
-
-                MLSecondaryButton(
-                    text = "Share QR code",
-                    onClick = onShareQR,
-                    icon = {
-                        Icon(
-                            painter = Send(),
-                            contentDescription = null,
-                            modifier = Modifier.size(20.dp)
+                    if (qrCodeBitmap != null) {
+                        Image(
+                            bitmap = qrCodeBitmap,
+                            contentDescription = "QR Code",
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    } else {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(48.dp),
+                            color = MLinkColors.Green500
                         )
                     }
-                )
+                }
             }
+
+            MLGreenButton(text = "Save", onClick = onSaveQR)
+
+            MLSecondaryButton(
+                text = "Share QR code",
+                onClick = onShareQR,
+                icon = {
+                    Icon(
+                        painter = Send(),
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            )
         }
     }
 }
