@@ -63,7 +63,7 @@ fun MLTextField(
         leadingIcon = leadingIcon,
         modifier = modifier
             .fillMaxWidth()
-            .height(56.dp),
+            .height(52.dp),
         textStyle = MLinkTypography.BodyLarge,
         singleLine = singleLine,
         enabled = enabled,
