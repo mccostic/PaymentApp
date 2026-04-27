@@ -77,7 +77,7 @@ class CreateRequestViewModel(
                     payoutAccountId = s.selectedAccount.id.toInt(),
                     amount = s.amount.ifBlank { null },
                     payerSetsAmount = s.allowPayerAmount,
-                    currency = s.selectedAccount.currency.orEmpty(),
+                    currency = s.selectedAccount?.currency.orEmpty(),
                     description = s.description.ifBlank { null },
                     expiresInHours = 72
                 )
@@ -94,7 +94,7 @@ class CreateRequestViewModel(
                     accountId = selectedAccount?.id ?: result.account.id,
                     paymentLink = result.paymentLink,
                     token = result.token,
-                    currency = selectedAccount.currency
+                    currency = selectedAccount?.currency.orEmpty()
                 ))
             }
         ).invokeOnCompletion { setState { copy(loading = false) } }
