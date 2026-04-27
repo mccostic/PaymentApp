@@ -5,6 +5,12 @@
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIColorName</key>
+		<string>LaunchBackground</string>
+	</dict>
+
     <key>NSPhotoLibraryAddUsageDescription</key>
     <string>MoneyLink needs permission to save QR codes to your photo library</string>
 
