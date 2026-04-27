@@ -10,5 +10,6 @@ sealed interface HistoryEffect
 
 data class HistoryState(
     val transactions: List<Transaction> = emptyList(),
-    val isRefreshing: Boolean = false
+    val isRefreshing: Boolean = false,
+    val isLoading: Boolean = true
 )

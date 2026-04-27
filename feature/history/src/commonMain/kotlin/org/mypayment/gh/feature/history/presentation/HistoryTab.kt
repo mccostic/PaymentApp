@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -29,6 +30,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.font.FontWeight
@@ -40,6 +42,7 @@ import com.mypayment.gh.core.designsystem.MLinkSpacing
 import com.mypayment.gh.core.designsystem.MLinkSpacing.Medium
 import com.mypayment.gh.core.designsystem.MLinkSpacing.MediumLarge
 import com.mypayment.gh.core.designsystem.MLinkTypography
+import com.mypayment.gh.core.designsystem.shimmerBrush
 import com.mypayment.gh.core.designsystem.util.currencySymbol
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.TimeZone
@@ -75,33 +78,113 @@ fun HistoryTab(modifier: Modifier = Modifier) {
             )
         }
     ) {
-        if (state.transactions.isEmpty()) {
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                EmptyStateMessage(
-                    icon = MLinkIcons.History(),
-                    title = "No transactions yet",
-                    subtitle = "Your payment requests will appear here"
-                )
+        when {
+            state.isLoading -> {
+                Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
+                    Column(modifier = Modifier.fillMaxSize().padding(horizontal = Medium)) {
+                        repeat(7) { index ->
+                            TransactionRowSkeleton()
+                            if (index < 6) {
+                                HorizontalDivider(
+                                    color = MaterialTheme.colorScheme.outlineVariant,
+                                    thickness = 0.5.dp,
+                                    modifier = Modifier.padding(start = 76.dp)
+                                )
+                            }
+                        }
+                    }
+                }
             }
-        } else {
-            Surface(
-                modifier = Modifier.fillMaxSize(),
-                color = MaterialTheme.colorScheme.surface
-            ) {
-                LazyColumn(modifier = Modifier.fillMaxSize().padding(horizontal = Medium)) {
-                    itemsIndexed(state.transactions) { index, transaction ->
-                        TransactionRow(transaction)
-                        if (index < state.transactions.lastIndex) {
-                            HorizontalDivider(
-                                color = MaterialTheme.colorScheme.outlineVariant,
-                                thickness = 0.5.dp,
-                                modifier = Modifier.padding(start = 76.dp)
-                            )
+            state.transactions.isEmpty() -> {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    EmptyStateMessage(
+                        icon = MLinkIcons.History(),
+                        title = "No transactions yet",
+                        subtitle = "Your payment requests will appear here"
+                    )
+                }
+            }
+            else -> {
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = MaterialTheme.colorScheme.surface
+                ) {
+                    LazyColumn(modifier = Modifier.fillMaxSize().padding(horizontal = Medium)) {
+                        itemsIndexed(state.transactions) { index, transaction ->
+                            TransactionRow(transaction)
+                            if (index < state.transactions.lastIndex) {
+                                HorizontalDivider(
+                                    color = MaterialTheme.colorScheme.outlineVariant,
+                                    thickness = 0.5.dp,
+                                    modifier = Modifier.padding(start = 76.dp)
+                                )
+                            }
                         }
                     }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun TransactionRowSkeleton() {
+    val shimmer = shimmerBrush()
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = Medium, vertical = MediumLarge),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .size(44.dp)
+                .clip(CircleShape)
+                .background(shimmer)
+        )
+        Spacer(modifier = Modifier.width(MLinkSpacing.Medium))
+        Column(modifier = Modifier.weight(1f)) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(0.62f)
+                    .height(14.dp)
+                    .clip(RoundedCornerShape(4.dp))
+                    .background(shimmer)
+            )
+            Spacer(modifier = Modifier.height(6.dp))
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(0.46f)
+                    .height(11.dp)
+                    .clip(RoundedCornerShape(4.dp))
+                    .background(shimmer)
+            )
+        }
+        Spacer(modifier = Modifier.width(MLinkSpacing.Small))
+        Column(horizontalAlignment = Alignment.End) {
+            Box(
+                modifier = Modifier
+                    .width(56.dp)
+                    .height(14.dp)
+                    .clip(RoundedCornerShape(4.dp))
+                    .background(shimmer)
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Box(
+                modifier = Modifier
+                    .width(40.dp)
+                    .height(11.dp)
+                    .clip(RoundedCornerShape(4.dp))
+                    .background(shimmer)
+            )
+        }
+        Spacer(modifier = Modifier.width(MLinkSpacing.Small))
+        Box(
+            modifier = Modifier
+                .size(16.dp)
+                .clip(RoundedCornerShape(4.dp))
+                .background(shimmer)
+        )
     }
 }
 

@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
@@ -52,6 +53,7 @@ import com.mypayment.gh.core.designsystem.MLinkIcons
 import com.mypayment.gh.core.designsystem.MLinkShapes
 import com.mypayment.gh.core.designsystem.MLinkSpacing
 import com.mypayment.gh.core.designsystem.MLinkTypography
+import com.mypayment.gh.core.designsystem.shimmerBrush
 import org.koin.compose.viewmodel.koinViewModel
 import org.mypayment.gh.feature.account.domain.model.Account
 import org.mypayment.gh.feature.account.domain.model.AccountType
@@ -108,33 +110,52 @@ fun AccountsTab(
                 )
             }
         ) {
-            if (state.accounts.isEmpty()) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    EmptyStateMessage(
-                        icon = MLinkIcons.CreditCard(),
-                        title = "No accounts yet",
-                        subtitle = "Add a bank or mobile money account to get started"
-                    )
-                }
-            } else {
-                Surface(
-                    modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.surface
-                ) {
-                    LazyColumn(modifier = Modifier.fillMaxSize()) {
-                        itemsIndexed(state.accounts) { index, account ->
-                            AccountRow(
-                                account = account,
-                                onClick = {
-                                    viewModel.sendIntent(AccountsIntent.ShowAccountSheet(account))
+            when {
+                state.isLoading -> {
+                    Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
+                        Column(modifier = Modifier.fillMaxSize()) {
+                            repeat(5) { index ->
+                                AccountRowSkeleton()
+                                if (index < 4) {
+                                    HorizontalDivider(
+                                        color = MaterialTheme.colorScheme.outlineVariant,
+                                        thickness = 0.5.dp,
+                                        modifier = Modifier.padding(start = 76.dp)
+                                    )
                                 }
-                            )
-                            if (index < state.accounts.lastIndex) {
-                                HorizontalDivider(
-                                    color = MaterialTheme.colorScheme.outlineVariant,
-                                    thickness = 0.5.dp,
-                                    modifier = Modifier.padding(start = 76.dp)
+                            }
+                        }
+                    }
+                }
+                state.accounts.isEmpty() -> {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        EmptyStateMessage(
+                            icon = MLinkIcons.CreditCard(),
+                            title = "No accounts yet",
+                            subtitle = "Add a bank or mobile money account to get started"
+                        )
+                    }
+                }
+                else -> {
+                    Surface(
+                        modifier = Modifier.fillMaxSize(),
+                        color = MaterialTheme.colorScheme.surface
+                    ) {
+                        LazyColumn(modifier = Modifier.fillMaxSize()) {
+                            itemsIndexed(state.accounts) { index, account ->
+                                AccountRow(
+                                    account = account,
+                                    onClick = {
+                                        viewModel.sendIntent(AccountsIntent.ShowAccountSheet(account))
+                                    }
                                 )
+                                if (index < state.accounts.lastIndex) {
+                                    HorizontalDivider(
+                                        color = MaterialTheme.colorScheme.outlineVariant,
+                                        thickness = 0.5.dp,
+                                        modifier = Modifier.padding(start = 76.dp)
+                                    )
+                                }
                             }
                         }
                     }
@@ -145,6 +166,57 @@ fun AccountsTab(
 
     if (state.editingAccount != null) {
         AccountEditSheet(state = state, action = viewModel::sendIntent)
+    }
+}
+
+@Composable
+private fun AccountRowSkeleton() {
+    val shimmer = shimmerBrush()
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = MLinkSpacing.Medium, vertical = MLinkSpacing.Medium),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .size(48.dp)
+                .clip(CircleShape)
+                .background(shimmer)
+        )
+        Spacer(modifier = Modifier.width(MLinkSpacing.Medium))
+        Column(modifier = Modifier.weight(1f)) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(0.68f)
+                    .height(16.dp)
+                    .clip(RoundedCornerShape(4.dp))
+                    .background(shimmer)
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(0.50f)
+                    .height(12.dp)
+                    .clip(RoundedCornerShape(4.dp))
+                    .background(shimmer)
+            )
+            Spacer(modifier = Modifier.height(3.dp))
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(0.38f)
+                    .height(12.dp)
+                    .clip(RoundedCornerShape(4.dp))
+                    .background(shimmer)
+            )
+        }
+        Spacer(modifier = Modifier.width(MLinkSpacing.Small))
+        Box(
+            modifier = Modifier
+                .size(16.dp)
+                .clip(RoundedCornerShape(4.dp))
+                .background(shimmer)
+        )
     }
 }
 

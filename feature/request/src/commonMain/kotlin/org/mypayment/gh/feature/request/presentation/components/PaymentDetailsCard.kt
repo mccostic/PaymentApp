@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
@@ -44,6 +45,7 @@ import com.mypayment.gh.core.designsystem.MLinkColors
 import com.mypayment.gh.core.designsystem.MLinkIcons
 import com.mypayment.gh.core.designsystem.MLinkSpacing
 import com.mypayment.gh.core.designsystem.MLinkTypography
+import com.mypayment.gh.core.designsystem.shimmerBrush
 import org.mypayment.gh.feature.account.domain.model.Account
 import org.mypayment.gh.feature.account.domain.model.AccountType
 
@@ -55,6 +57,7 @@ fun PaymentDetailsCard(
     description: String,
     allowPayerAmount: Boolean,
     loading: Boolean,
+    isLoadingAccounts: Boolean,
     error: String?,
     onSelectAccount: (Account?) -> Unit,
     onAmountChange: (String) -> Unit,
@@ -146,37 +149,45 @@ fun PaymentDetailsCard(
                 Column {
                     Spacer(modifier = Modifier.height(MLinkSpacing.Small))
                     MLHorizontalDivider()
-                    if (accounts.isEmpty()) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = MLinkSpacing.Medium),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Icon(
-                                painter = MLinkIcons.CreditCard(),
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
-                                modifier = Modifier.size(40.dp)
-                            )
-                            Spacer(modifier = Modifier.height(MLinkSpacing.Small))
-                            Text(
-                                text = "No accounts added yet",
-                                style = MLinkTypography.Body,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
+                    when {
+                        isLoadingAccounts -> {
+                            Column(modifier = Modifier.padding(vertical = MLinkSpacing.Small)) {
+                                repeat(3) { AccountRowSkeleton() }
+                            }
                         }
-                    } else {
-                        accounts.forEach { account ->
-                            AccountRow(
-                                account = account,
-                                selected = selectedAccount?.id == account.id,
-                                onClick = {
-                                    onSelectAccount(
-                                        if (selectedAccount?.id == account.id) null else account
-                                    )
-                                }
-                            )
+                        accounts.isEmpty() -> {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = MLinkSpacing.Medium),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Icon(
+                                    painter = MLinkIcons.CreditCard(),
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
+                                    modifier = Modifier.size(40.dp)
+                                )
+                                Spacer(modifier = Modifier.height(MLinkSpacing.Small))
+                                Text(
+                                    text = "No accounts added yet",
+                                    style = MLinkTypography.Body,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                        else -> {
+                            accounts.forEach { account ->
+                                AccountRow(
+                                    account = account,
+                                    selected = selectedAccount?.id == account.id,
+                                    onClick = {
+                                        onSelectAccount(
+                                            if (selectedAccount?.id == account.id) null else account
+                                        )
+                                    }
+                                )
+                            }
                         }
                     }
                 }
@@ -260,6 +271,56 @@ fun PaymentDetailsCard(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun AccountRowSkeleton() {
+    val shimmer = shimmerBrush()
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = MLinkSpacing.Small),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .size(44.dp)
+                .clip(CircleShape)
+                .background(shimmer)
+        )
+        Spacer(modifier = Modifier.width(MLinkSpacing.Medium))
+        Column(modifier = Modifier.weight(1f)) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(0.65f)
+                    .height(16.dp)
+                    .clip(RoundedCornerShape(4.dp))
+                    .background(shimmer)
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(0.48f)
+                    .height(12.dp)
+                    .clip(RoundedCornerShape(4.dp))
+                    .background(shimmer)
+            )
+            Spacer(modifier = Modifier.height(3.dp))
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(0.36f)
+                    .height(12.dp)
+                    .clip(RoundedCornerShape(4.dp))
+                    .background(shimmer)
+            )
+        }
+        Box(
+            modifier = Modifier
+                .size(16.dp)
+                .clip(RoundedCornerShape(4.dp))
+                .background(shimmer)
+        )
     }
 }
 

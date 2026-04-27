@@ -29,9 +29,9 @@ class HistoryViewModel(
         launchApi(
             call = { getPaymentRequestsUseCase() },
             onSuccess = { requests ->
-                setState { copy(transactions = requests.map { it.toTransaction() }) }
+                setState { copy(transactions = requests.map { it.toTransaction() }, isLoading = false) }
             }
-        ).invokeOnCompletion { setState { copy(isRefreshing = false) } }
+        ).invokeOnCompletion { setState { copy(isRefreshing = false, isLoading = false) } }
     }
 
     private fun PaymentRequest.toTransaction(): Transaction {

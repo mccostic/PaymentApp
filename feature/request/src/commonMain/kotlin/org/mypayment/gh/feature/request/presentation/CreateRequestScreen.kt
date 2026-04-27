@@ -80,6 +80,7 @@ fun CreateRequestScreen(
                     description = state.description,
                     allowPayerAmount = state.allowPayerAmount,
                     loading = state.loading,
+                    isLoadingAccounts = state.isLoadingAccounts,
                     error = state.error,
                     onSelectAccount = { action(CreateRequestIntent.SelectAccount(it?.id)) },
                     onAmountChange = { action(CreateRequestIntent.UpdateAmount(it)) },
