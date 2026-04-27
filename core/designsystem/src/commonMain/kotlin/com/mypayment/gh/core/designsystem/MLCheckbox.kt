@@ -1,6 +1,7 @@
 package com.mypayment.gh.core.designsystem
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -8,21 +9,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 
-/**
- * Checkbox with label
- *
- * Usage:
- * MLCheckbox(
- *     checked = allowPayerAmount,
- *     onCheckedChange = { allowPayerAmount = it },
- *     label = "Let payer enter amount"
- * )
- */
 @Composable
 fun MLCheckbox(
     checked: Boolean,
@@ -33,7 +26,10 @@ fun MLCheckbox(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clickable { onCheckedChange(!checked) }
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null
+            ) { onCheckedChange(!checked) }
             .padding(vertical = MLinkSpacing.XSmall),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -42,14 +38,15 @@ fun MLCheckbox(
             onCheckedChange = onCheckedChange,
             colors = CheckboxDefaults.colors(
                 checkedColor = MLinkColors.Green500,
-                uncheckedColor = MLinkColors.Gray400
+                checkmarkColor = MLinkColors.White,
+                uncheckedColor = MaterialTheme.colorScheme.outline
             )
         )
-        Spacer(modifier = Modifier.width(MLinkSpacing.Medium))
+        Spacer(modifier = Modifier.width(MLinkSpacing.Small))
         Text(
             text = label,
             style = MLinkTypography.Body,
-            color = MLinkColors.Gray700
+            color = MaterialTheme.colorScheme.onSurface
         )
     }
 }
