@@ -30,7 +30,8 @@ class ProviderRepositoryImpl(
                 Provider(
                     id = dto.id,
                     name = dto.name,
-                    type = if (dto.type == "mobile_money") ProviderType.MOBILE_MONEY else ProviderType.BANK
+                    type = if (dto.type == "mobile_money") ProviderType.MOBILE_MONEY else ProviderType.BANK,
+                    currency = dto.currency.orEmpty()
                 )
             }
             cache[type] = providers

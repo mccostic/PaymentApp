@@ -2,6 +2,8 @@ package org.mypayment.gh.feature.account
 
 import com.mypayment.gh.core.network.ApiResult
 import com.mypayment.gh.core.network.AppException
+import com.mypayment.gh.core.network.model.PaginatedResult
+import com.mypayment.gh.core.network.model.PaginationInfo
 import kotlinx.coroutines.delay
 import org.mypayment.gh.feature.account.domain.AccountRepository
 import org.mypayment.gh.feature.account.domain.model.Account
@@ -29,13 +31,24 @@ class FakeAccountRepository : AccountRepository {
         )
     }
 
-    override suspend fun getAccounts(): ApiResult<List<Account>> {
+    override suspend fun getAccounts(page: Int, perPage: Int): ApiResult<PaginatedResult<Account>> {
         if (delayMillis > 0) delay(delayMillis)
-        return if (shouldReturnError) {
-            ApiResult.Error(errorToReturn ?: AppException.Network())
-        } else {
-            ApiResult.Success(_accounts.toList())
-        }
+        if (shouldReturnError) return ApiResult.Error(errorToReturn ?: AppException.Network())
+        val paged = _accounts.drop((page - 1) * perPage).take(perPage)
+        val totalPages = (_accounts.size + perPage - 1) / perPage
+        return ApiResult.Success(
+            PaginatedResult(
+                data = paged,
+                pagination = PaginationInfo(
+                    page = page,
+                    perPage = perPage,
+                    total = _accounts.size,
+                    totalPages = totalPages,
+                    hasNext = page < totalPages,
+                    hasPrev = page > 1
+                )
+            )
+        )
     }
 
     @OptIn(ExperimentalTime::class)
@@ -46,23 +59,23 @@ class FakeAccountRepository : AccountRepository {
         accountHolderName: String?,
         isDefault: Boolean,
         providerName: String,
-        providerType: AccountType
+        providerType: AccountType,
+        providerCurrency: String
     ): ApiResult<Account> {
         if (delayMillis > 0) delay(delayMillis)
-        if (shouldReturnError) {
-            return ApiResult.Error(errorToReturn ?: AppException.Network())
-        }
+        if (shouldReturnError) return ApiResult.Error(errorToReturn ?: AppException.Network())
 
-        val providerName = getProviderName(providerId)
+        val resolvedName = getProviderName(providerId)
         val accountType = getProviderType(providerId)
         val newAccount = Account(
             id = Clock.System.now().toEpochMilliseconds(),
             number = accountNumber,
             type = accountType,
             providerId = providerId.toString(),
-            providerName = providerName,
-            displayName = "$providerName ${accountNumber.takeLast(4)}",
+            providerName = resolvedName,
+            displayName = "$resolvedName ${accountNumber.takeLast(4)}",
             isDefault = isDefault,
+            currency = providerCurrency,
             accountHolderName = accountHolderName
         )
 
@@ -76,9 +89,7 @@ class FakeAccountRepository : AccountRepository {
         isActive: Boolean?,
         accountLabel: String?
     ): ApiResult<Account> {
-        if (shouldReturnError) {
-            return ApiResult.Error(errorToReturn ?: AppException.Network())
-        }
+        if (shouldReturnError) return ApiResult.Error(errorToReturn ?: AppException.Network())
         val idx = _accounts.indexOfFirst { it.id == id.toLong() }
         if (idx < 0) return ApiResult.Error(AppException.NotFound())
         val updated = _accounts[idx].copy(

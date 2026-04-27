@@ -14,7 +14,8 @@ data class Account(
     val isActive: Boolean = true,
     val currency: String = "",
     val accountLabel: String? = null,
-    val accountHolderName: String? = null
+    val accountHolderName: String? = null,
+    val lastTransactionAt: String? = null
 )
 
 @Serializable
