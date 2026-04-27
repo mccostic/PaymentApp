@@ -47,6 +47,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mypayment.gh.core.designsystem.MLCheckbox
@@ -428,6 +429,7 @@ private fun EmptyStateMessage(icon: Painter, title: String, subtitle: String) {
         Text(text = title, style = MLinkTypography.BodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(modifier = Modifier.height(MLinkSpacing.Small))
         Text(
+            textAlign = TextAlign.Center,
             text = subtitle,
             style = MLinkTypography.Body,
             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
