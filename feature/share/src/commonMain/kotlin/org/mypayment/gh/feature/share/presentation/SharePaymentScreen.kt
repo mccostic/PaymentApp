@@ -47,6 +47,7 @@ import com.mypayment.gh.core.designsystem.MLinkIcons.Send
 import com.mypayment.gh.core.designsystem.MLinkShapes
 import com.mypayment.gh.core.designsystem.MLinkSpacing
 import com.mypayment.gh.core.designsystem.MLinkTypography
+import com.mypayment.gh.core.designsystem.util.currencySymbol
 import com.mypayment.gh.core.mvi.CommonEffect
 import kotlinx.coroutines.flow.Flow
 
@@ -154,7 +155,7 @@ private fun PaymentSummaryCard(
             verticalArrangement = Arrangement.spacedBy(MLinkSpacing.Medium)
         ) {
             Text(
-                text = if (allowPayerAmount) "Amount to be entered" else "$currency$amount",
+                text = if (allowPayerAmount) "Amount to be entered" else "${if (currency.isNotBlank()) currencySymbol(currency) else ""}$amount",
                 style = MLinkTypography.Heading1,
                 color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center

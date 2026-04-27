@@ -18,6 +18,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.mypayment.gh.core.designsystem.MLGradientBackground
 import com.mypayment.gh.core.designsystem.MLPrimaryButton
+import com.mypayment.gh.core.designsystem.util.currencySymbol
 import com.mypayment.gh.core.designsystem.MLTextField
 import com.mypayment.gh.core.designsystem.MLinkColors
 import com.mypayment.gh.core.designsystem.MLinkSpacing
@@ -80,7 +81,7 @@ fun PublicPayScreen(
 
                         if (!details.payerSetsAmount && details.amount != null) {
                             Text(
-                                "${details.amount} ${details.currency}",
+                                "${currencySymbol(details.currency)}${details.amount}",
                                 style = MLinkTypography.Heading1,
                                 color = MLinkColors.White
                             )
@@ -106,7 +107,7 @@ fun PublicPayScreen(
                             MLTextField(
                                 value = state.amount,
                                 onValueChange = { action(PublicPayIntent.UpdateAmount(it)) },
-                                placeholder = "Amount (${details.currency})",
+                                placeholder = "Amount (${currencySymbol(details.currency)})",
                                 keyboardType = KeyboardType.Decimal,
                                 imeAction = ImeAction.Done
                             )
