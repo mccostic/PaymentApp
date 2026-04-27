@@ -11,6 +11,7 @@ import org.koin.compose.viewmodel.koinViewModel
 fun CreateRequestTab(
     onNavigateToAddAccount: () -> Unit,
     onNavigateToShare: (String, String, Boolean, String, Long, String, String) -> Unit,
+    onShowMoreAccounts: () -> Unit = {},
     pendingRequestAccountId: Long? = null,
     onPendingAccountConsumed: () -> Unit = {},
     modifier: Modifier = Modifier
@@ -32,6 +33,7 @@ fun CreateRequestTab(
         action = viewModel::sendIntent,
         onNavigateToAddAccount = onNavigateToAddAccount,
         onNavigateToShare = onNavigateToShare,
+        onShowMoreAccounts = onShowMoreAccounts,
         modifier = modifier
     )
 }

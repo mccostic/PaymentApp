@@ -67,6 +67,9 @@ fun DashboardScreen(
                 0 -> CreateRequestTab(
                     onNavigateToAddAccount = onNavigateToAddAccount,
                     onNavigateToShare = onNavigateToShare,
+                    onShowMoreAccounts = {
+                        viewModel.sendIntent(DashboardIntent.SelectTab(2))
+                    },
                     pendingRequestAccountId = state.pendingRequestAccountId,
                     onPendingAccountConsumed = {
                         viewModel.sendIntent(DashboardIntent.ClearPendingAccount)
