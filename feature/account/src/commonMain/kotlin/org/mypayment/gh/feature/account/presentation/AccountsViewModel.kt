@@ -54,8 +54,8 @@ class AccountsViewModel(
         if (refresh) setState { copy(isRefreshing = true) }
         launchApi(
             call = { getAccountsUseCase() },
-            onSuccess = { accounts -> setState { copy(accounts = accounts) } }
-        ).invokeOnCompletion { setState { copy(isRefreshing = false) } }
+            onSuccess = { accounts -> setState { copy(accounts = accounts, isLoading = false) } }
+        ).invokeOnCompletion { setState { copy(isRefreshing = false, isLoading = false) } }
     }
 
     private fun saveAccountChanges() {

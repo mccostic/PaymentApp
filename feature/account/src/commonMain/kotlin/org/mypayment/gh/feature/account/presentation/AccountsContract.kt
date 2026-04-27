@@ -21,6 +21,7 @@ sealed interface AccountsEffect {
 
 data class AccountsState(
     val accounts: List<Account> = emptyList(),
+    val isLoading: Boolean = true,
     val isRefreshing: Boolean = false,
     val editingAccount: Account? = null,
     val editLabel: String = "",

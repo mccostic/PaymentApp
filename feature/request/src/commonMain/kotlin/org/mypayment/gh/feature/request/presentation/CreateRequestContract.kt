@@ -20,6 +20,7 @@ data class CreateRequestState(
     val currency: String = "EUR",
     val allowPayerAmount: Boolean = false,
     val loading: Boolean = false,
+    val isLoadingAccounts: Boolean = true,
     val error: String? = null
 )
 
