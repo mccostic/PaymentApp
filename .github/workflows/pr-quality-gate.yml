@@ -13,7 +13,7 @@ concurrency:
 jobs:
   lint:
     name: 🔍 Lint & Code Quality
-    runs-on: macos-14
+    runs-on: ubuntu-latest
     timeout-minutes: 15
 
     steps:
@@ -64,7 +64,7 @@ jobs:
 
   test:
     name: 🧪 Unit Tests
-    runs-on: macos-14
+    runs-on: ubuntu-latest
     timeout-minutes: 30
 
     steps:
@@ -106,7 +106,7 @@ jobs:
 
   sonar:
     name: 📊 SonarCloud Analysis
-    runs-on: macos-14
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     needs: [lint, test]
     if: always() && (needs.lint.result == 'success' || needs.lint.result == 'failure') && (needs.test.result == 'success' || needs.test.result == 'failure')
@@ -139,7 +139,7 @@ jobs:
 
   build:
     name: 🏗️ Build
-    runs-on: macos-14
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     needs: [test]
 

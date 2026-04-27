@@ -188,7 +188,7 @@ fun AppNavHost(
                         popUpTo(DashboardRoute) { inclusive = true }
                     }
                 },
-                onNavigateToShare = { id, amount, allowPayerAmount, description, accountId, paymentLink, token,currency ->
+                onNavigateToShare = { id, amount, allowPayerAmount, description, accountId, paymentLink, token, currency ->
                     navController.navigate(
                         SharePaymentRoute(
                             id = id,
