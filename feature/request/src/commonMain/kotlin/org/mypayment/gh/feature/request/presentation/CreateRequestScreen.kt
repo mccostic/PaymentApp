@@ -3,15 +3,10 @@ package org.mypayment.gh.feature.request.presentation
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
-import com.mypayment.gh.core.designsystem.MLinkColors
-import com.mypayment.gh.core.designsystem.MLinkIcons
 import com.mypayment.gh.core.designsystem.MLinkSpacing
 import com.mypayment.gh.core.mvi.CommonEffect
 import kotlinx.coroutines.flow.Flow
@@ -25,6 +20,7 @@ fun CreateRequestScreen(
     action: (CreateRequestIntent) -> Unit,
     onNavigateToAddAccount: () -> Unit,
     onNavigateToShare: (String, String, Boolean, String, Long, String, String) -> Unit,
+    onShowMoreAccounts: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     LaunchedEffect(Unit) {
@@ -56,18 +52,7 @@ fun CreateRequestScreen(
     }
 
 
-    Scaffold (floatingActionButton = {
-        FloatingActionButton(
-            onClick = { action(CreateRequestIntent.NavigateToAddAccount) },
-            containerColor = MLinkColors.Green500,
-            contentColor = MaterialTheme.colorScheme.onPrimary
-        ) {
-            Icon(
-                painter = MLinkIcons.Plus(),
-                contentDescription = "Add account"
-            )
-        }
-    }){
+    Scaffold {
         LazyColumn(
             modifier = modifier.fillMaxSize(),
             contentPadding = PaddingValues(MLinkSpacing.Medium)
@@ -86,7 +71,9 @@ fun CreateRequestScreen(
                     onAmountChange = { action(CreateRequestIntent.UpdateAmount(it)) },
                     onDescriptionChange = { action(CreateRequestIntent.UpdateDescription(it)) },
                     onTogglePayerAmount = { action(CreateRequestIntent.ToggleAllowPayerAmount(it)) },
-                    onCreateRequest = { action(CreateRequestIntent.CreatePaymentRequest) }
+                    onCreateRequest = { action(CreateRequestIntent.CreatePaymentRequest) },
+                    onAddAccount = onNavigateToAddAccount,
+                    onShowMoreAccounts = onShowMoreAccounts
                 )
             }
         }
