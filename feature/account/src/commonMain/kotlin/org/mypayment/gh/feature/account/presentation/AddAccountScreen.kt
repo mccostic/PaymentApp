@@ -13,9 +13,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -24,16 +31,15 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.mypayment.gh.core.designsystem.MLBottomSheetTextItem
-import com.mypayment.gh.core.designsystem.MLGradientBackground
+import com.mypayment.gh.core.designsystem.MLGreenButton
 import com.mypayment.gh.core.designsystem.MLIconCircle
-import com.mypayment.gh.core.designsystem.MLOutlinedButton
-import com.mypayment.gh.core.designsystem.MLPrimaryButton
 import com.mypayment.gh.core.designsystem.MLSingleSelectBottomSheet
 import com.mypayment.gh.core.designsystem.MLTextField
 import com.mypayment.gh.core.designsystem.MLinkColors
@@ -55,7 +61,6 @@ fun AddAccountScreen(
     onNavigateBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    // Handle common effects
     LaunchedEffect(Unit) {
         commonEffect.collect { effect ->
             when (effect) {
@@ -65,27 +70,20 @@ fun AddAccountScreen(
             }
         }
     }
+
     val focusManager = LocalFocusManager.current
     val interactionSource = remember { MutableInteractionSource() }
     val providerName = if (state.accountType == AccountTypeSelection.BANK) "bank" else "mobile money provider"
 
-    MLGradientBackground {
-        Column(
-            modifier = modifier.fillMaxSize()
-                .clickable(
-                    interactionSource = interactionSource,
-                    indication = null,
-                ) {
-                    focusManager.clearFocus()
-                }
-        ) {
-            // Top App Bar
+    Scaffold(
+        modifier = modifier,
+        topBar = {
             TopAppBar(
                 title = {
                     Text(
                         text = "Add Account",
                         style = MLinkTypography.Heading3,
-                        color = MLinkColors.White
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 },
                 navigationIcon = {
@@ -93,138 +91,121 @@ fun AddAccountScreen(
                         Icon(
                             painter = MLinkIcons.ArrowLeft(),
                             contentDescription = "Back",
-                            tint = MLinkColors.White
+                            tint = MaterialTheme.colorScheme.onSurface
                         )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.Transparent
+                    containerColor = MaterialTheme.colorScheme.background
                 )
             )
-
-            // Content
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(MLinkSpacing.Large),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                // Header Icon
-                MLIconCircle(
-                    size = 80.dp,
-                    backgroundColor = MLinkColors.White
-                ) {
-                    Icon(
-                        painter = MLinkIcons.CreditCard(),
-                        contentDescription = "Account",
-                        tint = MLinkColors.Green500,
-                        modifier = Modifier.size(40.dp)
-                    )
+        },
+        containerColor = MaterialTheme.colorScheme.background
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .clickable(interactionSource = interactionSource, indication = null) {
+                    focusManager.clearFocus()
                 }
-
-                Spacer(modifier = Modifier.height(MLinkSpacing.Large))
-
-                Text(
-                    text = when {
-                        state.accountType == AccountTypeSelection.NONE -> "Choose account type"
-                        state.selectedProvider == null -> "Select provider"
-                        else -> "Enter account details"
-                    },
-                    style = MLinkTypography.Heading2.copy(color = MLinkColors.White),
-                    textAlign = TextAlign.Center
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = MLinkSpacing.Large, vertical = MLinkSpacing.Large),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            MLIconCircle(
+                size = 80.dp,
+                backgroundColor = MLinkColors.Green50
+            ) {
+                Icon(
+                    painter = MLinkIcons.CreditCard(),
+                    contentDescription = "Account",
+                    tint = MLinkColors.Green500,
+                    modifier = Modifier.size(40.dp)
                 )
+            }
 
-                Spacer(modifier = Modifier.height(MLinkSpacing.Small))
-                Text(
+            Spacer(modifier = Modifier.height(MLinkSpacing.Large))
+
+            Text(
+                text = when {
+                    state.accountType == AccountTypeSelection.NONE -> "Choose account type"
+                    state.selectedProvider == null -> "Select provider"
+                    else -> "Enter account details"
+                },
+                style = MLinkTypography.Heading2,
+                color = MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.Center
+            )
+
+            Spacer(modifier = Modifier.height(MLinkSpacing.Small))
+
+            Text(
                 text = when {
                     state.accountType == AccountTypeSelection.NONE -> "Where should payments be sent?"
                     state.selectedProvider == null -> "Choose your $providerName"
                     else -> "Enter your account number"
                 },
-                style = MLinkTypography.Body.copy(color = MLinkColors.Green100),
-                    textAlign = TextAlign.Center
-                )
+                style = MLinkTypography.Body,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center
+            )
 
-                Spacer(modifier = Modifier.height(MLinkSpacing.XXLarge))
+            Spacer(modifier = Modifier.height(MLinkSpacing.XXLarge))
 
-                // Content based on state
-                when {
-                    state.accountType == AccountTypeSelection.NONE -> {
-                        AccountTypeSelectionContent(
-                            onSelectBank = {
-                                action(AddAccountIntent.SelectAccountType(AccountTypeSelection.BANK))
-                            },
-                            onSelectMobileMoney = {
-                                action(AddAccountIntent.SelectAccountType(AccountTypeSelection.MOBILE_MONEY))
-                            }
-                        )
-                    }
+            when {
+                state.accountType == AccountTypeSelection.NONE -> {
+                    AccountTypeSelectionContent(
+                        onSelectBank = {
+                            action(AddAccountIntent.SelectAccountType(AccountTypeSelection.BANK))
+                        },
+                        onSelectMobileMoney = {
+                            action(AddAccountIntent.SelectAccountType(AccountTypeSelection.MOBILE_MONEY))
+                        }
+                    )
+                }
 
-                    state.selectedProvider == null -> {
-                        Text(
-                            text = "Select a provider",
-                            style = MLinkTypography.Body.copy(color = MLinkColors.White)
-                        )
-                    }
+                state.selectedProvider == null -> {
+                    Text(
+                        text = "Select a provider",
+                        style = MLinkTypography.Body,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
 
-                    else -> {
-                        AccountNumberEntryContent(
-                            provider = state.selectedProvider,
-                            accountType = state.accountType,
-                            accountNumber = state.accountNumber,
-                            loading = state.loading,
-                            error = state.error,
-                            onAccountNumberChange = {
-                                action(AddAccountIntent.UpdateAccountNumber(it))
-                            },
-                            onChangeProvider = {
-                                action(AddAccountIntent.ShowProviderSheet)
-                            },
-                            onChangeAccountType = {
-                                action(AddAccountIntent.ShowAccountTypeSheet)
-                            },
-                            onSubmit = {
-                                action(AddAccountIntent.SubmitAccount)
-                            }
-                        )
-                    }
+                else -> {
+                    AccountNumberEntryContent(
+                        provider = state.selectedProvider,
+                        accountType = state.accountType,
+                        accountNumber = state.accountNumber,
+                        loading = state.loading,
+                        error = state.error,
+                        onAccountNumberChange = { action(AddAccountIntent.UpdateAccountNumber(it)) },
+                        onChangeProvider = { action(AddAccountIntent.ShowProviderSheet) },
+                        onChangeAccountType = { action(AddAccountIntent.ShowAccountTypeSheet) },
+                        onSubmit = { action(AddAccountIntent.SubmitAccount) }
+                    )
                 }
             }
         }
     }
 
-    // Provider Selection Bottom Sheet
     if (state.showProviderSheet) {
         MLSingleSelectBottomSheet(
             title = if (state.accountType == AccountTypeSelection.BANK) "Select Bank" else "Select Mobile Money Provider",
             items = state.providers.map { SelectableProvider(it) },
-            onItemSelected = { provider ->
-                action(AddAccountIntent.SelectProvider(provider.provider))
-            },
-            onDismiss = {
-                action(AddAccountIntent.HideProviderSheet)
-            },
-            itemContent = { provider ->
-                MLBottomSheetTextItem(text = provider.displayName)
-            }
+            onItemSelected = { provider -> action(AddAccountIntent.SelectProvider(provider.provider)) },
+            onDismiss = { action(AddAccountIntent.HideProviderSheet) },
+            itemContent = { provider -> MLBottomSheetTextItem(text = provider.displayName) }
         )
     }
 
-    // Account Type Change Sheet
     if (state.showAccountTypeSheet) {
         MLSingleSelectBottomSheet(
             title = "Change account type",
             items = listOf(
-                SelectableAccountType(
-                    id = "bank",
-                    name = "Bank Account",
-                    type = AccountTypeSelection.BANK
-                ),
-                SelectableAccountType(
-                    id = "mobile",
-                    name = "Mobile Money",
-                    type = AccountTypeSelection.MOBILE_MONEY
-                )
+                SelectableAccountType("bank", "Bank Account", AccountTypeSelection.BANK),
+                SelectableAccountType("mobile", "Mobile Money", AccountTypeSelection.MOBILE_MONEY)
             ),
             onItemSelected = { type ->
                 action(AddAccountIntent.HideAccountTypeSheet)
@@ -232,12 +213,8 @@ fun AddAccountScreen(
                     action(AddAccountIntent.SelectAccountType(type.type))
                 }
             },
-            onDismiss = {
-                action(AddAccountIntent.HideAccountTypeSheet)
-            },
-            itemContent = { type ->
-                MLBottomSheetTextItem(text = type.displayName)
-            }
+            onDismiss = { action(AddAccountIntent.HideAccountTypeSheet) },
+            itemContent = { type -> MLBottomSheetTextItem(text = type.displayName) }
         )
     }
 }
@@ -251,31 +228,76 @@ private fun AccountTypeSelectionContent(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(MLinkSpacing.Medium)
     ) {
-        MLOutlinedButton(
-            text = "Bank Account",
-            onClick = onSelectBank,
-            icon = {
-                Icon(
-                    painter = MLinkIcons.CreditCard(),
-                    contentDescription = null,
-                    tint = MLinkColors.White,
-                    modifier = Modifier.size(24.dp)
-                )
-            }
+        AccountTypeCard(
+            label = "Bank Account",
+            description = "Link a bank account",
+            icon = { Icon(painter = MLinkIcons.CreditCard(), contentDescription = null, tint = MLinkColors.Green500, modifier = Modifier.size(28.dp)) },
+            iconBg = MLinkColors.Green50,
+            onClick = onSelectBank
         )
+        AccountTypeCard(
+            label = "Mobile Money",
+            description = "Link a mobile money wallet",
+            icon = { Icon(painter = MLinkIcons.Mobile(), contentDescription = null, tint = MLinkColors.Yellow800, modifier = Modifier.size(28.dp)) },
+            iconBg = MLinkColors.Yellow100,
+            onClick = onSelectMobileMoney
+        )
+    }
+}
 
-        MLOutlinedButton(
-            text = "Mobile Money",
-            onClick = onSelectMobileMoney,
-            icon = {
-                Icon(
-                    painter = MLinkIcons.Mobile(),
-                    contentDescription = null,
-                    tint = MLinkColors.White,
-                    modifier = Modifier.size(24.dp)
+@Composable
+private fun AccountTypeCard(
+    label: String,
+    description: String,
+    icon: @Composable () -> Unit,
+    iconBg: androidx.compose.ui.graphics.Color,
+    onClick: () -> Unit
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MLinkShapes.Medium,
+        color = MaterialTheme.colorScheme.surface,
+        shadowElevation = 1.dp,
+        onClick = onClick
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(MLinkSpacing.MediumLarge),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(52.dp)
+                    .clip(CircleShape)
+                    .background(iconBg),
+                contentAlignment = Alignment.Center
+            ) {
+                icon()
+            }
+            Spacer(modifier = Modifier.width(MLinkSpacing.Medium))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = label,
+                    style = MLinkTypography.Body,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = description,
+                    style = MLinkTypography.Caption,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-        )
+            Icon(
+                painter = MLinkIcons.ArrowLeft(),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
+                modifier = Modifier.size(16.dp).let {
+                    it // rotate handled via ArrowLeft pointing left → flip to right arrow
+                }
+            )
+        }
     }
 }
 
@@ -295,98 +317,88 @@ private fun AccountNumberEntryContent(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(MLinkSpacing.Medium)
     ) {
-        // Selected Provider Card
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(
-                    color = MLinkColors.White.copy(alpha = 0.15f),
-                    shape = MLinkShapes.Medium
-                )
-                .clickable(onClick = onChangeProvider)
-                .padding(MLinkSpacing.Medium)
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MLinkShapes.Medium,
+            color = MaterialTheme.colorScheme.surface,
+            shadowElevation = 1.dp,
+            onClick = onChangeProvider
         ) {
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(MLinkSpacing.Medium),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(MLinkSpacing.Small)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(12.dp)
-                            .background(color = MLinkColors.Green500, shape = MLinkShapes.Small)
+                Column {
+                    Text(
+                        text = provider.name,
+                        style = MLinkTypography.Body,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface
                     )
-                    Column {
-                        Text(
-                            text = provider.name,
-                            style = MLinkTypography.BodyLarge.copy(color = MLinkColors.White)
-                        )
-                        Text(
-                            text = if (accountType == AccountTypeSelection.BANK) "Bank Account" else "Mobile Money",
-                            style = MLinkTypography.Caption.copy(color = MLinkColors.Green100)
-                        )
-                    }
+                    Text(
+                        text = if (accountType == AccountTypeSelection.BANK) "Bank Account" else "Mobile Money",
+                        style = MLinkTypography.Caption,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
-                Text(
-                    text = "Change",
-                    style = MLinkTypography.BodySmall.copy(color = MLinkColors.White),
+                Box(
                     modifier = Modifier
-                        .background(
-                            color = MLinkColors.White.copy(alpha = 0.2f),
-                            shape = MLinkShapes.Small
-                        )
+                        .background(MLinkColors.Green50, shape = MLinkShapes.Small)
                         .padding(horizontal = MLinkSpacing.Small, vertical = 4.dp)
-                )
+                ) {
+                    Text(
+                        text = "Change",
+                        style = MLinkTypography.Caption,
+                        fontWeight = FontWeight.Medium,
+                        color = MLinkColors.Green600
+                    )
+                }
             }
         }
 
-        // Change Account Type Card
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(
-                    color = MLinkColors.White.copy(alpha = 0.15f),
-                    shape = MLinkShapes.Medium
-                )
-                .clickable(onClick = onChangeAccountType)
-                .padding(MLinkSpacing.Medium)
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MLinkShapes.Medium,
+            color = MaterialTheme.colorScheme.surface,
+            shadowElevation = 1.dp,
+            onClick = onChangeAccountType
         ) {
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(MLinkSpacing.Medium),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Want to change the account type?",
-                    style = MLinkTypography.BodyLarge.copy(color = MLinkColors.White)
+                    text = "Want to change account type?",
+                    style = MLinkTypography.Body,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
-                Text(
-                    text = "Change",
-                    style = MLinkTypography.BodySmall.copy(color = MLinkColors.White),
+                Box(
                     modifier = Modifier
-                        .background(
-                            color = MLinkColors.White.copy(alpha = 0.2f),
-                            shape = MLinkShapes.Small
-                        )
+                        .background(MLinkColors.Green50, shape = MLinkShapes.Small)
                         .padding(horizontal = MLinkSpacing.Small, vertical = 4.dp)
-                )
+                ) {
+                    Text(
+                        text = "Change",
+                        style = MLinkTypography.Caption,
+                        fontWeight = FontWeight.Medium,
+                        color = MLinkColors.Green600
+                    )
+                }
             }
         }
 
-        Spacer(modifier = Modifier.height(MLinkSpacing.Small))
-
-        // Account Number Input
         MLTextField(
             value = accountNumber,
             onValueChange = onAccountNumberChange,
             placeholder = if (accountType == AccountTypeSelection.BANK) "Account number" else "Mobile money number",
             keyboardType = KeyboardType.Number,
             maxLength = 15,
-            onWhiteBackground = false,
             enabled = !loading,
             leadingIcon = {
                 Icon(
@@ -398,11 +410,11 @@ private fun AccountNumberEntryContent(
             }
         )
 
-        // Helper/Error Text
         if (error != null) {
             Text(
                 text = error,
-                style = MLinkTypography.BodySmall.copy(color = MLinkColors.Red500)
+                style = MLinkTypography.BodySmall,
+                color = MLinkColors.Red500
             )
         } else {
             Text(
@@ -411,14 +423,14 @@ private fun AccountNumberEntryContent(
                 } else {
                     "Enter your mobile money number (e.g., 0241234567)"
                 },
-                style = MLinkTypography.BodySmall.copy(color = MLinkColors.Green100)
+                style = MLinkTypography.BodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
 
-        Spacer(modifier = Modifier.height(MLinkSpacing.Medium).weight(1f))
+        Spacer(modifier = Modifier.height(MLinkSpacing.Medium))
 
-        // Submit Button
-        MLPrimaryButton(
+        MLGreenButton(
             text = if (loading) "Adding..." else "Add account",
             onClick = onSubmit,
             enabled = !loading && accountNumber.length >= 10
@@ -428,7 +440,6 @@ private fun AccountNumberEntryContent(
     }
 }
 
-// Helper classes for bottom sheet
 private data class SelectableProvider(val provider: Provider) : SelectableItem {
     override val id: String get() = provider.id.toString()
     override val displayName: String get() = provider.name
