@@ -52,6 +52,8 @@ kotlin {
             implementation(libs.androidx.core.splashscreen)
             implementation(libs.datastore.preferences)
             implementation(libs.okio)
+            implementation(libs.coil.compose)
+            implementation(libs.coil.network.ktor)
         }
         commonMain.dependencies {
             implementation(compose.runtime)
@@ -94,6 +96,8 @@ kotlin {
             implementation(libs.ktor.darwin)
             implementation(libs.datastore.preferences)
             implementation(libs.okio)
+            implementation(libs.coil.compose)
+            implementation(libs.coil.network.ktor)
         }
     }
 }
