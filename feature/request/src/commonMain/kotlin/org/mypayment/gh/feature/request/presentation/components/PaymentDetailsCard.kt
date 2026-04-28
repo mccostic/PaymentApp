@@ -111,7 +111,9 @@ fun PaymentDetailsCard(
                     keyboardType = KeyboardType.Decimal,
                     leadingIcon = {
                         Text(
-                            text = selectedAccount?.currency?.takeIf { it.isNotBlank() }?.let { currencySymbol(it) } ?: "—",
+                            text = selectedAccount?.let {
+                        it.currencySymbol.takeIf { s -> s.isNotBlank() } ?: currencySymbol(it.currency)
+                    } ?: "—",
                             style = MLinkTypography.BodyLarge,
                             color = if (selectedAccount?.currency.isNullOrBlank())
                                 MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)

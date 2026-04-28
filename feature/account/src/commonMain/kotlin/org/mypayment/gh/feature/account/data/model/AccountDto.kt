@@ -16,6 +16,7 @@ data class AccountDto(
     @SerialName("account_holder_name") val accountHolderName: String? = null,
     @SerialName("provider_currency") val providerCurrency: String? = null,
     @SerialName("provider_country_code") val providerCountryCode: String? = null,
+    @SerialName("provider_currency_symbol") val providerCurrencySymbol: String? = null,
     @SerialName("is_default") val isDefault: Int = 0,
     @SerialName("is_active") val isActive: Int = 1,
     @SerialName("last_transaction_at") val lastTransactionAt: String? = null
