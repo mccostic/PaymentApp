@@ -70,9 +70,10 @@ fun countryFlagEmoji(countryCode: String): String {
     }.joinToString("")
 }
 
-// Single-country currencies → ISO 3166-1 alpha-2 code.
-// Multi-country currencies (USD, EUR, XAF, XOF …) are intentionally omitted.
+// Currency → ISO 3166-1 alpha-2 (or ISO 3166-1 regional) country code.
+// Multi-country currencies use a best-fit regional code (EUR→EU, USD→US, XAF/XOF→regional).
 private val CURRENCY_COUNTRY = mapOf(
+    "EUR" to "EU", "USD" to "US", "XAF" to "CM", "XOF" to "SN", "XPF" to "PF",
     "AED" to "AE", "AFN" to "AF", "ALL" to "AL", "AMD" to "AM", "AOA" to "AO",
     "ARS" to "AR", "AUD" to "AU", "AZN" to "AZ", "BAM" to "BA", "BBD" to "BB",
     "BDT" to "BD", "BGN" to "BG", "BHD" to "BH", "BIF" to "BI", "BND" to "BN",
