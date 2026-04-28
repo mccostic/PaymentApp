@@ -39,7 +39,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -298,9 +297,19 @@ private fun DateHeader(label: String) {
 @Composable
 private fun TransactionRow(transaction: Transaction) {
     val isDark = MaterialTheme.colorScheme.background == MLinkColors.Dark900
+    val isMobileMoney = isMobileMoneyAccount(transaction.accountName)
 
-    val (avatarBg, avatarText) = remember(transaction.description, isDark) {
-        avatarColors(transaction.description, isDark)
+    val avatarBg = when {
+        isMobileMoney && isDark -> MLinkColors.Yellow800.copy(alpha = 0.3f)
+        isMobileMoney          -> MLinkColors.Yellow100
+        isDark                 -> MLinkColors.Blue800.copy(alpha = 0.3f)
+        else                   -> MLinkColors.Blue50
+    }
+    val avatarIconTint = when {
+        isMobileMoney && isDark -> MLinkColors.Yellow100
+        isMobileMoney          -> MLinkColors.Yellow800
+        isDark                 -> MLinkColors.Blue200
+        else                   -> MLinkColors.Blue800
     }
 
     val amountColor = when (transaction.status) {
@@ -338,11 +347,11 @@ private fun TransactionRow(transaction: Transaction) {
                     .background(avatarBg),
                 contentAlignment = Alignment.Center
             ) {
-                Text(
-                    text = txInitials(transaction.description),
-                    style = MLinkTypography.BodyMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = avatarText
+                Icon(
+                    painter = if (isMobileMoney) MLinkIcons.Mobile() else MLinkIcons.CreditCard(),
+                    contentDescription = null,
+                    tint = avatarIconTint,
+                    modifier = Modifier.size(24.dp)
                 )
             }
             StatusBadge(
@@ -467,34 +476,10 @@ private fun TransactionRowSkeleton() {
     }
 }
 
-private val AVATAR_PALETTES = listOf(
-    Pair(MLinkColors.Blue50, MLinkColors.Blue800),
-    Pair(MLinkColors.Green100, MLinkColors.Green800),
-    Pair(MLinkColors.Yellow100, MLinkColors.Yellow800),
-    Pair(MLinkColors.Red100, MLinkColors.Red800),
-)
-
-private val AVATAR_PALETTES_DARK = listOf(
-    Pair(MLinkColors.Blue800.copy(alpha = 0.3f), MLinkColors.Blue200),
-    Pair(MLinkColors.Green800.copy(alpha = 0.3f), MLinkColors.Green200),
-    Pair(MLinkColors.Yellow800.copy(alpha = 0.3f), MLinkColors.Yellow100),
-    Pair(MLinkColors.Red800.copy(alpha = 0.3f), MLinkColors.Red100),
-)
-
-private fun avatarColors(name: String, isDark: Boolean): Pair<Color, Color> {
-    val palette = if (isDark) AVATAR_PALETTES_DARK else AVATAR_PALETTES
-    val idx = (name.hashCode() and 0x7FFFFFFF) % palette.size
-    return palette[idx]
-}
-
-private fun txInitials(description: String): String {
-    val parts = description.trim().split(" ").filter { it.isNotBlank() }
-    return when {
-        parts.size >= 2 -> "${parts[0].first()}${parts[1].first()}".uppercase()
-        parts.size == 1 -> parts[0].take(2).uppercase()
-        else -> "??"
-    }
-}
+private fun isMobileMoneyAccount(accountName: String) =
+    accountName.contains("Money", ignoreCase = true) ||
+    accountName.contains("Mobile", ignoreCase = true) ||
+    accountName.contains("MoMo", ignoreCase = true)
 
 @OptIn(ExperimentalTime::class)
 private fun dateKey(timestamp: Long): String {
