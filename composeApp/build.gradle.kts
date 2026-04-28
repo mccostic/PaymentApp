@@ -50,6 +50,8 @@ kotlin {
             implementation(compose.components.uiToolingPreview)
             implementation(libs.androidx.activity.compose)
             implementation(libs.androidx.core.splashscreen)
+            implementation(libs.datastore.preferences)
+            implementation(libs.okio)
         }
         commonMain.dependencies {
             implementation(compose.runtime)
@@ -90,6 +92,8 @@ kotlin {
         }
         iosMain.dependencies {
             implementation(libs.ktor.darwin)
+            implementation(libs.datastore.preferences)
+            implementation(libs.okio)
         }
     }
 }

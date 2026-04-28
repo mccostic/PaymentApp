@@ -13,6 +13,7 @@ data class Account(
     val isDefault: Boolean = false,
     val isActive: Boolean = true,
     val currency: String = "",
+    val countryCode: String = "",
     val accountLabel: String? = null,
     val accountHolderName: String? = null,
     val lastTransactionAt: String? = null

@@ -51,7 +51,8 @@ class AccountRepositoryImpl(
         isDefault: Boolean,
         providerName: String,
         providerType: AccountType,
-        providerCurrency: String
+        providerCurrency: String,
+        providerCountryCode: String
     ): ApiResult<Account> = safeApiCall(Dispatchers.IO) {
         val response: AddAccountResponse = http.post("$base/api/accounts") {
             contentType(ContentType.Application.Json)
@@ -74,6 +75,7 @@ class AccountRepositoryImpl(
             displayName = "$providerName $last4",
             isDefault = isDefault,
             currency = providerCurrency,
+            countryCode = providerCountryCode,
             accountLabel = accountLabel,
             accountHolderName = accountHolderName
         )
@@ -103,6 +105,7 @@ class AccountRepositoryImpl(
             providerName = providerName ?: "",
             displayName = accountLabel ?: "${providerName ?: ""} $last4",
             currency = providerCurrency ?: "",
+            countryCode = providerCountryCode ?: "",
             isDefault = isDefault == 1,
             isActive = isActive == 1,
             accountLabel = accountLabel,

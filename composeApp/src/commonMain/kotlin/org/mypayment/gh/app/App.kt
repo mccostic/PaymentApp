@@ -15,8 +15,10 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import kotlinx.serialization.Serializable
+import com.mypayment.gh.core.network.TokenRepository
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
+import org.mypayment.gh.app.di.DeepLinkHandler
 import org.mypayment.gh.feature.account.presentation.AccountsIntent
 import org.mypayment.gh.feature.account.presentation.AccountsViewModel
 import org.mypayment.gh.feature.account.presentation.AddAccountEffect
@@ -80,8 +82,12 @@ data class SharePaymentRoute(
 )
 
 @Composable
-fun App() {
+fun App(deepLinkToken: String? = null) {
     val themeStore = koinInject<ThemeStore>()
+    val deepLinkHandler = koinInject<DeepLinkHandler>()
+    if (deepLinkToken != null) {
+        deepLinkHandler.pendingPayToken = deepLinkToken
+    }
     MLinkTheme(preference = themeStore.preference) {
         val navController = rememberNavController()
         AppNavHost(
@@ -102,10 +108,20 @@ fun AppNavHost(
         modifier = modifier
     ) {
         composable<SplashRoute> {
+            val tokenRepo = koinInject<TokenRepository>()
+            val deepLinkHandler = koinInject<DeepLinkHandler>()
             SplashScreen(
                 onComplete = {
-                    navController.navigate(PhoneNumberRoute) {
-                        popUpTo(SplashRoute) { inclusive = true }
+                    val pendingToken = deepLinkHandler.pendingPayToken
+                    if (pendingToken != null && tokenRepo.isAuthenticated()) {
+                        deepLinkHandler.pendingPayToken = null
+                        navController.navigate(PublicPayRoute(pendingToken)) {
+                            popUpTo(SplashRoute) { inclusive = true }
+                        }
+                    } else {
+                        navController.navigate(PhoneNumberRoute) {
+                            popUpTo(SplashRoute) { inclusive = true }
+                        }
                     }
                 }
             )
@@ -194,6 +210,14 @@ fun AppNavHost(
         }
 
         composable<DashboardRoute> {
+            val deepLinkHandler = koinInject<DeepLinkHandler>()
+            LaunchedEffect(Unit) {
+                val pendingToken = deepLinkHandler.pendingPayToken
+                if (pendingToken != null) {
+                    deepLinkHandler.pendingPayToken = null
+                    navController.navigate(PublicPayRoute(pendingToken))
+                }
+            }
             DashboardScreen(
                 onNavigateToAddAccount = { navController.navigate(AddAccountRoute) },
                 onLogout = {

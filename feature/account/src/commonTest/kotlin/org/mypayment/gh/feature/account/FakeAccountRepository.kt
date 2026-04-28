@@ -60,7 +60,8 @@ class FakeAccountRepository : AccountRepository {
         isDefault: Boolean,
         providerName: String,
         providerType: AccountType,
-        providerCurrency: String
+        providerCurrency: String,
+        providerCountryCode: String
     ): ApiResult<Account> {
         if (delayMillis > 0) delay(delayMillis)
         if (shouldReturnError) return ApiResult.Error(errorToReturn ?: AppException.Network())

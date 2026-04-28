@@ -58,3 +58,14 @@ fun currencySymbol(currencyCode: String): String {
 
 fun currencyFractionDigits(currencyCode: String): Int =
     CURRENCY_FRACTION_DIGITS[currencyCode.uppercase()] ?: 2
+
+fun countryFlagEmoji(countryCode: String): String {
+    if (countryCode.length != 2) return ""
+    val base = 0x1F1E6 - 'A'.code
+    return countryCode.uppercase().map { char ->
+        val cp = char.code + base
+        val high = ((cp - 0x10000) shr 10) + 0xD800
+        val low = ((cp - 0x10000) and 0x3FF) + 0xDC00
+        "${high.toChar()}${low.toChar()}"
+    }.joinToString("")
+}
