@@ -1,6 +1,5 @@
 package org.mypayment.gh.feature.account.presentation
 
-import androidx.compose.foundation.border
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -51,9 +50,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.mypayment.gh.core.designsystem.FlagBadge
 import com.mypayment.gh.core.designsystem.MLCheckbox
-import com.mypayment.gh.core.designsystem.util.countryFlagEmoji
 import com.mypayment.gh.core.designsystem.MLGreenButton
 import com.mypayment.gh.core.designsystem.MLHorizontalDivider
 import com.mypayment.gh.core.designsystem.MLTextField
@@ -370,19 +368,12 @@ private fun AccountRow(account: Account, onClick: () -> Unit) {
                     color = avatarText
                 )
             }
-            val flag = countryFlagEmoji(account.countryCode)
-            if (flag.isNotEmpty()) {
-                Box(
-                    modifier = Modifier
-                        .size(18.dp)
-                        .align(Alignment.BottomEnd)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.surface)
-                        .border(1.dp, MaterialTheme.colorScheme.background, CircleShape),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(text = flag, fontSize = 10.sp)
-                }
+            if (account.countryCode.length == 2) {
+                FlagBadge(
+                    countryCode = account.countryCode,
+                    size = 22.dp,
+                    modifier = Modifier.align(Alignment.BottomEnd)
+                )
             }
         }
 

@@ -45,8 +45,7 @@ import com.mypayment.gh.core.designsystem.MLinkShapes
 import com.mypayment.gh.core.designsystem.MLinkSpacing
 import com.mypayment.gh.core.designsystem.MLinkTypography
 import com.mypayment.gh.core.designsystem.shimmerBrush
-import androidx.compose.ui.unit.sp
-import com.mypayment.gh.core.designsystem.util.countryFlagEmoji
+import com.mypayment.gh.core.designsystem.FlagBadge
 import com.mypayment.gh.core.designsystem.util.currencySymbol
 import org.mypayment.gh.feature.account.domain.model.Account
 import org.mypayment.gh.feature.account.domain.model.AccountType
@@ -186,19 +185,12 @@ fun PaymentDetailsCard(
                                     color = avatarText
                                 )
                             }
-                            val flag = countryFlagEmoji(selectedAccount.countryCode)
-                            if (flag.isNotEmpty()) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(14.dp)
-                                        .align(Alignment.BottomEnd)
-                                        .clip(CircleShape)
-                                        .background(MaterialTheme.colorScheme.surface)
-                                        .border(1.dp, MaterialTheme.colorScheme.background, CircleShape),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Text(text = flag, fontSize = 8.sp)
-                                }
+                            if (selectedAccount.countryCode.length == 2) {
+                                FlagBadge(
+                                    countryCode = selectedAccount.countryCode,
+                                    size = 16.dp,
+                                    modifier = Modifier.align(Alignment.BottomEnd)
+                                )
                             }
                         }
                         Spacer(modifier = Modifier.width(MLinkSpacing.Small))
@@ -369,19 +361,12 @@ private fun AccountRow(account: Account, selected: Boolean, onClick: () -> Unit)
                     color = avatarText
                 )
             }
-            val flag = countryFlagEmoji(account.countryCode)
-            if (flag.isNotEmpty()) {
-                Box(
-                    modifier = Modifier
-                        .size(16.dp)
-                        .align(Alignment.BottomEnd)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.surface)
-                        .border(1.dp, MaterialTheme.colorScheme.background, CircleShape),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(text = flag, fontSize = 9.sp)
-                }
+            if (account.countryCode.length == 2) {
+                FlagBadge(
+                    countryCode = account.countryCode,
+                    size = 18.dp,
+                    modifier = Modifier.align(Alignment.BottomEnd)
+                )
             }
         }
         Spacer(modifier = Modifier.width(MLinkSpacing.Medium))
