@@ -20,7 +20,7 @@ import org.mypayment.gh.feature.account.data.model.AccountsResponse
 import org.mypayment.gh.feature.account.data.model.AddAccountResponse
 import org.mypayment.gh.feature.account.data.model.CreateAccountRequest
 import org.mypayment.gh.feature.account.data.model.UpdateAccountRequest
-import com.mypayment.gh.core.designsystem.util.currencyToCountryCode
+import com.mypayment.gh.core.designsystem.util.currencySymbol
 import org.mypayment.gh.feature.account.domain.AccountRepository
 import org.mypayment.gh.feature.account.domain.model.Account
 import org.mypayment.gh.feature.account.domain.model.AccountType
@@ -76,8 +76,8 @@ class AccountRepositoryImpl(
             displayName = "$providerName $last4",
             isDefault = isDefault,
             currency = providerCurrency,
-            countryCode = providerCountryCode.takeIf { it.isNotBlank() }
-                ?: currencyToCountryCode(providerCurrency),
+            currencySymbol = currencySymbol(providerCurrency),
+            countryCode = providerCountryCode,
             accountLabel = accountLabel,
             accountHolderName = accountHolderName
         )
@@ -106,9 +106,9 @@ class AccountRepositoryImpl(
             providerId = providerId?.toString() ?: "",
             providerName = providerName ?: "",
             displayName = accountLabel ?: "${providerName ?: ""} $last4",
-            currency = providerCurrency ?: "",
-            countryCode = providerCountryCode?.takeIf { it.isNotBlank() }
-                ?: currencyToCountryCode(providerCurrency ?: ""),
+            currency = providerCurrency.orEmpty(),
+            currencySymbol = providerCurrencySymbol.orEmpty(),
+            countryCode = providerCountryCode.orEmpty(),
             isDefault = isDefault == 1,
             isActive = isActive == 1,
             accountLabel = accountLabel,
