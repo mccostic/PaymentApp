@@ -14,7 +14,8 @@ interface AddAccountUseCase {
         isDefault: Boolean = false,
         providerName: String = "",
         providerType: AccountType = AccountType.BANK,
-        providerCurrency: String = ""
+        providerCurrency: String = "",
+        providerCountryCode: String = ""
     ): ApiResult<Account>
 }
 
@@ -29,7 +30,8 @@ class AddAccountUseCaseImpl(
         isDefault: Boolean,
         providerName: String,
         providerType: AccountType,
-        providerCurrency: String
+        providerCurrency: String,
+        providerCountryCode: String
     ): ApiResult<Account> = repository.addAccount(
         providerId = providerId,
         accountNumber = accountNumber,
@@ -38,6 +40,7 @@ class AddAccountUseCaseImpl(
         isDefault = isDefault,
         providerName = providerName,
         providerType = providerType,
-        providerCurrency = providerCurrency
+        providerCurrency = providerCurrency,
+        providerCountryCode = providerCountryCode
     )
 }

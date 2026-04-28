@@ -15,7 +15,8 @@ interface AccountRepository {
         isDefault: Boolean,
         providerName: String = "",
         providerType: AccountType = AccountType.BANK,
-        providerCurrency: String = ""
+        providerCurrency: String = "",
+        providerCountryCode: String = ""
     ): ApiResult<Account>
     suspend fun updateAccount(
         id: Int,

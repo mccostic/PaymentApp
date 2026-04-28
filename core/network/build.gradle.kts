@@ -73,6 +73,7 @@ kotlin {
                 implementation(libs.ktor.logging)
                 implementation(libs.ktor.content)
                 implementation(libs.ktor.auth)
+                implementation(libs.datastore.preferences)
                // implementation(project(":core:auth"))
                 // Add KMP dependencies here
             }

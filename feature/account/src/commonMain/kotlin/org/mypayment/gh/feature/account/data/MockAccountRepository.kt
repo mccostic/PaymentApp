@@ -56,7 +56,8 @@ class MockAccountRepository : AccountRepository {
         isDefault: Boolean,
         providerName: String,
         providerType: AccountType,
-        providerCurrency: String
+        providerCurrency: String,
+        providerCountryCode: String
     ): ApiResult<Account> {
         val last4 = accountNumber.takeLast(4)
         val account = Account(

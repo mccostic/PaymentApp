@@ -45,6 +45,8 @@ import com.mypayment.gh.core.designsystem.MLinkShapes
 import com.mypayment.gh.core.designsystem.MLinkSpacing
 import com.mypayment.gh.core.designsystem.MLinkTypography
 import com.mypayment.gh.core.designsystem.shimmerBrush
+import androidx.compose.ui.unit.sp
+import com.mypayment.gh.core.designsystem.util.countryFlagEmoji
 import com.mypayment.gh.core.designsystem.util.currencySymbol
 import org.mypayment.gh.feature.account.domain.model.Account
 import org.mypayment.gh.feature.account.domain.model.AccountType
@@ -169,19 +171,35 @@ fun PaymentDetailsCard(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier.weight(1f)
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .size(32.dp)
-                                .clip(CircleShape)
-                                .background(avatarBg),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = accountInitials(selectedAccount.providerName),
-                                style = MLinkTypography.Caption,
-                                fontWeight = FontWeight.Bold,
-                                color = avatarText
-                            )
+                        Box(modifier = Modifier.size(32.dp)) {
+                            Box(
+                                modifier = Modifier
+                                    .size(32.dp)
+                                    .clip(CircleShape)
+                                    .background(avatarBg),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = accountInitials(selectedAccount.providerName),
+                                    style = MLinkTypography.Caption,
+                                    fontWeight = FontWeight.Bold,
+                                    color = avatarText
+                                )
+                            }
+                            val flag = countryFlagEmoji(selectedAccount.countryCode)
+                            if (flag.isNotEmpty()) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(14.dp)
+                                        .align(Alignment.BottomEnd)
+                                        .clip(CircleShape)
+                                        .background(MaterialTheme.colorScheme.surface)
+                                        .border(1.dp, MaterialTheme.colorScheme.background, CircleShape),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(text = flag, fontSize = 8.sp)
+                                }
+                            }
                         }
                         Spacer(modifier = Modifier.width(MLinkSpacing.Small))
                         Column {
@@ -339,16 +357,32 @@ private fun AccountRow(account: Account, selected: Boolean, onClick: () -> Unit)
             .padding(MLinkSpacing.Small),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(
-            modifier = Modifier.size(44.dp).clip(CircleShape).background(avatarBg),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = accountInitials(account.providerName),
-                style = MLinkTypography.BodyMedium,
-                fontWeight = FontWeight.Bold,
-                color = avatarText
-            )
+        Box(modifier = Modifier.size(44.dp)) {
+            Box(
+                modifier = Modifier.size(44.dp).clip(CircleShape).background(avatarBg),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = accountInitials(account.providerName),
+                    style = MLinkTypography.BodyMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = avatarText
+                )
+            }
+            val flag = countryFlagEmoji(account.countryCode)
+            if (flag.isNotEmpty()) {
+                Box(
+                    modifier = Modifier
+                        .size(16.dp)
+                        .align(Alignment.BottomEnd)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.surface)
+                        .border(1.dp, MaterialTheme.colorScheme.background, CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(text = flag, fontSize = 9.sp)
+                }
+            }
         }
         Spacer(modifier = Modifier.width(MLinkSpacing.Medium))
         Column(modifier = Modifier.weight(1f)) {

@@ -2,8 +2,6 @@ package org.mypayment.gh.app.di
 
 import com.mypayment.gh.core.designsystem.InMemoryThemeStore
 import com.mypayment.gh.core.designsystem.ThemeStore
-import com.mypayment.gh.core.network.InMemoryTokenStore
-import com.mypayment.gh.core.network.InMemoryUserStore
 import com.mypayment.gh.core.network.KtorClientFactory
 import com.mypayment.gh.core.network.TokenRepository
 import com.mypayment.gh.core.network.TokenRepositoryImpl
@@ -75,12 +73,16 @@ const val BASE_URL = "https://bankapi.pbadministration.nl/public"
 const val API_HOST = "bankapi.pbadministration.nl"
 const val API_KEY = "change-me-to-a-32-char-random-secret"
 
+class DeepLinkHandler {
+    var pendingPayToken: String? = null
+}
+
 val coreModule = module {
-    single<TokenStore> { InMemoryTokenStore() }
+    // TokenStore and UserStore are provided by platform-specific DataStore modules
     single<TokenRepository> { TokenRepositoryImpl(get()) }
-    single<UserStore> { InMemoryUserStore() }
     single<ThemeStore> { InMemoryThemeStore() }
     single { KtorClientFactory(host = API_HOST, tokens = get(), apiKey = API_KEY).create() }
+    single { DeepLinkHandler() }
 }
 
 val authModule = module {

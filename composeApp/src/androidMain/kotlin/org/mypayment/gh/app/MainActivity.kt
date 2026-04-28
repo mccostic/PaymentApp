@@ -1,5 +1,6 @@
 package org.mypayment.gh.app
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -14,8 +15,27 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         setContent {
-            App()
+            App(deepLinkToken = extractDeepLinkToken(intent))
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        setContent {
+            App(deepLinkToken = extractDeepLinkToken(intent))
+        }
+    }
+}
+
+private fun extractDeepLinkToken(intent: Intent?): String? {
+    val uri = intent?.data ?: return null
+    return when {
+        uri.scheme == "mlink" && uri.host == "pay" ->
+            uri.pathSegments.firstOrNull() ?: uri.lastPathSegment
+        uri.scheme == "https" && uri.host == "bankapi.pbadministration.nl" ->
+            uri.lastPathSegment
+        else -> null
     }
 }
 
