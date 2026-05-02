@@ -1,74 +1,111 @@
 rules:
   # ── Kotlin / Android security ────────────────────────────────────────────
+
+  # Hardened: add var/const val forms; capture $VALUE so trivially-empty strings
+  # are excluded; expand keyword list with client_secret, bearer, jwt.
   - id: hardcoded-secret-string
     patterns:
-      - pattern: |
-          val $KEY = "..."
+      - pattern-either:
+          - pattern: val $KEY = "$VALUE"
+          - pattern: var $KEY = "$VALUE"
+          - pattern: const val $KEY = "$VALUE"
       - metavariable-regex:
           metavariable: $KEY
-          regex: (?i)(secret|password|passwd|api_?key|token|auth|credential|private_?key|access_?key)
+          regex: (?i)(secret|password|passwd|api_?key|token|auth|credential|private_?key|access_?key|client_?secret|bearer|jwt)
       - metavariable-regex:
-          metavariable: $KEY
-          regex: (?-i).{1,}  # non-empty value
+          metavariable: $VALUE
+          regex: .{3,}
     message: >
-      Hardcoded credential detected in '$KEY'. Move secrets to environment
-      variables, a secrets manager, or BuildConfig fields sourced from CI.
+      Hardcoded credential in '$KEY'. Move secrets to environment variables,
+      a secrets manager (e.g. Android Keystore + EncryptedSharedPreferences),
+      or BuildConfig fields injected by CI.
     languages: [kotlin]
     severity: ERROR
     metadata:
       category: security
       cwe: CWE-798
+      owasp: A07:2021
 
+  # Hardened: add Timber variants alongside android.util.Log; expand sensitive
+  # terms to include credential, auth, otp, and cvv at the top level.
   - id: log-sensitive-data
     patterns:
-      - pattern: Log.$LEVEL(..., $MSG, ...)
+      - pattern-either:
+          - pattern: Log.$LEVEL(..., $MSG, ...)
+          - pattern: Timber.$LEVEL($MSG)
+          - pattern: Timber.$LEVEL($MSG, ...)
+          - pattern: Timber.tag($TAG).$LEVEL($MSG)
+          - pattern: Timber.tag($TAG).$LEVEL($MSG, ...)
       - metavariable-regex:
           metavariable: $MSG
-          regex: (?i).*(password|token|secret|card|cvv|pin|ssn|account).*
+          regex: (?i).*(password|token|secret|card|cvv|pin|ssn|account|credential|auth|otp|bearer).*
     message: >
-      Logging potentially sensitive data via '$LEVEL'. Remove or mask before
-      shipping to production.
+      Logging potentially sensitive data. Remove or mask the value before
+      shipping to production; logs are accessible via ADB and crash-reporting
+      tools.
     languages: [kotlin]
     severity: WARNING
     metadata:
       category: security
       cwe: CWE-532
+      owasp: A09:2021
 
+  # Hardened: also catch seeded constructor java.util.Random(seed).
   - id: insecure-random
-    pattern: java.util.Random()
+    pattern-either:
+      - pattern: java.util.Random()
+      - pattern: java.util.Random($SEED)
     message: >
       java.util.Random is not cryptographically secure. Use
       java.security.SecureRandom for security-sensitive operations (token
-      generation, nonces, etc.).
+      generation, nonces, IVs, session IDs).
     languages: [kotlin]
     severity: WARNING
     fix: java.security.SecureRandom()
     metadata:
       category: security
       cwe: CWE-338
+      owasp: A02:2021
 
   - id: webview-javascript-enabled
     pattern: $WEBVIEW.settings.javaScriptEnabled = true
     message: >
       JavaScript is enabled on a WebView. Ensure only trusted content is
-      loaded; consider Content Security Policy and addJavascriptInterface
-      scrutiny.
+      loaded; audit all addJavascriptInterface bindings and apply a strict
+      Content Security Policy.
     languages: [kotlin]
     severity: WARNING
     metadata:
       category: security
       cwe: CWE-749
+      owasp: A03:2021
 
   - id: webview-allow-file-access
     pattern: $WEBVIEW.settings.allowFileAccess = true
     message: >
-      WebView file access is enabled. Disable unless required; it can expose
-      local files to web content.
+      WebView file access is enabled. Disable unless explicitly required;
+      it can expose app-private files to loaded web content.
     languages: [kotlin]
     severity: WARNING
     metadata:
       category: security
       cwe: CWE-200
+      owasp: A01:2021
+
+  # New: allowUniversalAccessFromFileURLs is strictly more dangerous than
+  # allowFileAccess — it grants cross-origin access from file:// to any origin.
+  - id: webview-allow-universal-file-access
+    pattern: $WEBVIEW.settings.allowUniversalAccessFromFileURLs = true
+    message: >
+      allowUniversalAccessFromFileURLs lets file:// content make cross-origin
+      requests to any URL including https:// origins, enabling data exfiltration.
+      Disable it and serve content via HTTPS or AndroidX AssetLoader.
+    languages: [kotlin]
+    severity: ERROR
+    metadata:
+      category: security
+      cwe: CWE-346
+      owasp: A01:2021
 
   - id: implicit-intent-broadcast
     patterns:
@@ -76,88 +113,252 @@ rules:
       - pattern-not: $INTENT.setPackage(...)
       - pattern-not: $INTENT.setComponent(...)
     message: >
-      Implicit broadcast detected. Use explicit intents or LocalBroadcastManager
-      to prevent other apps from intercepting sensitive events.
+      Implicit broadcast detected. Use explicit intents (setPackage /
+      setComponent) or LocalBroadcastManager to prevent other apps from
+      intercepting sensitive events.
     languages: [kotlin]
     severity: WARNING
     metadata:
       category: security
       cwe: CWE-927
+      owasp: A01:2021
 
   - id: world-readable-file
-    patterns:
-      - pattern: openFileOutput($NAME, Context.MODE_WORLD_READABLE)
+    pattern: openFileOutput($NAME, Context.MODE_WORLD_READABLE)
     message: >
-      File created with MODE_WORLD_READABLE is accessible to all apps.
-      Use MODE_PRIVATE unless cross-app sharing via FileProvider is intended.
+      File created with MODE_WORLD_READABLE is accessible to all installed
+      apps. Use MODE_PRIVATE; share files across apps via FileProvider instead.
     languages: [kotlin]
     severity: ERROR
     metadata:
       category: security
       cwe: CWE-732
+      owasp: A01:2021
 
   - id: world-writable-file
-    patterns:
-      - pattern: openFileOutput($NAME, Context.MODE_WORLD_WRITABLE)
+    pattern: openFileOutput($NAME, Context.MODE_WORLD_WRITABLE)
     message: >
-      File created with MODE_WORLD_WRITABLE is writable by all apps.
-      Use MODE_PRIVATE.
+      File created with MODE_WORLD_WRITABLE is modifiable by all installed
+      apps. Use MODE_PRIVATE.
     languages: [kotlin]
     severity: ERROR
     metadata:
       category: security
       cwe: CWE-732
+      owasp: A01:2021
 
-  - id: sql-injection-rawquery
-    patterns:
-      - pattern: $DB.rawQuery($QUERY + $INPUT, ...)
+  # Hardened: also covers execSQL and the query() selection-arg variant
+  # to catch more concatenation-based injection surfaces.
+  - id: sql-injection-dynamic-query
+    pattern-either:
+      - pattern: $DB.rawQuery($QUERY + ..., ...)
+      - pattern: $DB.execSQL($QUERY + ...)
+      - pattern: $DB.execSQL($QUERY + ..., ...)
+      - pattern: $DB.query($TABLE, ..., $SELECTION + ..., ...)
     message: >
-      Potential SQL injection via string concatenation in rawQuery. Use
-      parameterised queries (selectionArgs) instead.
+      Potential SQL injection via string concatenation in a database query.
+      Use parameterised queries (selectionArgs / bindArgs) instead of building
+      SQL by concatenation.
     languages: [kotlin]
     severity: ERROR
     metadata:
       category: security
       cwe: CWE-89
+      owasp: A03:2021
 
-  - id: deprecated-sha1-md5
+  # Hardened: fix broken $1 message reference; add plain "SHA" alias and
+  # MessageDigest.getInstance("SHA-256") is intentionally NOT listed here.
+  - id: deprecated-hash-algorithm
     pattern-either:
       - pattern: MessageDigest.getInstance("MD5")
       - pattern: MessageDigest.getInstance("SHA-1")
       - pattern: MessageDigest.getInstance("SHA1")
+      - pattern: MessageDigest.getInstance("SHA")
     message: >
-      $1 is a weak hashing algorithm unsuitable for cryptographic purposes.
-      Use SHA-256 or stronger.
+      Weak hashing algorithm unsuitable for cryptographic purposes (collision
+      attacks exist). Use SHA-256 or stronger:
+      MessageDigest.getInstance("SHA-256").
     languages: [kotlin]
     severity: WARNING
     metadata:
       category: security
       cwe: CWE-327
+      owasp: A02:2021
 
-  - id: ecb-cipher-mode
-    pattern: Cipher.getInstance("AES/ECB/...")
+  # Hardened: expanded to cover DES, 3DES (DESede), RC2, and RC4 in addition
+  # to AES-ECB — all are considered broken for payment data.
+  - id: weak-cipher-algorithm
+    pattern-either:
+      - pattern: Cipher.getInstance("AES/ECB/...")
+      - pattern: Cipher.getInstance("DES/...")
+      - pattern: Cipher.getInstance("DES")
+      - pattern: Cipher.getInstance("DESede/...")
+      - pattern: Cipher.getInstance("DESede")
+      - pattern: Cipher.getInstance("RC2/...")
+      - pattern: Cipher.getInstance("RC4")
+      - pattern: Cipher.getInstance("ARCFOUR")
     message: >
-      AES-ECB mode does not provide semantic security. Use AES-GCM or
-      AES-CBC with a random IV.
+      Insecure cipher or mode detected. DES, 3DES (DESede), RC2, RC4, and
+      AES-ECB are broken or structurally weak. Use AES-GCM (authenticated
+      encryption) with a fresh random IV per operation.
     languages: [kotlin]
     severity: ERROR
     metadata:
       category: security
       cwe: CWE-327
+      owasp: A02:2021
 
-  - id: http-url-connection-plaintext
-    patterns:
-      - pattern: URL("http://...").openConnection()
+  # Hardened: simplified to catch any plain-HTTP URL construction, not just
+  # the chained .openConnection() form which was easy to split across lines.
+  - id: http-plaintext-connection
+    pattern: URL("http://...")
     message: >
-      Plain HTTP connection detected. Payment data must be transmitted over
-      HTTPS (TLS 1.2+).
+      Plain HTTP URL detected. All payment-app traffic must use HTTPS
+      (TLS 1.2+). Replace http:// with https://.
     languages: [kotlin]
     severity: ERROR
     metadata:
       category: security
       cwe: CWE-319
+      owasp: A02:2021
+
+  # New: catches the two common patterns for disabling hostname verification.
+  - id: insecure-hostname-verifier
+    pattern-either:
+      - pattern: |
+          object : HostnameVerifier {
+            override fun verify($HOST: String, $SESSION: SSLSession): Boolean {
+              return true
+            }
+          }
+      - pattern: |
+          object : HostnameVerifier {
+            override fun verify($HOST: String, $SESSION: SSLSession) = true
+          }
+      - pattern: HostnameVerifier { $HOST, $SESSION -> true }
+      - pattern: HttpsURLConnection.setDefaultHostnameVerifier(SSLSocketFactory.ALLOW_ALL_HOSTNAME_VERIFIER)
+    message: >
+      HostnameVerifier that unconditionally returns true disables TLS hostname
+      validation entirely, enabling man-in-the-middle attacks. Validate the
+      hostname against your expected server name or use certificate pinning.
+    languages: [kotlin]
+    severity: ERROR
+    metadata:
+      category: security
+      cwe: CWE-297
+      owasp: A02:2021
+
+  # New: TrustManager with an empty checkServerTrusted body accepts any certificate.
+  - id: trust-all-certificates
+    pattern: |
+      object : X509TrustManager {
+        ...
+        override fun checkServerTrusted($CHAIN: Array<X509Certificate>, $AUTH: String) {}
+        ...
+      }
+    message: >
+      X509TrustManager with an empty checkServerTrusted() accepts any TLS
+      certificate, disabling chain validation and enabling MITM attacks. Use
+      the platform default TrustManager or implement proper certificate pinning.
+    languages: [kotlin]
+    severity: ERROR
+    metadata:
+      category: security
+      cwe: CWE-295
+      owasp: A02:2021
+
+  # New: static or zero IVs break cipher confidentiality.
+  - id: hardcoded-iv
+    pattern-either:
+      - pattern: IvParameterSpec(ByteArray($SIZE))
+      - pattern: IvParameterSpec(byteArrayOf(...))
+    message: >
+      Hardcoded or zero-initialised IV detected. Reusing an IV with the same
+      key breaks confidentiality (e.g. CBC) or allows forgery (e.g. GCM).
+      Generate a fresh IV per encryption:
+      val iv = ByteArray(12); SecureRandom().nextBytes(iv); IvParameterSpec(iv)
+    languages: [kotlin]
+    severity: ERROR
+    metadata:
+      category: security
+      cwe: CWE-329
+      owasp: A02:2021
+
+  # New: SharedPreferences are stored as plain XML; sensitive values must use
+  # EncryptedSharedPreferences from Jetpack Security.
+  - id: shared-prefs-sensitive-data
+    patterns:
+      - pattern: $PREFS.edit().putString($KEY, $VALUE)
+      - metavariable-regex:
+          metavariable: $KEY
+          regex: (?i)(password|passwd|secret|token|pin|cvv|card|ssn|auth|credential|otp|bearer|key)
+    message: >
+      Sensitive value written to SharedPreferences under key '$KEY'.
+      SharedPreferences are stored unencrypted on-device. Use
+      EncryptedSharedPreferences (Jetpack Security Crypto) for any
+      security-sensitive values.
+    languages: [kotlin]
+    severity: WARNING
+    metadata:
+      category: security
+      cwe: CWE-312
+      owasp: A02:2021
+
+  # New: public external storage is world-readable on Android ≤ 9.
+  - id: external-storage-sensitive
+    pattern-either:
+      - pattern: Environment.getExternalStorageDirectory()
+      - pattern: Environment.getExternalStoragePublicDirectory(...)
+    message: >
+      Public external storage is world-readable on devices running Android 9
+      and below. Never write payment data, tokens, or PII here. Use
+      context.filesDir (internal storage) or EncryptedFile from Jetpack Security.
+    languages: [kotlin]
+    severity: WARNING
+    metadata:
+      category: security
+      cwe: CWE-312
+      owasp: A01:2021
+
+  # New: clipboard is accessible to any foreground app; avoid for PAN/CVV/PIN.
+  - id: clipboard-sensitive-data
+    patterns:
+      - pattern: $CM.setPrimaryClip(ClipData.newPlainText($LABEL, $TEXT))
+      - metavariable-regex:
+          metavariable: $LABEL
+          regex: (?i)(password|card|cvv|pan|pin|secret|token|account|otp)
+    message: >
+      Sensitive data labelled '$LABEL' is being placed on the system clipboard,
+      which any foreground app can read. Avoid copying card numbers, PINs,
+      tokens, or credentials to the clipboard.
+    languages: [kotlin]
+    severity: WARNING
+    metadata:
+      category: security
+      cwe: CWE-312
+      owasp: A02:2021
+
+  # New: FLAG_MUTABLE allows the recipient to alter the intent's extras/action,
+  # enabling privilege-escalation attacks on Android 12+.
+  - id: pending-intent-mutable
+    pattern-either:
+      - pattern: PendingIntent.getActivity($CTX, $REQ, $INTENT, PendingIntent.FLAG_MUTABLE)
+      - pattern: PendingIntent.getService($CTX, $REQ, $INTENT, PendingIntent.FLAG_MUTABLE)
+      - pattern: PendingIntent.getBroadcast($CTX, $REQ, $INTENT, PendingIntent.FLAG_MUTABLE)
+    message: >
+      PendingIntent created with FLAG_MUTABLE permits the receiving component
+      to modify the wrapped intent, which can enable privilege escalation.
+      Use FLAG_IMMUTABLE unless an explicit mutation point (e.g. inline reply)
+      is required.
+    languages: [kotlin]
+    severity: WARNING
+    metadata:
+      category: security
+      cwe: CWE-926
+      owasp: A01:2021
 
   # ── Code quality ──────────────────────────────────────────────────────────
+
   - id: empty-catch-block
     pattern: |
       try {
