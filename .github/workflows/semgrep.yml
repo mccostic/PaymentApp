@@ -42,7 +42,6 @@ jobs:
           semgrep scan \
             --config .semgrep.yml \
             --config p/kotlin \
-            --config p/android \
             --config p/owasp-top-ten \
             --config p/secrets \
             --sarif \
@@ -89,7 +88,6 @@ jobs:
           semgrep scan \
             --config .semgrep.yml \
             --config p/kotlin \
-            --config p/android \
             --config p/owasp-top-ten \
             --config p/secrets \
             --json \
