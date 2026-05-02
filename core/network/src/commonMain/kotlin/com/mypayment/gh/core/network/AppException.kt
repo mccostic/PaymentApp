@@ -28,7 +28,7 @@ abstract class BusinessException(
     cause: Throwable? = null
 ) : AppException(message, cause)
 
-/** Your backend error payload (adjust to your schema) */
+
 @Serializable
 data class ApiError(
     val code: String? = null,       // e.g., "LOGIN_INVALID_CREDENTIALS"
