@@ -50,8 +50,6 @@ class KtorClientFactory(
             }
         }
 
-        // Read the token fresh on every request so logout/re-login always uses
-        // the current token rather than a value cached by Ktor's Auth plugin.
         client.plugin(HttpSend).intercept { request ->
             val access = tokens.access()
             if (access != null) {
