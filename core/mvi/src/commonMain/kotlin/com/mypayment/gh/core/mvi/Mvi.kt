@@ -30,23 +30,19 @@ abstract class MviViewModel<I : Any, S : Any, E : Any>(
     private val _effect = Channel<E>(Channel.BUFFERED)
     val effect: Flow<E> = _effect.receiveAsFlow()
 
-    // Common effects for generic (non-business) errors
     private val _commonEffect = Channel<CommonEffect>(Channel.BUFFERED)
     val commonEffect: Flow<CommonEffect> = _commonEffect.receiveAsFlow()
 
-    /** Centralized handler for uncaught coroutine exceptions */
     private val exceptionHandler = CoroutineExceptionHandler { _, t ->
         if (t is CancellationException) return@CoroutineExceptionHandler
         val appEx = t as? AppException ?: runCatching { ErrorMapper.fromThrowable(t) }.getOrElse { AppException.Unknown(cause = t) }
         handleFailure(appEx)
     }
 
-    /** Child scope = viewModelScope + our exception handler */
     protected val guardedScope: CoroutineScope =
         CoroutineScope(viewModelScope.coroutineContext + exceptionHandler)
 
     init {
-        // Intents processed in guarded scope so uncaught errors flow to handler
         guardedScope.launch {
             _intent.consumeAsFlow().collect { handleIntent(it) }
         }
@@ -71,11 +67,9 @@ abstract class MviViewModel<I : Any, S : Any, E : Any>(
 
     fun sendIntent(i: I) { _intent.trySend(i) }
 
-    /** Convenience: launch with the guarded scope */
     protected fun launchGuarded(block: suspend CoroutineScope.() -> Unit) =
         guardedScope.launch { block() }
 
-    /** Helper to run an API call and route failures through the base handler. */
     protected fun <T> launchApi(
         call: suspend () -> ApiResult<T>,
         onSuccess: (T) -> Unit
@@ -86,7 +80,6 @@ abstract class MviViewModel<I : Any, S : Any, E : Any>(
         }
     }
 
-    /** Base layer handles everything except Business; Business bubbles to child VM. */
     protected open fun handleFailure(e: AppException) {
         when (e) {
             is BusinessException -> onBusinessError(e)
@@ -115,6 +108,5 @@ abstract class MviViewModel<I : Any, S : Any, E : Any>(
         }
     }
 
-    /** Child VMs must define what to do with domain/business errors. */
     protected abstract fun onBusinessError(e: BusinessException)
 }

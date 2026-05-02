@@ -56,7 +56,8 @@ class VerificationViewModel(
                         userStore.save(
                             phone = result.phoneNumber.orEmpty().ifBlank { s.phoneNumber },
                             firstName = result.user?.firstName,
-                            lastName = result.user?.lastName
+                            lastName = result.user?.lastName,
+
                         )
                         postEffect(VerificationEffect.NavigateToDashboard)
                     }
