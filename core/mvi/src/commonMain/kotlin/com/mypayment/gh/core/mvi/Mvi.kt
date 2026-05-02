@@ -74,7 +74,6 @@ abstract class MviViewModel<I : Any, S : Any, E : Any>(
     protected fun launchGuarded(block: suspend CoroutineScope.() -> Unit) =
         guardedScope.launch { block() }
 
-    /** Helper to run an API call and route failures through the base handler. */
     protected fun <T> launchApi(
         call: suspend () -> ApiResult<T>,
         onSuccess: (T) -> Unit
