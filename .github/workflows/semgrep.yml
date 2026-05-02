@@ -1,0 +1,114 @@
+name: Semgrep Static Analysis
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main, develop ]
+    types: [ opened, synchronize, reopened ]
+  schedule:
+    # Daily at 02:00 UTC — mirrors the n8n scheduled scan trigger
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  semgrep:
+    name: 🔐 Semgrep Scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Skip dependabot PRs to avoid secret exposure
+    if: github.actor != 'dependabot[bot]'
+
+    permissions:
+      contents: read
+      security-events: write   # required to upload SARIF
+      pull-requests: write     # allows PR comments on findings
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install Semgrep
+        run: pip install semgrep
+
+      - name: Run Semgrep → SARIF
+        run: |
+          semgrep scan \
+            --config .semgrep.yml \
+            --config p/kotlin \
+            --config p/owasp-top-ten \
+            --config p/secrets \
+            --sarif \
+            --output semgrep.sarif \
+            . || true   # don't fail CI on findings; SARIF upload handles reporting
+        env:
+          # Optional: set for Semgrep Cloud dashboard visibility
+          SEMGREP_APP_TOKEN: ${{ secrets.SEMGREP_APP_TOKEN }}
+
+      - name: Upload SARIF to GitHub Security tab
+        uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        continue-on-error: true   # requires GitHub Advanced Security; non-fatal if unavailable
+        with:
+          sarif_file: semgrep.sarif
+          category: semgrep
+
+      - name: Upload SARIF artifact
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: semgrep-sarif
+          path: semgrep.sarif
+          retention-days: 7
+
+  # ── Standalone JSON scan for n8n compatibility ───────────────────────────
+  # This job produces the same JSON output the n8n SSH node expects.
+  semgrep-json:
+    name: 📄 Semgrep JSON Export
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    if: github.actor != 'dependabot[bot]'
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install Semgrep
+        run: pip install semgrep
+
+      - name: Run Semgrep → JSON
+        run: |
+          semgrep scan \
+            --config .semgrep.yml \
+            --config p/kotlin \
+            --config p/owasp-top-ten \
+            --config p/secrets \
+            --json \
+            --output semgrep-results.json \
+            . || true   # don't fail CI on findings; n8n decides next action
+
+      - name: Upload JSON results artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: semgrep-json-results
+          path: semgrep-results.json
+          retention-days: 7
+
+      - name: Print finding summary
+        run: |
+          TOTAL=$(python3 -c "import json,sys; d=json.load(open('semgrep-results.json')); print(len(d.get('results',[])))")
+          echo "Semgrep found $TOTAL result(s)."
+          python3 - <<'EOF'
+          import json, collections
+          d = json.load(open('semgrep-results.json'))
+          by_sev = collections.Counter(r['extra']['severity'] for r in d.get('results', []))
+          for sev, count in sorted(by_sev.items()):
+              print(f"  {sev}: {count}")
+          EOF
