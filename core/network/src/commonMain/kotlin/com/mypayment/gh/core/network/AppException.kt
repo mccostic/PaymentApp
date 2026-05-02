@@ -22,9 +22,7 @@ sealed class AppException(
 
 
 abstract class BusinessException(
-    /** Used to route to screen/feature: e.g., "login", "register", "checkout" */
     val feature: String,
-    /** Optional backend code that triggered this domain error */
     val code: String? = null,
     message: String? = null,
     cause: Throwable? = null
