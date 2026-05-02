@@ -30,7 +30,6 @@ abstract class MviViewModel<I : Any, S : Any, E : Any>(
     private val _effect = Channel<E>(Channel.BUFFERED)
     val effect: Flow<E> = _effect.receiveAsFlow()
 
-    // Common effects for generic (non-business) errors
     private val _commonEffect = Channel<CommonEffect>(Channel.BUFFERED)
     val commonEffect: Flow<CommonEffect> = _commonEffect.receiveAsFlow()
 
@@ -115,6 +114,5 @@ abstract class MviViewModel<I : Any, S : Any, E : Any>(
         }
     }
 
-    /** Child VMs must define what to do with domain/business errors. */
     protected abstract fun onBusinessError(e: BusinessException)
 }
