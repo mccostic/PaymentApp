@@ -27,7 +27,28 @@
       "typeVersion": 2,
       "position": [460, 300],
       "parameters": {
-        "jsCode": "const payload = $input.first().json;\nconst allowed = ['opened', 'synchronize', 'reopened'];\nif (!allowed.includes(payload.action)) return [];\nconst pr = payload.pull_request;\nconst repo = pr.base.repo;\nreturn [{ json: {\n  action: payload.action,\n  pr_number: pr.number,\n  pr_title: pr.title,\n  head_sha: pr.head.sha,\n  branch: pr.head.ref,\n  owner: repo.owner.login,\n  repo_name: repo.name,\n} }];"
+        "jsCode": "const payload = $input.first().json;\nconst allowed = ['opened', 'synchronize', 'reopened'];\nconst relevant = allowed.includes(payload.action);\nif (!relevant) {\n  return [{ json: { relevant: false, action: payload.action } }];\n}\nconst pr = payload.pull_request;\nconst repo = pr.base.repo;\nreturn [{ json: {\n  relevant: true,\n  action: payload.action,\n  pr_number: pr.number,\n  pr_title: pr.title,\n  head_sha: pr.head.sha,\n  branch: pr.head.ref,\n  owner: repo.owner.login,\n  repo_name: repo.name,\n} }];"
+      }
+    },
+    {
+      "id": "node-02b",
+      "name": "IF: Relevant Action?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [680, 300],
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "cond-relevant",
+              "leftValue": "={{ $json.relevant }}",
+              "rightValue": true,
+              "operator": { "type": "boolean", "operation": "true" }
+            }
+          ]
+        }
       }
     },
     {
@@ -378,7 +399,12 @@
       "main": [[{ "node": "Code: Extract PR Context", "type": "main", "index": 0 }]]
     },
     "Code: Extract PR Context": {
-      "main": [[{ "node": "Wait: 8 Minutes", "type": "main", "index": 0 }]]
+      "main": [[{ "node": "IF: Relevant Action?", "type": "main", "index": 0 }]]
+    },
+    "IF: Relevant Action?": {
+      "main": [
+        [{ "node": "Wait: 8 Minutes", "type": "main", "index": 0 }]
+      ]
     },
     "Wait: 8 Minutes": {
       "main": [[{ "node": "HTTP: Get Workflow Runs", "type": "main", "index": 0 }]]
