@@ -1,0 +1,185 @@
+rules:
+  # ── Kotlin / Android security ────────────────────────────────────────────
+  - id: hardcoded-secret-string
+    patterns:
+      - pattern: |
+          val $KEY = "..."
+      - metavariable-regex:
+          metavariable: $KEY
+          regex: (?i)(secret|password|passwd|api_?key|token|auth|credential|private_?key|access_?key)
+      - metavariable-regex:
+          metavariable: $KEY
+          regex: (?-i).{1,}  # non-empty value
+    message: >
+      Hardcoded credential detected in '$KEY'. Move secrets to environment
+      variables, a secrets manager, or BuildConfig fields sourced from CI.
+    languages: [kotlin]
+    severity: ERROR
+    metadata:
+      category: security
+      cwe: CWE-798
+
+  - id: log-sensitive-data
+    patterns:
+      - pattern: Log.$LEVEL(..., $MSG, ...)
+      - metavariable-regex:
+          metavariable: $MSG
+          regex: (?i).*(password|token|secret|card|cvv|pin|ssn|account).*
+    message: >
+      Logging potentially sensitive data via '$LEVEL'. Remove or mask before
+      shipping to production.
+    languages: [kotlin]
+    severity: WARNING
+    metadata:
+      category: security
+      cwe: CWE-532
+
+  - id: insecure-random
+    pattern: java.util.Random()
+    message: >
+      java.util.Random is not cryptographically secure. Use
+      java.security.SecureRandom for security-sensitive operations (token
+      generation, nonces, etc.).
+    languages: [kotlin]
+    severity: WARNING
+    fix: java.security.SecureRandom()
+    metadata:
+      category: security
+      cwe: CWE-338
+
+  - id: webview-javascript-enabled
+    pattern: $WEBVIEW.settings.javaScriptEnabled = true
+    message: >
+      JavaScript is enabled on a WebView. Ensure only trusted content is
+      loaded; consider Content Security Policy and addJavascriptInterface
+      scrutiny.
+    languages: [kotlin]
+    severity: WARNING
+    metadata:
+      category: security
+      cwe: CWE-749
+
+  - id: webview-allow-file-access
+    pattern: $WEBVIEW.settings.allowFileAccess = true
+    message: >
+      WebView file access is enabled. Disable unless required; it can expose
+      local files to web content.
+    languages: [kotlin]
+    severity: WARNING
+    metadata:
+      category: security
+      cwe: CWE-200
+
+  - id: implicit-intent-broadcast
+    patterns:
+      - pattern: sendBroadcast($INTENT)
+      - pattern-not: $INTENT.setPackage(...)
+      - pattern-not: $INTENT.setComponent(...)
+    message: >
+      Implicit broadcast detected. Use explicit intents or LocalBroadcastManager
+      to prevent other apps from intercepting sensitive events.
+    languages: [kotlin]
+    severity: WARNING
+    metadata:
+      category: security
+      cwe: CWE-927
+
+  - id: world-readable-file
+    patterns:
+      - pattern: openFileOutput($NAME, Context.MODE_WORLD_READABLE)
+    message: >
+      File created with MODE_WORLD_READABLE is accessible to all apps.
+      Use MODE_PRIVATE unless cross-app sharing via FileProvider is intended.
+    languages: [kotlin]
+    severity: ERROR
+    metadata:
+      category: security
+      cwe: CWE-732
+
+  - id: world-writable-file
+    patterns:
+      - pattern: openFileOutput($NAME, Context.MODE_WORLD_WRITABLE)
+    message: >
+      File created with MODE_WORLD_WRITABLE is writable by all apps.
+      Use MODE_PRIVATE.
+    languages: [kotlin]
+    severity: ERROR
+    metadata:
+      category: security
+      cwe: CWE-732
+
+  - id: sql-injection-rawquery
+    patterns:
+      - pattern: $DB.rawQuery($QUERY + $INPUT, ...)
+    message: >
+      Potential SQL injection via string concatenation in rawQuery. Use
+      parameterised queries (selectionArgs) instead.
+    languages: [kotlin]
+    severity: ERROR
+    metadata:
+      category: security
+      cwe: CWE-89
+
+  - id: deprecated-sha1-md5
+    pattern-either:
+      - pattern: MessageDigest.getInstance("MD5")
+      - pattern: MessageDigest.getInstance("SHA-1")
+      - pattern: MessageDigest.getInstance("SHA1")
+    message: >
+      $1 is a weak hashing algorithm unsuitable for cryptographic purposes.
+      Use SHA-256 or stronger.
+    languages: [kotlin]
+    severity: WARNING
+    metadata:
+      category: security
+      cwe: CWE-327
+
+  - id: ecb-cipher-mode
+    pattern: Cipher.getInstance("AES/ECB/...")
+    message: >
+      AES-ECB mode does not provide semantic security. Use AES-GCM or
+      AES-CBC with a random IV.
+    languages: [kotlin]
+    severity: ERROR
+    metadata:
+      category: security
+      cwe: CWE-327
+
+  - id: http-url-connection-plaintext
+    patterns:
+      - pattern: URL("http://...").openConnection()
+    message: >
+      Plain HTTP connection detected. Payment data must be transmitted over
+      HTTPS (TLS 1.2+).
+    languages: [kotlin]
+    severity: ERROR
+    metadata:
+      category: security
+      cwe: CWE-319
+
+  # ── Code quality ──────────────────────────────────────────────────────────
+  - id: empty-catch-block
+    pattern: |
+      try {
+        ...
+      } catch ($E: $TYPE) {}
+    message: >
+      Empty catch block silently swallows '$TYPE'. At minimum log the
+      exception or rethrow it.
+    languages: [kotlin]
+    severity: WARNING
+    metadata:
+      category: correctness
+
+  - id: println-usage
+    pattern-either:
+      - pattern: println(...)
+      - pattern: System.out.println(...)
+    message: >
+      Use a structured logger (Timber, Logcat, SLF4J) instead of println so
+      output can be controlled per build type.
+    languages: [kotlin]
+    severity: INFO
+    fix: ""
+    metadata:
+      category: best-practice
