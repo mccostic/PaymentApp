@@ -112,3 +112,48 @@ jobs:
           for sev, count in sorted(by_sev.items()):
               print(f"  {sev}: {count}")
           EOF
+
+      # Notify n8n after scan completes — only on pull requests.
+      # Sends PR context + capped findings directly so n8n needs no artifact access.
+      - name: Notify n8n webhook
+        if: github.event_name == 'pull_request'
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPO:      ${{ github.repository }}
+          SHA:       ${{ github.sha }}
+          BRANCH:    ${{ github.head_ref }}
+          N8N_WEBHOOK_URL: ${{ secrets.N8N_WEBHOOK_URL }}
+        run: |
+          python3 - <<'PYEOF'
+          import json, os, subprocess, sys
+
+          if not os.environ.get('N8N_WEBHOOK_URL'):
+              print('N8N_WEBHOOK_URL not set — skipping notification')
+              sys.exit(0)
+
+          with open('semgrep-results.json') as f:
+              data = json.load(f)
+
+          results = data.get('results', [])
+          payload = json.dumps({
+              'pr_number': int(os.environ['PR_NUMBER']),
+              'repo':      os.environ['REPO'],
+              'sha':       os.environ['SHA'],
+              'branch':    os.environ['BRANCH'],
+              'semgrep_results': {
+                  'results': results[:50],   # cap to keep payload small
+                  'total':   len(results),
+              },
+          })
+
+          proc = subprocess.run(
+              ['curl', '-sf', '-X', 'POST', os.environ['N8N_WEBHOOK_URL'],
+               '-H', 'Content-Type: application/json',
+               '-d', payload, '--max-time', '30',
+               '--write-out', '\nHTTP %{http_code}'],
+              capture_output=True, text=True,
+          )
+          print(proc.stdout[:300] or '(no response body)')
+          if proc.returncode != 0:
+              print(f'curl error {proc.returncode} — non-fatal', file=sys.stderr)
+          PYEOF
