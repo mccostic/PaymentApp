@@ -1,7 +1,6 @@
 package com.mypayment.gh.core.network
 import kotlinx.serialization.Serializable
 
-/** Generic app-level exceptions (transport, parsing, etc.) */
 sealed class AppException(
     message: String? = null,
     cause: Throwable? = null
