@@ -80,7 +80,6 @@ abstract class MviViewModel<I : Any, S : Any, E : Any>(
         }
     }
 
-    /** Base layer handles everything except Business; Business bubbles to child VM. */
     protected open fun handleFailure(e: AppException) {
         when (e) {
             is BusinessException -> onBusinessError(e)
