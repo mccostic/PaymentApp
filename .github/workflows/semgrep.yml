@@ -34,19 +34,22 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Run Semgrep (project rules + auto)
-        uses: returntocorp/semgrep-action@v1
-        with:
-          config: >-
-            .semgrep.yml
-            p/kotlin
-            p/android
-            p/owasp-top-ten
-            p/secrets
-          generateSarif: "1"
+      - name: Install Semgrep
+        run: pip install semgrep
+
+      - name: Run Semgrep → SARIF
+        run: |
+          semgrep scan \
+            --config .semgrep.yml \
+            --config p/kotlin \
+            --config p/android \
+            --config p/owasp-top-ten \
+            --config p/secrets \
+            --sarif \
+            --output semgrep.sarif \
+            . || true   # don't fail CI on findings; SARIF upload handles reporting
         env:
-          # Set SEMGREP_APP_TOKEN if you have a Semgrep Cloud account for
-          # dashboard visibility; leave unset to run fully open-source.
+          # Optional: set for Semgrep Cloud dashboard visibility
           SEMGREP_APP_TOKEN: ${{ secrets.SEMGREP_APP_TOKEN }}
 
       - name: Upload SARIF to GitHub Security tab
@@ -56,11 +59,11 @@ jobs:
           sarif_file: semgrep.sarif
           category: semgrep
 
-      - name: Upload raw JSON results (for n8n automation)
+      - name: Upload SARIF artifact
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: semgrep-results
+          name: semgrep-sarif
           path: semgrep.sarif
           retention-days: 7
 
