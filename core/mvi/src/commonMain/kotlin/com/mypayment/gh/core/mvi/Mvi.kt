@@ -33,7 +33,6 @@ abstract class MviViewModel<I : Any, S : Any, E : Any>(
     private val _commonEffect = Channel<CommonEffect>(Channel.BUFFERED)
     val commonEffect: Flow<CommonEffect> = _commonEffect.receiveAsFlow()
 
-    /** Centralized handler for uncaught coroutine exceptions */
     private val exceptionHandler = CoroutineExceptionHandler { _, t ->
         if (t is CancellationException) return@CoroutineExceptionHandler
         val appEx = t as? AppException ?: runCatching { ErrorMapper.fromThrowable(t) }.getOrElse { AppException.Unknown(cause = t) }
