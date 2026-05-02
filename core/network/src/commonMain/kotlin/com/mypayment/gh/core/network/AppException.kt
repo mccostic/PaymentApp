@@ -16,7 +16,6 @@ sealed class AppException(
     class Parsing(message: String? = "Failed to parse response", cause: Throwable? = null)
         : AppException(message, cause)
 
-    /** Fallback when we can’t categorize */
     class Unknown(message: String? = "Something went wrong", cause: Throwable? = null)
         : AppException(message, cause)
 }
