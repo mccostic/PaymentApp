@@ -21,10 +21,7 @@ sealed class AppException(
         : AppException(message, cause)
 }
 
-/**
- * Base for **domain/business** exceptions.
- * Each feature creates its own sealed subclass of BusinessException.
- */
+
 abstract class BusinessException(
     /** Used to route to screen/feature: e.g., "login", "register", "checkout" */
     val feature: String,
