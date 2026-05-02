@@ -70,7 +70,6 @@ abstract class MviViewModel<I : Any, S : Any, E : Any>(
 
     fun sendIntent(i: I) { _intent.trySend(i) }
 
-    /** Convenience: launch with the guarded scope */
     protected fun launchGuarded(block: suspend CoroutineScope.() -> Unit) =
         guardedScope.launch { block() }
 
