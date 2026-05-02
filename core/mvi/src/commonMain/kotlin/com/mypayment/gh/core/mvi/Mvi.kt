@@ -40,7 +40,6 @@ abstract class MviViewModel<I : Any, S : Any, E : Any>(
         handleFailure(appEx)
     }
 
-    /** Child scope = viewModelScope + our exception handler */
     protected val guardedScope: CoroutineScope =
         CoroutineScope(viewModelScope.coroutineContext + exceptionHandler)
 
