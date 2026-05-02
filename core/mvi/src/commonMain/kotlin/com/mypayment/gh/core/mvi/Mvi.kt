@@ -43,7 +43,6 @@ abstract class MviViewModel<I : Any, S : Any, E : Any>(
         CoroutineScope(viewModelScope.coroutineContext + exceptionHandler)
 
     init {
-        // Intents processed in guarded scope so uncaught errors flow to handler
         guardedScope.launch {
             _intent.consumeAsFlow().collect { handleIntent(it) }
         }
