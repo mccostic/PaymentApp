@@ -112,3 +112,51 @@ jobs:
           for sev, count in sorted(by_sev.items()):
               print(f"  {sev}: {count}")
           EOF
+
+      # ── Notify n8n for PR comment with AI fix suggestions ────────────────
+      - name: Notify n8n webhook
+        if: github.event_name == 'pull_request' && secrets.N8N_WEBHOOK_URL != ''
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          BRANCH: ${{ github.head_ref }}
+          N8N_WEBHOOK_URL: ${{ secrets.N8N_WEBHOOK_URL }}
+        run: |
+          python3 - <<'PYEOF'
+          import json, os, subprocess, sys
+
+          with open('semgrep-results.json') as f:
+              data = json.load(f)
+
+          results = data.get('results', [])
+          total = len(results)
+          # Cap payload at 50 findings to keep webhook size reasonable
+          trimmed = results[:50]
+
+          payload = json.dumps({
+              "pr_number": int(os.environ['PR_NUMBER']),
+              "repo": os.environ['REPO'],
+              "sha": os.environ['SHA'],
+              "branch": os.environ['BRANCH'],
+              "semgrep_results": {
+                  "results": trimmed,
+                  "total": total
+              }
+          })
+
+          proc = subprocess.run(
+              [
+                  'curl', '-s', '-X', 'POST', os.environ['N8N_WEBHOOK_URL'],
+                  '-H', 'Content-Type: application/json',
+                  '-d', payload,
+                  '--max-time', '30',
+                  '--write-out', '\nHTTP_STATUS:%{http_code}',
+              ],
+              capture_output=True, text=True
+          )
+          output = proc.stdout or ''
+          print(output[:300])
+          if proc.returncode != 0:
+              print(f"curl failed (exit {proc.returncode}) — non-fatal", file=sys.stderr)
+          PYEOF

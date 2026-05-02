@@ -1,0 +1,312 @@
+{
+  "name": "Semgrep PR Analysis & Fix Suggestions",
+  "nodes": [
+    {
+      "id": "a1000000-0000-0000-0000-000000000001",
+      "name": "Webhook: Semgrep Results",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "semgrep-pr-analysis",
+        "responseMode": "onReceived",
+        "responseCode": 200,
+        "options": {}
+      },
+      "webhookId": "semgrep-pr-analysis"
+    },
+    {
+      "id": "a1000000-0000-0000-0000-000000000002",
+      "name": "Code: Parse Findings",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 300],
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body;\nconst { pr_number, repo, sha, branch, semgrep_results } = body;\n\nconst rawResults = semgrep_results?.results || [];\nconst totalInRepo = semgrep_results?.total || rawResults.length;\n\nconst findings = rawResults.map(r => ({\n  rule_id: r.check_id || '',\n  severity: (r.extra?.severity || 'UNKNOWN').toUpperCase(),\n  message: (r.extra?.message || '').replace(/\\s+/g, ' ').trim(),\n  file: r.path || '',\n  line_start: r.start?.line ?? null,\n  line_end: r.end?.line ?? null,\n  code_snippet: (r.extra?.lines || '').trim(),\n  suggested_fix: r.extra?.fix || null,\n  cwe: r.extra?.metadata?.cwe || null,\n  category: r.extra?.metadata?.category || 'general',\n}));\n\nconst bySev = {\n  ERROR:   findings.filter(f => f.severity === 'ERROR').length,\n  WARNING: findings.filter(f => f.severity === 'WARNING').length,\n  INFO:    findings.filter(f => f.severity === 'INFO').length,\n};\n\nconst [owner, repoName] = (repo || '/').split('/');\n\nreturn [{\n  json: {\n    pr_number,\n    repo,\n    owner,\n    repo_name: repoName,\n    sha,\n    branch,\n    findings,\n    total: findings.length,\n    total_in_repo: totalInRepo,\n    by_severity: bySev,\n    has_findings: findings.length > 0,\n  }\n}];"
+      }
+    },
+    {
+      "id": "a1000000-0000-0000-0000-000000000003",
+      "name": "IF: Has Findings?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [680, 300],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-has-findings",
+              "leftValue": "={{ $json.has_findings }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "a1000000-0000-0000-0000-000000000004",
+      "name": "Code: Build Claude Prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [900, 160],
+      "parameters": {
+        "jsCode": "const data = $input.first().json;\nconst findings = data.findings;\n\nconst findingLines = findings.map((f, i) => {\n  const lines = [];\n  lines.push(`**${i + 1}. ${f.rule_id}** (${f.severity})`);\n  lines.push(`   File: \\`${f.file}:${f.line_start}\\``);\n  lines.push(`   Issue: ${f.message}`);\n  if (f.code_snippet) lines.push(`   Code:\\n   \\`\\`\\`kotlin\\n   ${f.code_snippet}\\n   \\`\\`\\``);\n  if (f.cwe) lines.push(`   CWE: ${f.cwe}`);\n  return lines.join('\\n');\n}).join('\\n\\n');\n\nconst systemPrompt = [\n  'You are a security engineer reviewing a Kotlin/Android payment application.',\n  'Analyze Semgrep findings and provide specific, actionable fix suggestions tailored to Kotlin/Android.',\n  '',\n  'Return ONLY valid JSON — no markdown fences, no extra prose — matching exactly this schema:',\n  '{',\n  '  \"fixes\": [',\n  '    {',\n  '      \"rule_id\": \"<rule id>\",',\n  '      \"risk_explanation\": \"<1-2 sentences explaining the security risk>\",',\n  '      \"suggested_fix\": \"<concrete Kotlin code snippet or approach>\"',\n  '    }',\n  '  ],',\n  '  \"summary\": \"<2-3 sentence overall security assessment of this PR>\"',\n  '}'  \n].join('\\n');\n\nconst userMessage = `Semgrep found ${findings.length} issue(s) in PR #${data.pr_number} (branch: ${data.branch}).\\n\\nProvide fix suggestions for each finding below:\\n\\n${findingLines}`;\n\nreturn [{\n  json: {\n    ...data,\n    claude_request: {\n      model: 'claude-sonnet-4-6',\n      max_tokens: 4096,\n      system: systemPrompt,\n      messages: [{ role: 'user', content: userMessage }]\n    }\n  }\n}];"
+      }
+    },
+    {
+      "id": "a1000000-0000-0000-0000-000000000005",
+      "name": "HTTP: Call Claude API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [1120, 160],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            },
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "body": "={{ JSON.stringify($json.claude_request) }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "anthropic-api-key",
+          "name": "Anthropic API Key"
+        }
+      }
+    },
+    {
+      "id": "a1000000-0000-0000-0000-000000000006",
+      "name": "Code: Format Findings Comment",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1340, 160],
+      "parameters": {
+        "jsCode": "// Claude HTTP response is current input; pull findings context from the prompt node\nconst claudeResp = $input.first().json;\nconst ctx = $('Code: Build Claude Prompt').item.json;\n\nconst responseText = claudeResp.content?.[0]?.text || '';\n\nlet fixes = [];\nlet summary = '';\ntry {\n  const parsed = JSON.parse(responseText);\n  fixes = Array.isArray(parsed.fixes) ? parsed.fixes : [];\n  summary = parsed.summary || '';\n} catch (_) {\n  summary = responseText.substring(0, 600);\n}\n\n// Build a lookup for quick access by rule_id\nconst fixMap = {};\nfor (const f of fixes) {\n  if (f.rule_id) fixMap[f.rule_id] = f;\n}\n\nconst sevEmoji = { ERROR: '🔴', WARNING: '🟡', INFO: '🔵', UNKNOWN: '⚪' };\n\nconst findingBlocks = ctx.findings.map((f, i) => {\n  const emoji = sevEmoji[f.severity] || '⚪';\n  const fix = fixMap[f.rule_id];\n  const lines = [];\n  lines.push(`<details>`);\n  lines.push(`<summary>${emoji} <strong>${f.rule_id}</strong> — ${f.severity} · \\`${f.file}:${f.line_start}\\`</summary>`);\n  lines.push('');\n  lines.push(`**Issue:** ${f.message}`);\n  if (f.cwe) lines.push(`**CWE:** ${f.cwe}`);\n  if (f.code_snippet) {\n    lines.push('');\n    lines.push('**Detected code:**');\n    lines.push('```kotlin');\n    lines.push(f.code_snippet);\n    lines.push('```');\n  }\n  if (f.suggested_fix) {\n    lines.push('');\n    lines.push('**Semgrep auto-fix:**');\n    lines.push('```kotlin');\n    lines.push(f.suggested_fix);\n    lines.push('```');\n  }\n  if (fix) {\n    lines.push('');\n    lines.push('**Risk:** ' + fix.risk_explanation);\n    lines.push('');\n    lines.push('**Suggested fix:**');\n    lines.push('```kotlin');\n    lines.push(fix.suggested_fix);\n    lines.push('```');\n  }\n  lines.push('');\n  lines.push('</details>');\n  return lines.join('\\n');\n}).join('\\n\\n');\n\nconst sevCounts = ctx.by_severity;\nconst badge = [\n  sevCounts.ERROR   ? `🔴 ${sevCounts.ERROR} error(s)`   : null,\n  sevCounts.WARNING ? `🟡 ${sevCounts.WARNING} warning(s)` : null,\n  sevCounts.INFO    ? `🔵 ${sevCounts.INFO} info`          : null,\n].filter(Boolean).join(' · ');\n\nconst comment = [\n  `## 🔐 Semgrep Security Analysis`,\n  '',\n  `> **${ctx.total} finding(s)** on \\`${ctx.branch}\\` @ \\`${ctx.sha.substring(0, 7)}\\`  `,\n  `> ${badge}`,\n  '',\n  summary ? `### Summary\\n\\n${summary}` : '',\n  '',\n  '### Findings',\n  '',\n  findingBlocks,\n  '',\n  '---',\n  `<sub>Generated by n8n · Semgrep · Claude AI — ${new Date().toISOString()}</sub>`,\n].filter(s => s !== undefined).join('\\n');\n\nreturn [{\n  json: {\n    owner: ctx.owner,\n    repo_name: ctx.repo_name,\n    pr_number: ctx.pr_number,\n    comment_body: comment,\n  }\n}];"
+      }
+    },
+    {
+      "id": "a1000000-0000-0000-0000-000000000007",
+      "name": "HTTP: Post Findings Comment",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [1560, 160],
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.github.com/repos/{{ $json.owner }}/{{ $json.repo_name }}/issues/{{ $json.pr_number }}/comments",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            },
+            {
+              "name": "X-GitHub-Api-Version",
+              "value": "2022-11-28"
+            },
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "body": "={{ JSON.stringify({ body: $json.comment_body }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "github-pat",
+          "name": "GitHub PAT"
+        }
+      }
+    },
+    {
+      "id": "a1000000-0000-0000-0000-000000000008",
+      "name": "Code: Format Clean Comment",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [900, 460],
+      "parameters": {
+        "jsCode": "const data = $input.first().json;\n\nconst comment = [\n  '## 🔐 Semgrep Security Analysis',\n  '',\n  '> ✅ **No findings** — all Semgrep rules passed.',\n  '',\n  `Scanned \\`${data.branch}\\` @ \\`${data.sha.substring(0, 7)}\\` against:`,\n  '- `.semgrep.yml` (custom rules)',\n  '- `p/kotlin`',\n  '- `p/owasp-top-ten`',\n  '- `p/secrets`',\n  '',\n  '---',\n  `<sub>Generated by n8n · Semgrep · Claude AI — ${new Date().toISOString()}</sub>`,\n].join('\\n');\n\nreturn [{\n  json: {\n    owner: data.owner,\n    repo_name: data.repo_name,\n    pr_number: data.pr_number,\n    comment_body: comment,\n  }\n}];"
+      }
+    },
+    {
+      "id": "a1000000-0000-0000-0000-000000000009",
+      "name": "HTTP: Post Clean Comment",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [1120, 460],
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.github.com/repos/{{ $json.owner }}/{{ $json.repo_name }}/issues/{{ $json.pr_number }}/comments",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            },
+            {
+              "name": "X-GitHub-Api-Version",
+              "value": "2022-11-28"
+            },
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "body": "={{ JSON.stringify({ body: $json.comment_body }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "github-pat",
+          "name": "GitHub PAT"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook: Semgrep Results": {
+      "main": [
+        [
+          {
+            "node": "Code: Parse Findings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code: Parse Findings": {
+      "main": [
+        [
+          {
+            "node": "IF: Has Findings?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF: Has Findings?": {
+      "main": [
+        [
+          {
+            "node": "Code: Build Claude Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code: Format Clean Comment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code: Build Claude Prompt": {
+      "main": [
+        [
+          {
+            "node": "HTTP: Call Claude API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP: Call Claude API": {
+      "main": [
+        [
+          {
+            "node": "Code: Format Findings Comment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code: Format Findings Comment": {
+      "main": [
+        [
+          {
+            "node": "HTTP: Post Findings Comment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code: Format Clean Comment": {
+      "main": [
+        [
+          {
+            "node": "HTTP: Post Clean Comment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": ""
+  },
+  "staticData": null,
+  "tags": [
+    { "name": "security" },
+    { "name": "semgrep" },
+    { "name": "pr-automation" }
+  ],
+  "pinData": {},
+  "versionId": "a1000000-0000-0000-0000-000000000099",
+  "id": "semgrep-pr-analysis-workflow"
+}
