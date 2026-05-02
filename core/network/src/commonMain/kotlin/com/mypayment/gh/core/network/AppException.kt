@@ -31,7 +31,7 @@ abstract class BusinessException(
 
 @Serializable
 data class ApiError(
-    val code: String? = null,       // e.g., "LOGIN_INVALID_CREDENTIALS"
+    val code: String? = null,
     val message: String = "Unexpected error",
     val details: Map<String, String?>? = null
 )
