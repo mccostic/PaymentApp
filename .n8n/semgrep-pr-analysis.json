@@ -81,21 +81,21 @@
         "model": {
           "__rl": true,
           "mode": "id",
-          "value": "claude-sonnet-4-6"
+          "value": "gpt-4o"
         },
         "options": {
-          "maxTokensToSample": 4096
+          "maxTokens": 4096
         }
       },
       "id": "a1b2c3d4-0003-0000-0000-000000000003",
-      "name": "Anthropic Chat Model",
-      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
       "typeVersion": 1.3,
       "position": [112, 224],
       "credentials": {
-        "anthropicApi": {
-          "id": "anthropic-api-key",
-          "name": "Anthropic API Key"
+        "openAiApi": {
+          "id": "openai-api-key",
+          "name": "OpenAI API Key"
         }
       }
     },
@@ -211,7 +211,7 @@
     "Code: Prepare Agent Input": {
       "main": [[{ "node": "AI Agent: Security Analysis", "type": "main", "index": 0 }]]
     },
-    "Anthropic Chat Model": {
+    "OpenAI Chat Model": {
       "ai_languageModel": [[{ "node": "AI Agent: Security Analysis", "type": "ai_languageModel", "index": 0 }]]
     },
     "Structured Output Parser": {
