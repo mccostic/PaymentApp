@@ -68,12 +68,11 @@ fun PhoneNumberScreen(
             // Handle common effects like network errors, unauthorized, etc.
             when (commonEffect) {
                 is CommonEffect.NetworkIssue -> {
-                    // Show network error UI
+
                     print("Show network error UI")
                     action(PhoneNumberIntent.ShowDialog(message = "Network error"))
                 }
                 is CommonEffect.Toast -> {
-                    // Show toast message
                     print("Show toast message ${commonEffect.message}")
                     action(PhoneNumberIntent.ShowDialog(message = commonEffect.message))
                 }
