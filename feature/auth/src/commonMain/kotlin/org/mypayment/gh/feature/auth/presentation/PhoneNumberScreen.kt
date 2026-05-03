@@ -65,7 +65,7 @@ fun PhoneNumberScreen(
 
     LaunchedEffect(Unit) {
         commonEffect.collect { commonEffect ->
-            // Handle common effects like network errors, unauthorized, etc.
+
             when (commonEffect) {
                 is CommonEffect.NetworkIssue -> {
 
