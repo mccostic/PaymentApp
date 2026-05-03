@@ -77,7 +77,6 @@ fun PhoneNumberScreen(
                     action(PhoneNumberIntent.ShowDialog(message = commonEffect.message))
                 }
                 else -> {
-                    // Handle other common effects
                     print("Handle other common effects")
                     action(PhoneNumberIntent.ShowDialog(message = state.error))
                 }
