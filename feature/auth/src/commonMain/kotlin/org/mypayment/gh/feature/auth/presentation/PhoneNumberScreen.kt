@@ -104,7 +104,7 @@ fun PhoneNumberScreen(
                     .padding(MLinkSpacing.Large),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                // Logo and Branding
+
                 MLIconCircle(
                     size = 80.dp,
                     backgroundColor = MLinkColors.White
