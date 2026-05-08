@@ -18,13 +18,15 @@ module(
 # ─── Rulesets ──────────────────────────────────────────────────────────────────
 # rules_kotlin: provides kt_jvm_library, kt_android_library, kt_compiler_plugin.
 # Replaces: id("org.jetbrains.kotlin.android") and multiplatform plugins in Gradle.
-bazel_dep(name = "rules_kotlin", version = "2.1.3")
+bazel_dep(name = "rules_kotlin", version = "2.3.20")
 
 # rules_android: required in Bazel 8+ where android_binary/android_library are no longer
 # native built-ins. Bazel 8 auto-loads android rules from this module when it is a direct
 # dependency; without it as a direct dep the auto-loading fails (see Bazel 8 release notes).
-# The Android SDK is still configured via android_sdk_repository() in WORKSPACE.
-bazel_dep(name = "rules_android", version = "0.6.0")
+# rules_kotlin 2.3.20 already depends on rules_android 0.7.1; we declare 0.7.2 here so
+# Bzlmod MVS selects the latest patch which has a full Starlark android_library impl
+# that no longer delegates to the removed native.android_library.
+bazel_dep(name = "rules_android", version = "0.7.2")
 
 # rules_jvm_external: resolves and downloads Maven artifacts.
 # Replaces: repositories { mavenCentral(); google() } + the version catalog.
@@ -44,7 +46,7 @@ maven.install(
         # ── Kotlin stdlib & extensions ─────────────────────────────────────────
         # Note: Bazel targets Android/JVM, not Kotlin/Native, so we use JVM
         # variants here. iOS would require rules_apple + custom KMP/Native setup.
-        "org.jetbrains.kotlin:kotlin-stdlib:2.0.21",
+        "org.jetbrains.kotlin:kotlin-stdlib:2.3.20",
         "org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2",
         "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2",
         "org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.1",
@@ -54,7 +56,7 @@ maven.install(
         # From Kotlin 2.0+, the compose compiler is bundled with the Kotlin dist.
         # This artifact provides the plugin JAR consumed by //tools/kotlin:compose_plugin.
         # Verify latest at: https://central.sonatype.com/artifact/org.jetbrains.kotlin/kotlin-compose-compiler-plugin-embeddable
-        "org.jetbrains.kotlin:kotlin-compose-compiler-plugin-embeddable:2.0.21",
+        "org.jetbrains.kotlin:kotlin-compose-compiler-plugin-embeddable:2.3.20",
 
         # ── Ktor HTTP client ───────────────────────────────────────────────────
         "io.ktor:ktor-client-core:3.3.3",
@@ -107,8 +109,8 @@ maven.install(
 
         # ── Testing ────────────────────────────────────────────────────────────
         "junit:junit:4.13.2",
-        "org.jetbrains.kotlin:kotlin-test:2.0.21",
-        "org.jetbrains.kotlin:kotlin-test-junit:2.0.21",
+        "org.jetbrains.kotlin:kotlin-test:2.3.20",
+        "org.jetbrains.kotlin:kotlin-test-junit:2.3.20",
         "org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2",
     ],
     repositories = [
