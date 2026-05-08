@@ -20,9 +20,7 @@ package(default_visibility = ["//visibility:public"])
 # `kotlin-compose-compiler-plugin-embeddable`.
 kt_compiler_plugin(
     name = "compose_plugin",
-    compile_phase = True,
     id = "androidx.compose.compiler",
-    stubs_phase = False,
     deps = [
         "@maven//:org_jetbrains_kotlin_kotlin_compose_compiler_plugin_embeddable",
     ],
