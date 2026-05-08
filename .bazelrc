@@ -14,6 +14,20 @@ common --enable_bzlmod
 # Uncomment when rules_android is fully configured:
 # build --android_platforms=@rules_android//platforms:x86_64
 
+# ── Bazel server JVM ────────────────────────────────────────────────────────
+# `startup` flags control the JVM that runs the long-lived Bazel server process.
+# rules_kotlin downloads the Kotlin compiler (~300MB extracted) on first use.
+# Extracting it generates internal gRPC messages that overflow Bazel's default
+# 4MB buffer. More heap reduces the chance of crashes during first-run downloads.
+# After the first successful fetch everything is cached; this flag mainly
+# matters once per machine.
+startup --host_jvm_args=-Xmx8g
+
+# Persist the repository cache across workspaces.
+# On re-runs after a crash, Bazel reuses what was already downloaded
+# rather than starting the large fetches from scratch.
+common --repository_cache=~/.cache/bazel_repo_cache
+
 # ── Java / JVM ──────────────────────────────────────────────────────────────
 # Gradle: org.gradle.jvmargs=-Xmx4096M
 # Bazel: controls the JVM used to run the Kotlin compiler and build tools.
