@@ -9,7 +9,6 @@ kt_android_library(
     name = "profile",
     srcs = glob([
         "src/commonMain/kotlin/**/*.kt",
-        "src/androidMain/kotlin/**/*.kt",
     ]),
     custom_package = "com.mypayment.gh.feature.profile",
     manifest = "src/androidMain/AndroidManifest.xml",

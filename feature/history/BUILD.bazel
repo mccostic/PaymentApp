@@ -9,7 +9,6 @@ kt_android_library(
     name = "history",
     srcs = glob([
         "src/commonMain/kotlin/**/*.kt",
-        "src/androidMain/kotlin/**/*.kt",
     ]),
     custom_package = "com.mypayment.gh.feature.history",
     manifest = "src/androidMain/AndroidManifest.xml",
