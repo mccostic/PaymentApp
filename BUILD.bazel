@@ -1,0 +1,7 @@
+# Root BUILD.bazel
+#
+# In Bazel, every directory that Bazel should know about needs a BUILD file.
+# The root BUILD.bazel is typically minimal — per-module targets live in
+# their own BUILD.bazel files, exactly like Gradle's per-module build.gradle.kts.
+
+package(default_visibility = ["//visibility:private"])

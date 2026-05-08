@@ -1,0 +1,46 @@
+# core/designsystem/BUILD.bazel — Shared UI components and design tokens
+# Replaces: core/designsystem/build.gradle.kts
+
+load("@rules_kotlin//kotlin:android.bzl", "kt_android_library")
+
+package(default_visibility = ["//visibility:private"])
+
+# Compose resources (SVG vector drawables stored in composeResources/drawable/).
+# In Compose Multiplatform these are processed by the CMP resource pipeline.
+# In Bazel we expose them as a filegroup so they can be included in the
+# android_binary's resource_files.
+filegroup(
+    name = "compose_resources",
+    srcs = glob([
+        "src/commonMain/composeResources/**",
+    ]),
+    visibility = ["//visibility:public"],
+)
+
+kt_android_library(
+    name = "designsystem",
+    srcs = glob([
+        "src/commonMain/kotlin/**/*.kt",
+        "src/androidMain/kotlin/**/*.kt",
+    ]),
+    custom_package = "com.mypayment.gh.core.designsystem",
+    manifest = "src/androidMain/AndroidManifest.xml",
+    plugins = [
+        "//tools/kotlin:compose_plugin",
+    ],
+    resource_files = [":compose_resources"],
+    deps = [
+        # Compose UI toolkit
+        "@maven//:androidx_compose_runtime_runtime",
+        "@maven//:androidx_compose_foundation_foundation",
+        "@maven//:androidx_compose_material3_material3",
+        "@maven//:androidx_compose_ui_ui",
+        "@maven//:androidx_compose_ui_ui_tooling_preview",
+        # Image loading
+        "@maven//:io_coil_kt_coil3_coil_compose_core",
+        "@maven//:io_coil_kt_coil3_coil_network_okhttp",
+        # Network (for image loading via network)
+        "//core/network",
+    ],
+    visibility = ["//visibility:public"],
+)

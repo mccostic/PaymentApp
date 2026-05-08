@@ -1,0 +1,37 @@
+# feature/share/BUILD.bazel — Payment sharing feature
+# Replaces: feature/share/build.gradle.kts
+
+load("@rules_kotlin//kotlin:android.bzl", "kt_android_library")
+
+package(default_visibility = ["//visibility:private"])
+
+kt_android_library(
+    name = "share",
+    srcs = glob([
+        "src/commonMain/kotlin/**/*.kt",
+        "src/androidMain/kotlin/**/*.kt",
+    ]),
+    custom_package = "com.mypayment.gh.feature.share",
+    manifest = "src/androidMain/AndroidManifest.xml",
+    plugins = [
+        "//tools/kotlin:compose_plugin",
+    ],
+    deps = [
+        "//core/designsystem",
+        "//core/mvi",
+        "//core/network",
+        "//feature/account",
+        "@maven//:com_google_zxing_core",
+        "@maven//:androidx_compose_runtime_runtime",
+        "@maven//:androidx_compose_foundation_foundation",
+        "@maven//:androidx_compose_material3_material3",
+        "@maven//:androidx_compose_ui_ui",
+        "@maven//:androidx_navigation_navigation_compose",
+        "@maven//:io_insert_koin_koin_core",
+        "@maven//:io_insert_koin_koin_android",
+        "@maven//:io_insert_koin_koin_androidx_compose",
+        "@maven//:org_jetbrains_kotlinx_kotlinx_coroutines_core",
+        "@maven//:org_jetbrains_kotlinx_kotlinx_datetime",
+    ],
+    visibility = ["//visibility:public"],
+)

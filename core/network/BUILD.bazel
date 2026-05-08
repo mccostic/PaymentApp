@@ -1,0 +1,55 @@
+# core/network/BUILD.bazel
+#
+# Bazel BUILD files replace build.gradle.kts files.
+# This one replaces: core/network/build.gradle.kts
+#
+# KEY CONCEPTS:
+#   load()    — imports a rule function (like applying a plugin in Gradle)
+#   name      — the build target label, referenced as //core/network:network
+#   srcs      — source files (glob replaces Kotlin sourceSet configuration)
+#   deps      — compile-time dependencies (= implementation() in Gradle)
+#   visibility — which packages can depend on this target (= api vs internal)
+
+load("@rules_kotlin//kotlin:android.bzl", "kt_android_library")
+
+package(default_visibility = ["//visibility:private"])
+
+# kt_android_library compiles Kotlin sources into an Android AAR.
+# It wraps android_library (Bazel's built-in) with Kotlin support.
+kt_android_library(
+    name = "network",
+    srcs = glob([
+        # commonMain sources compile fine for Android — they're plain Kotlin.
+        # iOS-specific sources (src/iosMain) are NOT included; Bazel targets Android only.
+        "src/commonMain/kotlin/**/*.kt",
+        "src/androidMain/kotlin/**/*.kt",
+    ]),
+    custom_package = "com.mypayment.gh.core.network",
+    manifest = "src/androidMain/AndroidManifest.xml",
+    plugins = [
+        "//tools/kotlin:compose_plugin",
+    ],
+    deps = [
+        # Ktor HTTP client with OkHttp engine (Android uses OkHttp, iOS uses Darwin)
+        "@maven//:io_ktor_ktor_client_core",
+        "@maven//:io_ktor_ktor_client_okhttp",
+        "@maven//:io_ktor_ktor_client_logging",
+        "@maven//:io_ktor_ktor_client_content_negotiation",
+        "@maven//:io_ktor_ktor_client_auth",
+        "@maven//:io_ktor_ktor_serialization_kotlinx_json",
+        # Serialization
+        "@maven//:org_jetbrains_kotlinx_kotlinx_serialization_json",
+        # Coroutines
+        "@maven//:org_jetbrains_kotlinx_kotlinx_coroutines_core",
+        "@maven//:org_jetbrains_kotlinx_kotlinx_coroutines_android",
+        # DataStore (used for token persistence)
+        "@maven//:androidx_datastore_datastore_preferences_core",
+        # Okio (used by Ktor internals)
+        "@maven//:com_squareup_okio_okio",
+        # Compose (network module references Compose state)
+        "@maven//:androidx_compose_runtime_runtime",
+    ],
+    # visibility = public means any package in this workspace can depend on :network.
+    # In Gradle this is the implicit behavior of an included module.
+    visibility = ["//visibility:public"],
+)

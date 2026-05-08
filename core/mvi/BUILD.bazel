@@ -1,0 +1,33 @@
+# core/mvi/BUILD.bazel — MVI architecture base classes
+# Replaces: core/mvi/build.gradle.kts
+
+load("@rules_kotlin//kotlin:android.bzl", "kt_android_library")
+
+package(default_visibility = ["//visibility:private"])
+
+kt_android_library(
+    name = "mvi",
+    srcs = glob([
+        "src/commonMain/kotlin/**/*.kt",
+        "src/androidMain/kotlin/**/*.kt",
+    ]),
+    custom_package = "com.mypayment.gh.core.mvi",
+    manifest = "src/androidMain/AndroidManifest.xml",
+    deps = [
+        # Internal dep: //core/network is referenced as a Bazel label.
+        # In Gradle this was: implementation(projects.core.network)
+        "//core/network",
+
+        # Coroutines for StateFlow / MVI state management
+        "@maven//:org_jetbrains_kotlinx_kotlinx_coroutines_core",
+        "@maven//:org_jetbrains_kotlinx_kotlinx_coroutines_android",
+
+        # Lifecycle — ViewModel base and compose lifecycle integration
+        "@maven//:androidx_lifecycle_lifecycle_viewmodel_ktx",
+        "@maven//:androidx_lifecycle_lifecycle_runtime_ktx",
+        "@maven//:androidx_lifecycle_lifecycle_runtime_compose",
+
+        "@maven//:org_jetbrains_kotlin_kotlin_stdlib",
+    ],
+    visibility = ["//visibility:public"],
+)

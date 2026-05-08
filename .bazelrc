@@ -1,0 +1,48 @@
+# .bazelrc — Bazel build configuration
+#
+# This file is the Bazel equivalent of gradle.properties.
+# Flags here apply to every `bazel build`, `bazel test`, and `bazel run`.
+
+# ── Bzlmod ──────────────────────────────────────────────────────────────────
+# Enable the modern dependency system (default in Bazel 7+, explicit here for clarity).
+common --enable_bzlmod
+
+# ── Android SDK ─────────────────────────────────────────────────────────────
+# Point Bazel at your local Android SDK.
+# Set ANDROID_HOME in your environment, or replace the path below.
+# Equivalent to: android.compileSdk / local.properties in Gradle.
+build --android_sdk=@androidsdk//:sdk
+build --define=android_sdk_path=${ANDROID_HOME}
+
+# ── Java / JVM ──────────────────────────────────────────────────────────────
+# Gradle: org.gradle.jvmargs=-Xmx4096M
+# Bazel: controls the JVM used to run the Kotlin compiler and build tools.
+build --jvmopt="-Xmx4096M"
+build --jvmopt="-Dfile.encoding=UTF-8"
+
+# Use Java 17 toolchain for compilation (Bazel equivalent of jvmToolchain(17)).
+build --java_language_version=17
+build --java_runtime_version=17
+
+# ── Kotlin ───────────────────────────────────────────────────────────────────
+# Kotlin compiler flags — equivalent to kotlinOptions { } in build.gradle.kts.
+build --kotlinc_opts="-opt-in=kotlin.RequiresOptIn"
+build --kotlinc_opts="-opt-in=kotlinx.coroutines.ExperimentalCoroutinesApi"
+
+# ── Build caching ────────────────────────────────────────────────────────────
+# Gradle: org.gradle.caching=true
+# Bazel has hermetic, content-addressed caching built in.
+# Remote cache (optional): uncomment and set your cache URL.
+# build --remote_cache=grpc://your-cache-server:9090
+
+# ── Output formatting ────────────────────────────────────────────────────────
+build --color=yes
+test --test_output=errors
+
+# ── Shorthand configs ────────────────────────────────────────────────────────
+# bazel build --config=release //composeApp:app
+build:release --compilation_mode=opt
+build:release --strip=always
+
+# bazel build --config=debug //composeApp:app
+build:debug --compilation_mode=dbg

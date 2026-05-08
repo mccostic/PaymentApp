@@ -1,0 +1,43 @@
+# feature/auth/BUILD.bazel — Authentication feature module
+# Replaces: feature/auth/build.gradle.kts
+#
+# In Gradle this module applied: alias(libs.plugins.kmpFeature)
+# which was a convention plugin that added Compose, Koin, Ktor, and the
+# core modules automatically. In Bazel, we list every dependency explicitly —
+# this is more verbose but makes the dependency graph completely transparent.
+
+load("@rules_kotlin//kotlin:android.bzl", "kt_android_library")
+
+package(default_visibility = ["//visibility:private"])
+
+kt_android_library(
+    name = "auth",
+    srcs = glob([
+        "src/commonMain/kotlin/**/*.kt",
+        "src/androidMain/kotlin/**/*.kt",
+    ]),
+    custom_package = "com.mypayment.gh.feature.auth",
+    manifest = "src/androidMain/AndroidManifest.xml",
+    plugins = [
+        "//tools/kotlin:compose_plugin",
+    ],
+    deps = [
+        # Core modules — the three that KmpFeatureConventionPlugin added to every feature
+        "//core/designsystem",
+        "//core/mvi",
+        "//core/network",
+        # Compose
+        "@maven//:androidx_compose_runtime_runtime",
+        "@maven//:androidx_compose_foundation_foundation",
+        "@maven//:androidx_compose_material3_material3",
+        "@maven//:androidx_compose_ui_ui",
+        "@maven//:androidx_navigation_navigation_compose",
+        # Koin DI
+        "@maven//:io_insert_koin_koin_core",
+        "@maven//:io_insert_koin_koin_android",
+        "@maven//:io_insert_koin_koin_androidx_compose",
+        # Coroutines
+        "@maven//:org_jetbrains_kotlinx_kotlinx_coroutines_core",
+    ],
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,113 @@
+"""
+PaymentApp — Bazel Module Definition (Bzlmod)
+
+Bazel uses two files instead of Gradle's three-file setup:
+  Gradle: settings.gradle.kts  → MODULE.bazel  (project structure + external deps)
+          root build.gradle.kts → BUILD.bazel   (per-module targets)
+          gradle/libs.versions.toml → maven.install() artifacts list below
+
+Bzlmod is the modern Bazel dependency system (Bazel 6+). Each bazel_dep() call
+pulls in a ruleset — think of it like applying a Gradle plugin at the root level.
+"""
+
+module(
+    name = "payment_app",
+    version = "1.0.0",
+)
+
+# ─── Rulesets ──────────────────────────────────────────────────────────────────
+# rules_kotlin: provides kt_jvm_library, kt_android_library, kt_compiler_plugin.
+# Replaces: id("org.jetbrains.kotlin.android") and multiplatform plugins in Gradle.
+bazel_dep(name = "rules_kotlin", version = "2.1.3")
+
+# rules_jvm_external: resolves and downloads Maven artifacts.
+# Replaces: repositories { mavenCentral(); google() } + the version catalog.
+bazel_dep(name = "rules_jvm_external", version = "6.7")
+
+# Core Bazel platform rules (needed by Android toolchain).
+bazel_dep(name = "platforms", version = "0.0.10")
+
+# ─── Maven artifacts ───────────────────────────────────────────────────────────
+# This block replaces gradle/libs.versions.toml.
+# Artifact format: "group:artifact:version"
+# In BUILD files, reference them as: @maven//:group_artifact   (dots/dashes → _)
+maven = use_extension("@rules_jvm_external//:extensions.bzl", "maven")
+maven.install(
+    name = "maven",
+    artifacts = [
+        # ── Kotlin stdlib & extensions ─────────────────────────────────────────
+        # Note: Bazel targets Android/JVM, not Kotlin/Native, so we use JVM
+        # variants here. iOS would require rules_apple + custom KMP/Native setup.
+        "org.jetbrains.kotlin:kotlin-stdlib:2.0.21",
+        "org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2",
+        "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2",
+        "org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.1",
+        "org.jetbrains.kotlinx:kotlinx-datetime:0.6.2",
+
+        # ── Compose compiler plugin ────────────────────────────────────────────
+        # From Kotlin 2.0+, the compose compiler is bundled with the Kotlin dist.
+        # This artifact provides the plugin JAR consumed by //tools/kotlin:compose_plugin.
+        # Verify latest at: https://central.sonatype.com/artifact/org.jetbrains.kotlin/kotlin-compose-compiler-plugin-embeddable
+        "org.jetbrains.kotlin:kotlin-compose-compiler-plugin-embeddable:2.0.21",
+
+        # ── Ktor HTTP client ───────────────────────────────────────────────────
+        "io.ktor:ktor-client-core:3.3.3",
+        "io.ktor:ktor-client-okhttp:3.3.3",
+        "io.ktor:ktor-client-logging:3.3.3",
+        "io.ktor:ktor-client-content-negotiation:3.3.3",
+        "io.ktor:ktor-client-auth:3.3.3",
+        "io.ktor:ktor-serialization-kotlinx-json:3.3.3",
+
+        # ── Koin (dependency injection) ────────────────────────────────────────
+        "io.insert-koin:koin-core:4.1.1",
+        "io.insert-koin:koin-android:4.1.1",
+        "io.insert-koin:koin-androidx-compose:4.1.1",
+        "io.insert-koin:koin-androidx-viewmodel:4.1.1",
+
+        # ── AndroidX core ──────────────────────────────────────────────────────
+        "androidx.core:core-ktx:1.16.0",
+        "androidx.core:core-splashscreen:1.0.1",
+        "androidx.activity:activity-compose:1.10.1",
+        "androidx.appcompat:appcompat:1.7.0",
+
+        # ── Lifecycle ──────────────────────────────────────────────────────────
+        "androidx.lifecycle:lifecycle-viewmodel-ktx:2.9.1",
+        "androidx.lifecycle:lifecycle-runtime-ktx:2.9.1",
+        "androidx.lifecycle:lifecycle-runtime-compose:2.9.1",
+
+        # ── DataStore ──────────────────────────────────────────────────────────
+        "androidx.datastore:datastore-preferences-core:1.1.4",
+
+        # ── Jetpack Compose ────────────────────────────────────────────────────
+        # These are standalone Android Compose versions (not Compose Multiplatform).
+        # The Gradle build uses Compose Multiplatform 1.9.3; Bazel targets Android only.
+        "androidx.compose.runtime:runtime:1.7.8",
+        "androidx.compose.foundation:foundation:1.7.8",
+        "androidx.compose.material3:material3:1.3.2",
+        "androidx.compose.ui:ui:1.7.8",
+        "androidx.compose.ui:ui-tooling-preview:1.7.8",
+        "androidx.navigation:navigation-compose:2.9.1",
+
+        # ── Image loading (Coil) ───────────────────────────────────────────────
+        "io.coil-kt.coil3:coil-compose-core:3.2.0",
+        "io.coil-kt.coil3:coil-network-okhttp:3.2.0",
+
+        # ── Barcode (ZXing) ────────────────────────────────────────────────────
+        "com.google.zxing:core:3.5.3",
+
+        # ── Networking ─────────────────────────────────────────────────────────
+        "com.squareup.okhttp3:okhttp:4.12.0",
+        "com.squareup.okio:okio:3.11.0",
+
+        # ── Testing ────────────────────────────────────────────────────────────
+        "junit:junit:4.13.2",
+        "org.jetbrains.kotlin:kotlin-test:2.0.21",
+        "org.jetbrains.kotlin:kotlin-test-junit:2.0.21",
+        "org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2",
+    ],
+    repositories = [
+        "https://repo1.maven.org/maven2",
+        "https://maven.google.com",
+    ],
+)
+use_repo(maven, "maven")

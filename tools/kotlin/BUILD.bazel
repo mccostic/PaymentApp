@@ -1,0 +1,44 @@
+# tools/kotlin/BUILD.bazel — Kotlin toolchain and compiler plugin definitions
+#
+# This is the Bazel equivalent of build-logic/src/main/kotlin/.../KmpFeatureConventionPlugin.kt.
+# Instead of a Gradle convention plugin that applies kotlin { ... } configuration,
+# Bazel uses a declared toolchain + compiler plugin targets that you reference per-library.
+
+load("@rules_kotlin//kotlin:kotlin.bzl", "define_kt_toolchain", "kt_compiler_plugin")
+
+package(default_visibility = ["//visibility:public"])
+
+# ── Compose Compiler Plugin ───────────────────────────────────────────────────
+# The Compose compiler is a Kotlin compiler plugin that transforms @Composable
+# functions during compilation. In Gradle this is applied via:
+#   kotlin("plugin.compose") or the compose { } extension.
+#
+# In Bazel, we declare it as a kt_compiler_plugin target and pass it to
+# individual kt_android_library targets via the `plugins` attribute.
+#
+# From Kotlin 2.0+, the plugin ships as part of the Kotlin distribution as
+# `kotlin-compose-compiler-plugin-embeddable`.
+kt_compiler_plugin(
+    name = "compose_plugin",
+    compile_phase = True,
+    id = "androidx.compose.compiler",
+    stubs_phase = False,
+    target_embedded_compiler = True,
+    deps = [
+        "@maven//:org_jetbrains_kotlin_kotlin_compose_compiler_plugin_embeddable",
+    ],
+)
+
+# ── Kotlin Toolchain ──────────────────────────────────────────────────────────
+# Defines the Kotlin language version and JVM target for compilation.
+# In Gradle this is: kotlin { jvmToolchain(17); compilerOptions { ... } }
+#
+# The toolchain is referenced by Bazel automatically once registered.
+# Register it in MODULE.bazel via:
+#   register_toolchains("//tools/kotlin:kotlin_toolchain_impl")
+define_kt_toolchain(
+    name = "kotlin_toolchain",
+    api_version = "2.0",
+    jvm_target = "17",
+    language_version = "2.0",
+)

@@ -1,0 +1,18 @@
+# Ignore Gradle build outputs — Bazel and Gradle coexist in this repo.
+# Without this, Bazel would scan these directories and get confused.
+.gradle
+build
+build-logic/build
+composeApp/build
+core/designsystem/build
+core/mvi/build
+core/network/build
+feature/auth/build
+feature/account/build
+feature/dashboard/build
+feature/history/build
+feature/profile/build
+feature/request/build
+feature/share/build
+feature/verification/build
+iosApp
