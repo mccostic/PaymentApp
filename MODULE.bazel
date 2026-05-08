@@ -26,6 +26,9 @@ bazel_dep(name = "rules_kotlin", version = "2.3.20")
 # rules_kotlin 2.3.20 already depends on rules_android 0.7.1; we declare 0.7.2 here so
 # Bzlmod MVS selects the latest patch which has a full Starlark android_library impl
 # that no longer delegates to the removed native.android_library.
+# NOTE: rules_android 0.7.2 transitively requires rules_java 9.3.0, which calls
+# ctx.fragments.java.use_header_compilation_direct_deps() — a Bazel API added in 8.3.0.
+# Minimum required Bazel version is therefore 8.3.0; .bazelversion pins the LTS release.
 bazel_dep(name = "rules_android", version = "0.7.2")
 
 # rules_jvm_external: resolves and downloads Maven artifacts.
@@ -42,6 +45,7 @@ bazel_dep(name = "platforms", version = "1.0.0")
 maven = use_extension("@rules_jvm_external//:extensions.bzl", "maven")
 maven.install(
     name = "maven",
+    known_contributing_modules = ["payment_app", "protobuf"],
     artifacts = [
         # ── Kotlin stdlib & extensions ─────────────────────────────────────────
         # Note: Bazel targets Android/JVM, not Kotlin/Native, so we use JVM
