@@ -50,6 +50,13 @@ build --java_runtime_version=17
 # Remote cache (optional): uncomment and set your cache URL.
 # build --remote_cache=grpc://your-cache-server:9090
 
+# ── Android SDK compatibility ────────────────────────────────────────────────
+# rules_android's SDK extension generates filegroups for every optional SDK
+# component (system images, emulator variants, etc.). Most machines only have
+# a subset installed, so the generated globs for missing components are empty.
+# This flag lets those empty globs succeed instead of aborting the build.
+common --noincompatible_disallow_empty_glob
+
 # ── Output formatting ────────────────────────────────────────────────────────
 build --color=yes
 test --test_output=errors
