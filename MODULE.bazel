@@ -30,7 +30,7 @@ bazel_dep(name = "rules_android", version = "0.7.2")
 
 # rules_jvm_external: resolves and downloads Maven artifacts.
 # Replaces: repositories { mavenCentral(); google() } + the version catalog.
-bazel_dep(name = "rules_jvm_external", version = "6.7")
+bazel_dep(name = "rules_jvm_external", version = "6.9")
 
 # Core Bazel platform rules (needed by Android toolchain).
 bazel_dep(name = "platforms", version = "1.0.0")
