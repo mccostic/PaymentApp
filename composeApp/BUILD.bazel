@@ -9,6 +9,7 @@
 # The Kotlin sources compile into a kt_android_library first, then android_binary
 # packages everything together — the same two-step process Gradle does internally.
 
+load("@rules_android//rules:rules.bzl", "android_binary")
 load("@rules_kotlin//kotlin:android.bzl", "kt_android_library")
 
 package(default_visibility = ["//visibility:private"])

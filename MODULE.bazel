@@ -20,6 +20,11 @@ module(
 # Replaces: id("org.jetbrains.kotlin.android") and multiplatform plugins in Gradle.
 bazel_dep(name = "rules_kotlin", version = "2.1.3")
 
+# rules_android: provides android_binary (the APK target).
+# In Bazel 9+ with Bzlmod, android_binary is no longer auto-loaded — you must
+# declare rules_android and explicitly load it in BUILD files.
+bazel_dep(name = "rules_android", version = "0.6.0")
+
 # rules_jvm_external: resolves and downloads Maven artifacts.
 # Replaces: repositories { mavenCentral(); google() } + the version catalog.
 bazel_dep(name = "rules_jvm_external", version = "6.7")
