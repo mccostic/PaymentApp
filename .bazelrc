@@ -25,9 +25,10 @@ build --java_language_version=17
 build --java_runtime_version=17
 
 # ── Kotlin ───────────────────────────────────────────────────────────────────
-# Kotlin compiler flags — equivalent to kotlinOptions { } in build.gradle.kts.
-build --kotlinc_opts="-opt-in=kotlin.RequiresOptIn"
-build --kotlinc_opts="-opt-in=kotlinx.coroutines.ExperimentalCoroutinesApi"
+# Note: Kotlin compiler options (like -opt-in) are NOT set here.
+# In Bazel, kotlinc options are passed per-target via the `kotlincopts`
+# attribute on kt_android_library / kt_jvm_library, or via the toolchain.
+# There is no global --kotlinc_opts flag in Bazel's CLI.
 
 # ── Build caching ────────────────────────────────────────────────────────────
 # Gradle: org.gradle.caching=true
