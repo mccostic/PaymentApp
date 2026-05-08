@@ -8,11 +8,11 @@
 common --enable_bzlmod
 
 # ── Android SDK ─────────────────────────────────────────────────────────────
-# Point Bazel at your local Android SDK.
-# Set ANDROID_HOME in your environment, or replace the path below.
-# Equivalent to: android.compileSdk / local.properties in Gradle.
-build --android_sdk=@androidsdk//:sdk
-build --define=android_sdk_path=${ANDROID_HOME}
+# Modern Bazel Android builds use --android_platforms instead of the legacy
+# --android_sdk flag (deprecated in Bazel 7+, see https://blog.bazel.build/2023/11/15/android-platforms.html).
+# The Android SDK path is read from ANDROID_HOME automatically by rules_android.
+# Uncomment when rules_android is fully configured:
+# build --android_platforms=@rules_android//platforms:x86_64
 
 # ── Java / JVM ──────────────────────────────────────────────────────────────
 # Gradle: org.gradle.jvmargs=-Xmx4096M
