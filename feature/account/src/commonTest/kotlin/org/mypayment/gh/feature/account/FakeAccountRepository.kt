@@ -95,7 +95,7 @@ class FakeAccountRepository : AccountRepository {
         isDefault: Boolean?,
         isActive: Boolean?,
         accountLabel: String?
-    ): ApiResult<Account> {
+    ): ApiResult<Unit> {
         if (shouldReturnError) return ApiResult.Error(errorToReturn ?: AppException.Network())
         val idx = _accounts.indexOfFirst { it.id == id.toLong() }
         if (idx < 0) return ApiResult.Error(AppException.NotFound())
@@ -105,7 +105,7 @@ class FakeAccountRepository : AccountRepository {
             accountLabel = accountLabel ?: _accounts[idx].accountLabel
         )
         _accounts[idx] = updated
-        return ApiResult.Success(updated)
+        return ApiResult.Success(Unit)
     }
 
     fun reset() {

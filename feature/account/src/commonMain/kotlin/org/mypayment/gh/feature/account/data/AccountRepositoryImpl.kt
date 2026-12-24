@@ -15,7 +15,6 @@ import io.ktor.http.contentType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import org.mypayment.gh.feature.account.data.model.AccountDto
-import org.mypayment.gh.feature.account.data.model.AccountResponse
 import org.mypayment.gh.feature.account.data.model.AccountsResponse
 import org.mypayment.gh.feature.account.data.model.AddAccountResponse
 import org.mypayment.gh.feature.account.data.model.CreateAccountRequest
@@ -92,17 +91,18 @@ class AccountRepositoryImpl(
         Unit
     }
 
+    // The server replies with just {"ok":true,"message":"..."}, so the body is not read.
     override suspend fun updateAccount(
         id: Int,
         isDefault: Boolean?,
         isActive: Boolean?,
         accountLabel: String?
-    ): ApiResult<Account> = safeApiCall(Dispatchers.IO) {
-        val response: AccountResponse = http.patch("$base/api/accounts/$id") {
+    ): ApiResult<Unit> = safeApiCall(Dispatchers.IO) {
+        http.patch("$base/api/accounts/$id") {
             contentType(ContentType.Application.Json)
             setBody(UpdateAccountRequest(isDefault = isDefault, isActive = isActive, accountLabel = accountLabel))
-        }.body()
-        response.account?.toDomain() ?: error("No account data in response")
+        }
+        Unit
     }
 
     private fun AccountDto.toDomain(): Account {

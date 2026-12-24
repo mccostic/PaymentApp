@@ -117,17 +117,33 @@ class AccountsViewModel(
                     accountLabel = s.editLabel.trim().takeIf { s.isLabelChanged }
                 )
             },
-            onSuccess = { updated ->
-                val refreshed = state.value.accounts.map { if (it.id == updated.id) updated else it }
+            onSuccess = {
                 setState {
                     copy(
-                        accounts = refreshed,
+                        accounts = accounts.withChanges(account.id, s),
                         editingAccount = null,
                         isUpdatingAccount = false
                     )
                 }
             }
         ).invokeOnCompletion { setState { copy(isUpdatingAccount = false) } }
+    }
+
+    /** The server does not send the account back, so apply what was just saved. */
+    private fun List<Account>.withChanges(id: Long, saved: AccountsState): List<Account> = map {
+        when {
+            it.id == id -> {
+                val label = if (saved.isLabelChanged) saved.editLabel.trim().ifBlank { null } else it.accountLabel
+                it.copy(
+                    accountLabel = label,
+                    displayName = label ?: "${it.providerName} ${it.number}",
+                    isDefault = saved.editIsDefault
+                )
+            }
+            // Only one account can be the default.
+            saved.isDefaultChanged && saved.editIsDefault -> it.copy(isDefault = false)
+            else -> it
+        }
     }
 
     private fun deactivate() {

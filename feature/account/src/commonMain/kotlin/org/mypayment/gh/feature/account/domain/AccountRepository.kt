@@ -25,5 +25,5 @@ interface AccountRepository {
         isDefault: Boolean?,
         isActive: Boolean?,
         accountLabel: String?
-    ): ApiResult<Account>
+    ): ApiResult<Unit>
 }

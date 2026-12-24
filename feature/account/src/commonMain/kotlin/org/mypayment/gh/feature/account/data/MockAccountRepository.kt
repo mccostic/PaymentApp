@@ -86,7 +86,7 @@ class MockAccountRepository : AccountRepository {
         isDefault: Boolean?,
         isActive: Boolean?,
         accountLabel: String?
-    ): ApiResult<Account> {
+    ): ApiResult<Unit> {
         val idx = accounts.indexOfFirst { it.id == id.toLong() }
         if (idx < 0) return ApiResult.Error(com.mypayment.gh.core.network.AppException.NotFound())
         val updated = accounts[idx].copy(
@@ -95,6 +95,6 @@ class MockAccountRepository : AccountRepository {
             accountLabel = accountLabel ?: accounts[idx].accountLabel
         )
         accounts[idx] = updated
-        return ApiResult.Success(updated)
+        return ApiResult.Success(Unit)
     }
 }
