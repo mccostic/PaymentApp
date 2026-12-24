@@ -18,11 +18,15 @@ import com.mypayment.gh.core.designsystem.MLinkIcons
 import com.mypayment.gh.core.designsystem.MLinkSpacing
 import com.mypayment.gh.core.designsystem.MLinkTypography
 
-/** Shown in place of the request form until there is an account to receive money. */
+/** Shown in place of the request form when there is no account to receive money. */
 @Composable
-fun NoAccounts(
-    onAddAccount: () -> Unit,
-    modifier: Modifier = Modifier
+fun AccountsPlaceholder(
+    title: String,
+    message: String,
+    buttonText: String,
+    onButtonClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    buttonIcon: (@Composable () -> Unit)? = null
 ) {
     Column(
         modifier = modifier,
@@ -37,29 +41,19 @@ fun NoAccounts(
         )
         Spacer(modifier = Modifier.height(MLinkSpacing.MediumLarge))
         Text(
-            text = "No accounts added yet",
+            text = title,
             style = MLinkTypography.Heading3,
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center
         )
         Spacer(modifier = Modifier.height(MLinkSpacing.Small))
         Text(
-            text = "Add an account to receive money, then you can create a payment request.",
+            text = message,
             style = MLinkTypography.Body,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
         )
         Spacer(modifier = Modifier.height(MLinkSpacing.Large))
-        MLGreenButton(
-            text = "Add account",
-            onClick = onAddAccount,
-            icon = {
-                Icon(
-                    painter = MLinkIcons.Plus(),
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp)
-                )
-            }
-        )
+        MLGreenButton(text = buttonText, onClick = onButtonClick, icon = buttonIcon)
     }
 }

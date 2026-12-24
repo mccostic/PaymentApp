@@ -1,7 +1,11 @@
 package org.mypayment.gh.feature.request.presentation
 
 import androidx.compose.foundation.background
-import org.mypayment.gh.feature.request.presentation.components.NoAccounts
+import com.mypayment.gh.core.designsystem.MLinkIcons
+import androidx.compose.ui.unit.dp
+import androidx.compose.material3.Icon
+import androidx.compose.foundation.layout.size
+import org.mypayment.gh.feature.request.presentation.components.AccountsPlaceholder
 import com.mypayment.gh.core.designsystem.MLinkColors
 import androidx.compose.ui.Alignment
 import androidx.compose.material3.CircularProgressIndicator
@@ -122,9 +126,29 @@ fun CreateRequestScreen(
                 }
             }
 
+            state.accountsLoadFailed -> {
+                AccountsPlaceholder(
+                    title = "Couldn't load your accounts",
+                    message = "Check your connection and try again.",
+                    buttonText = "Try again",
+                    onButtonClick = { action(CreateRequestIntent.RetryLoadAccounts) },
+                    modifier = modifier.fillMaxSize().padding(paddingValues).padding(MLinkSpacing.Large)
+                )
+            }
+
             else -> {
-                NoAccounts(
-                    onAddAccount = onNavigateToAddAccount,
+                AccountsPlaceholder(
+                    title = "No accounts added yet",
+                    message = "Add an account to receive money, then you can create a payment request.",
+                    buttonText = "Add account",
+                    onButtonClick = onNavigateToAddAccount,
+                    buttonIcon = {
+                        Icon(
+                            painter = MLinkIcons.Plus(),
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    },
                     modifier = modifier.fillMaxSize().padding(paddingValues).padding(MLinkSpacing.Large)
                 )
             }

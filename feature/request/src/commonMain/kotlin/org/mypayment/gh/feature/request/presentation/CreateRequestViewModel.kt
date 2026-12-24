@@ -2,6 +2,7 @@ package org.mypayment.gh.feature.request.presentation
 
 import com.mypayment.gh.core.mvi.MviViewModel
 import com.mypayment.gh.core.network.BusinessException
+import com.mypayment.gh.core.network.onError
 import org.mypayment.gh.feature.account.domain.model.Account
 import org.mypayment.gh.feature.account.domain.usecase.GetAccountsUseCase
 import org.mypayment.gh.feature.request.domain.usecase.CreatePaymentRequestUseCase
@@ -26,17 +27,27 @@ class CreateRequestViewModel(
             CreateRequestIntent.CreatePaymentRequest -> createPaymentRequest()
             CreateRequestIntent.NavigateToAddAccount -> postEffect(CreateRequestEffect.NavigateToAddAccount)
             is CreateRequestIntent.OnAccountAdded -> onAccountAdded(intent.account)
+            CreateRequestIntent.RetryLoadAccounts -> retryLoadAccounts()
         }
     }
 
     private fun loadAccounts() {
         launchApi(
-            call = { getAccountsUseCase(page = 1, perPage = 10) },
+            call = {
+                getAccountsUseCase(page = 1, perPage = 10)
+                    .onError { setState { copy(accountsLoadFailed = true) } }
+            },
             onSuccess = { result ->
                 val sorted = result.data.sortedByDescending { it.lastTransactionAt ?: "" }
                 setState { copy(accounts = sorted, isLoadingAccounts = false) }
             }
         ).invokeOnCompletion { setState { copy(isLoadingAccounts = false) } }
+    }
+
+    private fun retryLoadAccounts() {
+        if (state.value.isLoadingAccounts) return
+        setState { copy(isLoadingAccounts = true, accountsLoadFailed = false) }
+        loadAccounts()
     }
 
     private fun selectAccount(accountId: Long?) {
