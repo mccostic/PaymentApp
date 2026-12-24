@@ -60,6 +60,8 @@ import org.mypayment.gh.feature.history.domain.model.TransactionStatus
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
+import com.mypayment.gh.core.designsystem.ErrorDialogHost
+import com.mypayment.gh.core.mvi.toUserMessage
 
 private sealed class HistoryListItem {
     data class DateHeader(val label: String) : HistoryListItem()
@@ -214,6 +216,8 @@ fun HistoryTab(modifier: Modifier = Modifier) {
             }
         }
     }
+
+    ErrorDialogHost(events = viewModel.commonEffect) { it.toUserMessage() }
 }
 
 @Composable

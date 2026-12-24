@@ -46,6 +46,8 @@ import com.mypayment.gh.core.designsystem.MLinkSpacing
 import com.mypayment.gh.core.designsystem.MLinkTypography
 import com.mypayment.gh.core.designsystem.ThemePreference
 import org.koin.compose.viewmodel.koinViewModel
+import com.mypayment.gh.core.designsystem.ErrorDialogHost
+import com.mypayment.gh.core.mvi.toUserMessage
 
 private val GreenHeaderTop = Color(0xFF14532D)
 private val GreenHeaderBottom = Color(0xFF052E16)
@@ -67,6 +69,8 @@ fun ProfileTab(
     }
 
     ProfileContent(state = state, action = viewModel::sendIntent, modifier = modifier)
+
+    ErrorDialogHost(events = viewModel.commonEffect) { it.toUserMessage() }
 }
 
 @Composable

@@ -35,6 +35,8 @@ import com.mypayment.gh.core.designsystem.MLinkSpacing
 import com.mypayment.gh.core.designsystem.MLinkTypography
 import com.mypayment.gh.core.mvi.CommonEffect
 import kotlinx.coroutines.flow.Flow
+import com.mypayment.gh.core.designsystem.ErrorDialogHost
+import com.mypayment.gh.core.mvi.toUserMessage
 
 /**
  * Phone Number Screen integrated with ViewModel
@@ -58,29 +60,6 @@ fun PhoneNumberScreen(
                     action(PhoneNumberIntent.ShowDialog(message = "Verification code successfully sent to ${effect.phoneNumber}", title = "Success"))
 
                     onNavigateToVerification(effect.phoneNumber)
-                }
-            }
-        }
-    }
-
-    LaunchedEffect(Unit) {
-        commonEffect.collect { commonEffect ->
-            // Handle common effects like network errors, unauthorized, etc.
-            when (commonEffect) {
-                is CommonEffect.NetworkIssue -> {
-                    // Show network error UI
-                    print("Show network error UI")
-                    action(PhoneNumberIntent.ShowDialog(message = "Network error"))
-                }
-                is CommonEffect.Toast -> {
-                    // Show toast message
-                    print("Show toast message ${commonEffect.message}")
-                    action(PhoneNumberIntent.ShowDialog(message = commonEffect.message))
-                }
-                else -> {
-                    // Handle other common effects
-                    print("Handle other common effects")
-                    action(PhoneNumberIntent.ShowDialog(message = state.error))
                 }
             }
         }
@@ -192,4 +171,6 @@ fun PhoneNumberScreen(
         message = state.error ?: "Invalid credentials",
         onDismiss = { action(PhoneNumberIntent.HideDialog) }
     )
+
+    ErrorDialogHost(events = commonEffect) { it.toUserMessage() }
 }

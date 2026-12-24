@@ -18,6 +18,8 @@ import com.mypayment.gh.core.designsystem.MLinkSpacing
 import com.mypayment.gh.core.mvi.CommonEffect
 import kotlinx.coroutines.flow.Flow
 import org.mypayment.gh.feature.request.presentation.components.PaymentDetailsCard
+import com.mypayment.gh.core.designsystem.ErrorDialogHost
+import com.mypayment.gh.core.mvi.toUserMessage
 
 @Composable
 fun CreateRequestScreen(
@@ -46,15 +48,6 @@ fun CreateRequestScreen(
                 CreateRequestEffect.NavigateToAddAccount -> onNavigateToAddAccount()
                 is CreateRequestEffect.ShowSuccess -> {}
                 is CreateRequestEffect.ShowError -> {}
-            }
-        }
-    }
-
-    LaunchedEffect(Unit) {
-        commonEffect.collect { eff ->
-            when (eff) {
-                is CommonEffect.Toast -> println("Toast: ${eff.message}")
-                else -> {}
             }
         }
     }
@@ -110,4 +103,6 @@ fun CreateRequestScreen(
             }
         }
     }
+
+    ErrorDialogHost(events = commonEffect) { it.toUserMessage() }
 }

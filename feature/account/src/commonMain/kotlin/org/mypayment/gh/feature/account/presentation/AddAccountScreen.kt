@@ -25,7 +25,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -49,6 +48,8 @@ import com.mypayment.gh.core.designsystem.SelectableItem
 import com.mypayment.gh.core.mvi.CommonEffect
 import kotlinx.coroutines.flow.Flow
 import org.mypayment.gh.feature.account.domain.model.Provider
+import com.mypayment.gh.core.designsystem.ErrorDialogHost
+import com.mypayment.gh.core.mvi.toUserMessage
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -59,16 +60,6 @@ fun AddAccountScreen(
     onNavigateBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    LaunchedEffect(Unit) {
-        commonEffect.collect { effect ->
-            when (effect) {
-                is CommonEffect.Toast -> println("Toast: ${effect.message}")
-                is CommonEffect.NetworkIssue -> println("Network issue")
-                else -> {}
-            }
-        }
-    }
-
     val focusManager = LocalFocusManager.current
     val interactionSource = remember { MutableInteractionSource() }
     val providerName = if (state.accountType == AccountTypeSelection.BANK) "bank" else "mobile money provider"
@@ -215,6 +206,8 @@ fun AddAccountScreen(
             itemContent = { type -> MLBottomSheetTextItem(text = type.displayName) }
         )
     }
+
+    ErrorDialogHost(events = commonEffect) { it.toUserMessage() }
 }
 
 @Composable

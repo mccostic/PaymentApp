@@ -10,9 +10,12 @@ sealed class AppException(
     class Server(val statusCode: Int, val apiError: ApiError? = null, cause: Throwable? = null)
         : AppException(apiError?.message ?: "Server error ($statusCode)", cause)
 
-    class Unauthorized(cause: Throwable? = null) : AppException("Unauthorized", cause)
-    class Forbidden(cause: Throwable? = null) : AppException("Forbidden", cause)
-    class NotFound(cause: Throwable? = null) : AppException("Not found", cause)
+    class Unauthorized(cause: Throwable? = null, val serverMessage: String? = null)
+        : AppException(serverMessage ?: "Unauthorized", cause)
+    class Forbidden(cause: Throwable? = null, val serverMessage: String? = null)
+        : AppException(serverMessage ?: "Forbidden", cause)
+    class NotFound(cause: Throwable? = null, val serverMessage: String? = null)
+        : AppException(serverMessage ?: "Not found", cause)
     class Parsing(message: String? = "Failed to parse response", cause: Throwable? = null)
         : AppException(message, cause)
 

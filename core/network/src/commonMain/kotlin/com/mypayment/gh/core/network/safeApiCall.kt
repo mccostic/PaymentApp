@@ -11,7 +11,7 @@ suspend inline fun <T> safeApiCall(
         ApiResult.Success(block())
     } catch (t: Throwable) {
         println("**********************************************  safeApiCall:${t.message}")
-        val mapped: AppException = ErrorMapper.fromThrowable(t)
+        val mapped: AppException = ErrorMapper.fromThrowableWithBody(t)
         ApiResult.Error(mapped)
     }
 }
