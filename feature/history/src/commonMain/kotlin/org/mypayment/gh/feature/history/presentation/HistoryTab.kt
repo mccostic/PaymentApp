@@ -118,13 +118,15 @@ fun HistoryTab(modifier: Modifier = Modifier) {
             Column(modifier = Modifier.fillMaxSize()) {
 
                 // ── Search bar ──────────────────────────────────────
-                SearchBar(
-                    query = searchQuery,
-                    onQueryChange = { searchQuery = it },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = MLinkSpacing.Medium, vertical = MLinkSpacing.Small)
-                )
+                if (state.transactions.isNotEmpty()) {
+                    SearchBar(
+                        query = searchQuery,
+                        onQueryChange = { searchQuery = it },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = MLinkSpacing.Medium, vertical = MLinkSpacing.Small)
+                    )
+                }
 
                 when {
                     state.isLoading -> {
