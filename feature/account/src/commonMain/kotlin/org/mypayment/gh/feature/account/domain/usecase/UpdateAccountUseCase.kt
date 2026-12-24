@@ -2,7 +2,6 @@ package org.mypayment.gh.feature.account.domain.usecase
 
 import com.mypayment.gh.core.network.ApiResult
 import org.mypayment.gh.feature.account.domain.AccountRepository
-import org.mypayment.gh.feature.account.domain.model.Account
 
 interface UpdateAccountUseCase {
     suspend operator fun invoke(
@@ -10,7 +9,7 @@ interface UpdateAccountUseCase {
         isDefault: Boolean? = null,
         isActive: Boolean? = null,
         accountLabel: String? = null
-    ): ApiResult<Account>
+    ): ApiResult<Unit>
 }
 
 class UpdateAccountUseCaseImpl(
@@ -21,7 +20,7 @@ class UpdateAccountUseCaseImpl(
         isDefault: Boolean?,
         isActive: Boolean?,
         accountLabel: String?
-    ): ApiResult<Account> = repository.updateAccount(
+    ): ApiResult<Unit> = repository.updateAccount(
         id = id,
         isDefault = isDefault,
         isActive = isActive,

@@ -10,6 +10,11 @@ sealed interface AccountsIntent {
     data class UpdateEditLabel(val label: String) : AccountsIntent
     data class ToggleEditDefault(val isDefault: Boolean) : AccountsIntent
     object SaveAccountChanges : AccountsIntent
+    data class AskToDeactivate(val account: Account) : AccountsIntent
+    object CancelDeactivate : AccountsIntent
+    object ConfirmDeactivate : AccountsIntent
+    object CancelReactivate : AccountsIntent
+    object ConfirmReactivate : AccountsIntent
     object NavigateToAddAccount : AccountsIntent
     data class RequestPaymentForAccount(val accountId: Long) : AccountsIntent
     data class AccountAdded(val account: Account) : AccountsIntent
@@ -31,5 +36,17 @@ data class AccountsState(
     val editLabel: String = "",
     val editIsDefault: Boolean = false,
     val isUpdatingAccount: Boolean = false,
-    val updateError: String? = null
-)
+    val updateError: String? = null,
+    val accountToDeactivate: Account? = null,
+    val accountToReactivate: Account? = null,
+    /** The account being deactivated or reactivated. */
+    val busyAccountId: Long? = null
+) {
+    val isLabelChanged: Boolean
+        get() = editingAccount != null && editLabel.trim() != editingAccount.accountLabel.orEmpty()
+
+    val isDefaultChanged: Boolean
+        get() = editingAccount != null && editIsDefault != editingAccount.isDefault
+
+    val hasChanges: Boolean get() = isLabelChanged || isDefaultChanged
+}

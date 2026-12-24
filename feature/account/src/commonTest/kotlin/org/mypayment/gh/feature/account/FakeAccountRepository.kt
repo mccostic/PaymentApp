@@ -84,12 +84,18 @@ class FakeAccountRepository : AccountRepository {
         return ApiResult.Success(newAccount)
     }
 
+    override suspend fun setAccountActive(id: Int, isActive: Boolean): ApiResult<Unit> {
+        val index = _accounts.indexOfFirst { it.id == id.toLong() }
+        if (index >= 0) _accounts[index] = _accounts[index].copy(isActive = isActive)
+        return ApiResult.Success(Unit)
+    }
+
     override suspend fun updateAccount(
         id: Int,
         isDefault: Boolean?,
         isActive: Boolean?,
         accountLabel: String?
-    ): ApiResult<Account> {
+    ): ApiResult<Unit> {
         if (shouldReturnError) return ApiResult.Error(errorToReturn ?: AppException.Network())
         val idx = _accounts.indexOfFirst { it.id == id.toLong() }
         if (idx < 0) return ApiResult.Error(AppException.NotFound())
@@ -99,7 +105,7 @@ class FakeAccountRepository : AccountRepository {
             accountLabel = accountLabel ?: _accounts[idx].accountLabel
         )
         _accounts[idx] = updated
-        return ApiResult.Success(updated)
+        return ApiResult.Success(Unit)
     }
 
     fun reset() {

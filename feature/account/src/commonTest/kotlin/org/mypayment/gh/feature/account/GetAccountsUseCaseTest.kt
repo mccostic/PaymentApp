@@ -41,7 +41,7 @@ class GetAccountsUseCaseTest : KoinComponent {
 
         // Then
         assertTrue(result is ApiResult.Success)
-        val accounts = (result as ApiResult.Success).data
+        val accounts = (result as ApiResult.Success).data.data
         assertTrue(accounts.isNotEmpty())
     }
 

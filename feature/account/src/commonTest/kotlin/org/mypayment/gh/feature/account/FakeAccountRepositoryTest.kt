@@ -27,7 +27,7 @@ class FakeAccountRepositoryTest {
         val result = repository.getAccounts()
 
         assertTrue(result is ApiResult.Success)
-        val accounts = result.data
+        val accounts = result.data.data
         assertEquals(1, accounts.size)
         assertEquals("MTN 7890", accounts.first().displayName)
     }
@@ -85,7 +85,7 @@ class FakeAccountRepositoryTest {
         )
 
         assertTrue(result is ApiResult.Success)
-        val account = (result as ApiResult.Success).data
+        val account = (repository.getAccounts() as ApiResult.Success).data.data.first { it.id == 1L }
         assertEquals(true, account.isDefault)
         assertEquals("My MTN", account.accountLabel)
     }

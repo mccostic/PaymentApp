@@ -1,20 +1,26 @@
 package org.mypayment.gh.feature.request.presentation
 
+import org.mypayment.gh.feature.account.domain.usecase.SetAccountActiveUseCase
 import com.mypayment.gh.core.mvi.MviViewModel
 import com.mypayment.gh.core.network.BusinessException
+import com.mypayment.gh.core.network.onError
 import org.mypayment.gh.feature.account.domain.model.Account
 import org.mypayment.gh.feature.account.domain.usecase.GetAccountsUseCase
 import org.mypayment.gh.feature.request.domain.usecase.CreatePaymentRequestUseCase
 
 class CreateRequestViewModel(
     private val getAccountsUseCase: GetAccountsUseCase,
-    private val createPaymentRequestUseCase: CreatePaymentRequestUseCase
+    private val createPaymentRequestUseCase: CreatePaymentRequestUseCase,
+    private val setAccountActiveUseCase: SetAccountActiveUseCase
 ) : MviViewModel<CreateRequestIntent, CreateRequestState, CreateRequestEffect>(
     initialState = CreateRequestState()
 ) {
 
     init {
         loadAccounts()
+        launchGuarded {
+            setAccountActiveUseCase.activeChanges.collect { showAccounts(accounts = null) }
+        }
     }
 
     override suspend fun handleIntent(intent: CreateRequestIntent) {
@@ -26,17 +32,46 @@ class CreateRequestViewModel(
             CreateRequestIntent.CreatePaymentRequest -> createPaymentRequest()
             CreateRequestIntent.NavigateToAddAccount -> postEffect(CreateRequestEffect.NavigateToAddAccount)
             is CreateRequestIntent.OnAccountAdded -> onAccountAdded(intent.account)
+            CreateRequestIntent.RetryLoadAccounts -> retryLoadAccounts()
         }
     }
 
     private fun loadAccounts() {
         launchApi(
-            call = { getAccountsUseCase(page = 1, perPage = 10) },
+            call = {
+                getAccountsUseCase(page = 1, perPage = 10)
+                    .onError { setState { copy(accountsLoadFailed = true) } }
+            },
             onSuccess = { result ->
                 val sorted = result.data.sortedByDescending { it.lastTransactionAt ?: "" }
-                setState { copy(accounts = sorted, isLoadingAccounts = false) }
+                showAccounts(sorted)
+                setState { copy(isLoadingAccounts = false) }
             }
         ).invokeOnCompletion { setState { copy(isLoadingAccounts = false) } }
+    }
+
+    private fun retryLoadAccounts() {
+        if (state.value.isLoadingAccounts) return
+        setState { copy(isLoadingAccounts = true, accountsLoadFailed = false) }
+        loadAccounts()
+    }
+
+    /**
+     * Splits [accounts], or the ones already loaded when null, into active and inactive,
+     * taking into account what has been changed on the Accounts tab.
+     */
+    private fun showAccounts(accounts: List<Account>?) {
+        val changes = setAccountActiveUseCase.activeChanges.value
+        setState {
+            val (active, inactive) = (accounts ?: (this.accounts + inactiveAccounts))
+                .map { it.copy(isActive = changes[it.id] ?: it.isActive) }
+                .partition { it.isActive }
+            copy(
+                accounts = active,
+                inactiveAccounts = inactive,
+                selectedAccount = selectedAccount?.takeIf { selected -> active.any { it.id == selected.id } }
+            )
+        }
     }
 
     private fun selectAccount(accountId: Long?) {

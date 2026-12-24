@@ -18,10 +18,12 @@ interface AccountRepository {
         providerCurrency: String = "",
         providerCountryCode: String = ""
     ): ApiResult<Account>
+    /** An inactive account cannot receive money until it is reactivated. */
+    suspend fun setAccountActive(id: Int, isActive: Boolean): ApiResult<Unit>
     suspend fun updateAccount(
         id: Int,
         isDefault: Boolean?,
         isActive: Boolean?,
         accountLabel: String?
-    ): ApiResult<Account>
+    ): ApiResult<Unit>
 }

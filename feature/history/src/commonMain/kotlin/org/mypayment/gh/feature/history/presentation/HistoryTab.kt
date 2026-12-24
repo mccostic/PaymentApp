@@ -77,6 +77,10 @@ fun HistoryTab(modifier: Modifier = Modifier) {
 
     var searchQuery by remember { mutableStateOf("") }
 
+    // Reload each time the tab is opened, so that new requests and status changes show up.
+    // The list already on screen stays there while this runs.
+    LaunchedEffect(Unit) { viewModel.sendIntent(HistoryIntent.Load()) }
+
     val filteredTransactions = remember(state.transactions, searchQuery) {
         if (searchQuery.isBlank()) state.transactions
         else state.transactions.filter { tx ->
@@ -118,13 +122,15 @@ fun HistoryTab(modifier: Modifier = Modifier) {
             Column(modifier = Modifier.fillMaxSize()) {
 
                 // ── Search bar ──────────────────────────────────────
-                SearchBar(
-                    query = searchQuery,
-                    onQueryChange = { searchQuery = it },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = MLinkSpacing.Medium, vertical = MLinkSpacing.Small)
-                )
+                if (state.transactions.isNotEmpty()) {
+                    SearchBar(
+                        query = searchQuery,
+                        onQueryChange = { searchQuery = it },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = MLinkSpacing.Medium, vertical = MLinkSpacing.Small)
+                    )
+                }
 
                 when {
                     state.isLoading -> {

@@ -15,7 +15,6 @@ import io.ktor.http.contentType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import org.mypayment.gh.feature.account.data.model.AccountDto
-import org.mypayment.gh.feature.account.data.model.AccountResponse
 import org.mypayment.gh.feature.account.data.model.AccountsResponse
 import org.mypayment.gh.feature.account.data.model.AddAccountResponse
 import org.mypayment.gh.feature.account.data.model.CreateAccountRequest
@@ -83,17 +82,27 @@ class AccountRepositoryImpl(
         )
     }
 
+    // The response body is not read: a successful status is all that is needed.
+    override suspend fun setAccountActive(id: Int, isActive: Boolean): ApiResult<Unit> = safeApiCall(Dispatchers.IO) {
+        http.patch("$base/api/accounts/$id") {
+            contentType(ContentType.Application.Json)
+            setBody(UpdateAccountRequest(isActive = isActive))
+        }
+        Unit
+    }
+
+    // The server replies with just {"ok":true,"message":"..."}, so the body is not read.
     override suspend fun updateAccount(
         id: Int,
         isDefault: Boolean?,
         isActive: Boolean?,
         accountLabel: String?
-    ): ApiResult<Account> = safeApiCall(Dispatchers.IO) {
-        val response: AccountResponse = http.patch("$base/api/accounts/$id") {
+    ): ApiResult<Unit> = safeApiCall(Dispatchers.IO) {
+        http.patch("$base/api/accounts/$id") {
             contentType(ContentType.Application.Json)
             setBody(UpdateAccountRequest(isDefault = isDefault, isActive = isActive, accountLabel = accountLabel))
-        }.body()
-        response.account?.toDomain() ?: error("No account data in response")
+        }
+        Unit
     }
 
     private fun AccountDto.toDomain(): Account {
@@ -105,13 +114,13 @@ class AccountRepositoryImpl(
             type = providerType,
             providerId = providerId?.toString() ?: "",
             providerName = providerName ?: "",
-            displayName = accountLabel ?: "${providerName ?: ""} $last4",
+            displayName = accountLabel?.takeIf { it.isNotBlank() } ?: "${providerName ?: ""} $last4",
             currency = providerCurrency.orEmpty(),
             currencySymbol = providerCurrencySymbol.orEmpty(),
             countryCode = providerCountryCode.orEmpty(),
             isDefault = isDefault == 1,
             isActive = isActive == 1,
-            accountLabel = accountLabel,
+            accountLabel = accountLabel?.takeIf { it.isNotBlank() },
             accountHolderName = accountHolderName,
             lastTransactionAt = lastTransactionAt
         )

@@ -30,12 +30,6 @@ data class AccountsResponse(
 )
 
 @Serializable
-data class AccountResponse(
-    val ok: Boolean? = null,
-    val account: AccountDto? = null
-)
-
-@Serializable
 data class AddAccountResponse(
     val ok: Boolean? = null,
     val id: Int? = null,

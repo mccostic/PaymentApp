@@ -9,11 +9,14 @@ sealed interface CreateRequestIntent {
     data class ToggleAllowPayerAmount(val allow: Boolean) : CreateRequestIntent
     object CreatePaymentRequest : CreateRequestIntent
     object NavigateToAddAccount : CreateRequestIntent
+    object RetryLoadAccounts : CreateRequestIntent
     data class OnAccountAdded(val account: Account) : CreateRequestIntent
 }
 
 data class CreateRequestState(
+    /** Active accounts only: the ones that can receive money. */
     val accounts: List<Account> = emptyList(),
+    val inactiveAccounts: List<Account> = emptyList(),
     val selectedAccount: Account? = null,
     val amount: String = "",
     val description: String = "",
@@ -21,6 +24,7 @@ data class CreateRequestState(
     val allowPayerAmount: Boolean = false,
     val loading: Boolean = false,
     val isLoadingAccounts: Boolean = true,
+    val accountsLoadFailed: Boolean = false,
     val error: String? = null
 )
 
