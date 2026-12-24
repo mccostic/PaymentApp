@@ -1,5 +1,6 @@
 package org.mypayment.gh.feature.request.presentation
 
+import org.mypayment.gh.feature.account.domain.usecase.DeactivateAccountUseCase
 import com.mypayment.gh.core.mvi.MviViewModel
 import com.mypayment.gh.core.network.BusinessException
 import com.mypayment.gh.core.network.onError
@@ -9,13 +10,17 @@ import org.mypayment.gh.feature.request.domain.usecase.CreatePaymentRequestUseCa
 
 class CreateRequestViewModel(
     private val getAccountsUseCase: GetAccountsUseCase,
-    private val createPaymentRequestUseCase: CreatePaymentRequestUseCase
+    private val createPaymentRequestUseCase: CreatePaymentRequestUseCase,
+    private val deactivateAccountUseCase: DeactivateAccountUseCase
 ) : MviViewModel<CreateRequestIntent, CreateRequestState, CreateRequestEffect>(
     initialState = CreateRequestState()
 ) {
 
     init {
         loadAccounts()
+        launchGuarded {
+            deactivateAccountUseCase.deactivatedIds.collect { removeAccounts(it) }
+        }
     }
 
     override suspend fun handleIntent(intent: CreateRequestIntent) {
@@ -48,6 +53,15 @@ class CreateRequestViewModel(
         if (state.value.isLoadingAccounts) return
         setState { copy(isLoadingAccounts = true, accountsLoadFailed = false) }
         loadAccounts()
+    }
+
+    private fun removeAccounts(ids: Set<Long>) {
+        setState {
+            copy(
+                accounts = accounts.filterNot { it.id in ids },
+                selectedAccount = selectedAccount?.takeUnless { it.id in ids }
+            )
+        }
     }
 
     private fun selectAccount(accountId: Long?) {

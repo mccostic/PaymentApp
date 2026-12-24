@@ -1,5 +1,14 @@
 package org.mypayment.gh.feature.account.presentation
 
+import com.mypayment.gh.core.designsystem.MLConfirmDialog
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.material3.rememberSwipeToDismissBoxState
+import androidx.compose.material3.SwipeToDismissBoxValue
+import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -161,13 +170,21 @@ fun AccountsTab(
                             if (reachedBottom) viewModel.sendIntent(AccountsIntent.LoadMore)
                         }
                         LazyColumn(modifier = Modifier.fillMaxSize(), state = listState) {
-                            itemsIndexed(state.accounts) { index, account ->
-                                AccountRow(
-                                    account = account,
-                                    onClick = {
-                                        viewModel.sendIntent(AccountsIntent.ShowAccountSheet(account))
+                            itemsIndexed(state.accounts, key = { _, account -> account.id }) { index, account ->
+                                SwipeToDeactivate(
+                                    enabled = state.deactivatingId == null,
+                                    onDeactivate = {
+                                        viewModel.sendIntent(AccountsIntent.AskToDeactivate(account))
                                     }
-                                )
+                                ) {
+                                    AccountRow(
+                                        account = account,
+                                        isBusy = state.deactivatingId == account.id,
+                                        onClick = {
+                                            viewModel.sendIntent(AccountsIntent.ShowAccountSheet(account))
+                                        }
+                                    )
+                                }
                                 if (index < state.accounts.lastIndex) {
                                     HorizontalDivider(
                                         color = MaterialTheme.colorScheme.outlineVariant,
@@ -201,6 +218,17 @@ fun AccountsTab(
 
     if (state.editingAccount != null) {
         AccountEditSheet(state = state, action = viewModel::sendIntent)
+    }
+
+    state.accountToDeactivate?.let { account ->
+        MLConfirmDialog(
+            title = "Deactivate account?",
+            message = "${account.accountLabel ?: account.providerName} •••• ${account.number} " +
+                "will no longer be available to receive money. You can't reactivate it in the app.",
+            confirmText = "Deactivate",
+            onConfirm = { viewModel.sendIntent(AccountsIntent.ConfirmDeactivate) },
+            onDismiss = { viewModel.sendIntent(AccountsIntent.CancelDeactivate) }
+        )
     }
 
     ErrorDialogHost(events = viewModel.commonEffect) { it.toUserMessage() }
@@ -315,11 +343,13 @@ private fun AccountEditSheet(state: AccountsState, action: (AccountsIntent) -> U
                     CircularProgressIndicator(color = MLinkColors.Green500)
                 }
             } else {
-                MLGreenButton(
-                    text = "Save Changes",
-                    onClick = { action(AccountsIntent.SaveAccountChanges) },
-                    modifier = Modifier.fillMaxWidth()
-                )
+                if (state.hasChanges) {
+                    MLGreenButton(
+                        text = "Save Changes",
+                        onClick = { action(AccountsIntent.SaveAccountChanges) },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
                 OutlinedButton(
                     onClick = {
                         action(AccountsIntent.HideAccountSheet)
@@ -345,7 +375,7 @@ private fun AccountEditSheet(state: AccountsState, action: (AccountsIntent) -> U
 }
 
 @Composable
-private fun AccountRow(account: Account, onClick: () -> Unit) {
+private fun AccountRow(account: Account, isBusy: Boolean, onClick: () -> Unit) {
     val isMobileMoney = account.type == AccountType.MOBILE_MONEY
     val avatarBg = if (isMobileMoney) MLinkColors.Yellow100 else MLinkColors.Blue50
     val avatarText = if (isMobileMoney) MLinkColors.Yellow800 else MLinkColors.Blue800
@@ -353,7 +383,9 @@ private fun AccountRow(account: Account, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            // Opaque, so the swipe background only shows where the row has moved away.
+            .background(MaterialTheme.colorScheme.surface)
+            .clickable(enabled = !isBusy, onClick = onClick)
             .padding(horizontal = MLinkSpacing.Medium, vertical = MLinkSpacing.Medium),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -416,12 +448,73 @@ private fun AccountRow(account: Account, onClick: () -> Unit) {
             Spacer(modifier = Modifier.width(MLinkSpacing.Small))
         }
 
-        Icon(
-            painter = MLinkIcons.ArrowLeft(),
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
-            modifier = Modifier.size(16.dp).rotate(180f)
-        )
+        if (isBusy) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(16.dp),
+                color = MLinkColors.Green500,
+                strokeWidth = 2.dp
+            )
+        } else {
+            Icon(
+                painter = MLinkIcons.ArrowLeft(),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
+                modifier = Modifier.size(16.dp).rotate(180f)
+            )
+        }
+    }
+}
+
+/** Swiping the row towards the start asks to deactivate it. The row itself always springs back. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SwipeToDeactivate(
+    enabled: Boolean,
+    onDeactivate: () -> Unit,
+    content: @Composable () -> Unit
+) {
+    val currentOnDeactivate by rememberUpdatedState(onDeactivate)
+    val dismissState = rememberSwipeToDismissBoxState()
+
+    LaunchedEffect(dismissState) {
+        snapshotFlow { dismissState.currentValue }.collect { value ->
+            if (value == SwipeToDismissBoxValue.EndToStart) {
+                currentOnDeactivate()
+                dismissState.reset()
+            }
+        }
+    }
+
+    SwipeToDismissBox(
+        state = dismissState,
+        enableDismissFromStartToEnd = false,
+        enableDismissFromEndToStart = enabled,
+        // Screen readers cannot swipe, so offer the same thing as an action.
+        modifier = Modifier.semantics {
+            customActions = listOf(
+                CustomAccessibilityAction("Deactivate account") {
+                    currentOnDeactivate()
+                    true
+                }
+            )
+        },
+        backgroundContent = {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(MLinkColors.Red600)
+                    .padding(horizontal = MLinkSpacing.Large),
+                contentAlignment = Alignment.CenterEnd
+            ) {
+                Text(
+                    text = "Deactivate",
+                    style = MLinkTypography.Button,
+                    color = MLinkColors.White
+                )
+            }
+        }
+    ) {
+        content()
     }
 }
 

@@ -75,6 +75,11 @@ class MockAccountRepository : AccountRepository {
         return ApiResult.Success(account)
     }
 
+    override suspend fun deactivateAccount(id: Int): ApiResult<Unit> {
+        accounts.removeAll { it.id == id.toLong() }
+        return ApiResult.Success(Unit)
+    }
+
     override suspend fun updateAccount(
         id: Int,
         isDefault: Boolean?,

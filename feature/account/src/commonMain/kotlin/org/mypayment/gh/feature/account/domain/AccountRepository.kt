@@ -18,6 +18,8 @@ interface AccountRepository {
         providerCurrency: String = "",
         providerCountryCode: String = ""
     ): ApiResult<Account>
+    /** Marks the account inactive so it can no longer receive money. */
+    suspend fun deactivateAccount(id: Int): ApiResult<Unit>
     suspend fun updateAccount(
         id: Int,
         isDefault: Boolean?,

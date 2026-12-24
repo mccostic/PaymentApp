@@ -1,5 +1,6 @@
 package org.mypayment.gh.feature.account.presentation
 
+import org.mypayment.gh.feature.account.domain.usecase.DeactivateAccountUseCase
 import com.mypayment.gh.core.mvi.MviViewModel
 import com.mypayment.gh.core.network.BusinessException
 import org.mypayment.gh.feature.account.domain.usecase.GetAccountsUseCase
@@ -7,7 +8,8 @@ import org.mypayment.gh.feature.account.domain.usecase.UpdateAccountUseCase
 
 class AccountsViewModel(
     private val getAccountsUseCase: GetAccountsUseCase,
-    private val updateAccountUseCase: UpdateAccountUseCase
+    private val updateAccountUseCase: UpdateAccountUseCase,
+    private val deactivateAccountUseCase: DeactivateAccountUseCase
 ) : MviViewModel<AccountsIntent, AccountsState, AccountsEffect>(
     initialState = AccountsState()
 ) {
@@ -39,6 +41,12 @@ class AccountsViewModel(
             is AccountsIntent.ToggleEditDefault -> setState { copy(editIsDefault = intent.isDefault) }
 
             AccountsIntent.SaveAccountChanges -> saveAccountChanges()
+
+            is AccountsIntent.AskToDeactivate -> setState { copy(accountToDeactivate = intent.account) }
+
+            AccountsIntent.CancelDeactivate -> setState { copy(accountToDeactivate = null) }
+
+            AccountsIntent.ConfirmDeactivate -> deactivate()
 
             AccountsIntent.NavigateToAddAccount -> postEffect(AccountsEffect.NavigateToAddAccount)
 
@@ -91,13 +99,15 @@ class AccountsViewModel(
     private fun saveAccountChanges() {
         val s = state.value
         val account = s.editingAccount ?: return
+        if (!s.hasChanges) return
         setState { copy(isUpdatingAccount = true, updateError = null) }
         launchApi(
             call = {
                 updateAccountUseCase(
                     id = account.id.toInt(),
-                    isDefault = s.editIsDefault,
-                    accountLabel = s.editLabel.ifBlank { null }
+                    isDefault = s.editIsDefault.takeIf { s.isDefaultChanged },
+                    // An empty string clears the label; null leaves it as it is.
+                    accountLabel = s.editLabel.trim().takeIf { s.isLabelChanged }
                 )
             },
             onSuccess = { updated ->
@@ -111,6 +121,17 @@ class AccountsViewModel(
                 }
             }
         ).invokeOnCompletion { setState { copy(isUpdatingAccount = false) } }
+    }
+
+    private fun deactivate() {
+        val account = state.value.accountToDeactivate ?: return
+        setState { copy(accountToDeactivate = null, deactivatingId = account.id) }
+        launchApi(
+            call = { deactivateAccountUseCase(account.id) },
+            onSuccess = {
+                setState { copy(accounts = accounts.filterNot { it.id == account.id }) }
+            }
+        ).invokeOnCompletion { setState { copy(deactivatingId = null) } }
     }
 
     override fun onBusinessError(e: BusinessException) {

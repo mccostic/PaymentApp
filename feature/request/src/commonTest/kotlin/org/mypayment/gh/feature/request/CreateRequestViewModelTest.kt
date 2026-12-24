@@ -1,5 +1,10 @@
 package org.mypayment.gh.feature.request
 
+import org.mypayment.gh.feature.account.domain.usecase.DeactivateAccountUseCase
+import org.mypayment.gh.feature.account.domain.model.AccountType
+import org.mypayment.gh.feature.account.domain.AccountRepository
+import kotlin.test.assertNull
+import kotlinx.coroutines.test.runTest
 import com.mypayment.gh.core.network.ApiResult
 import com.mypayment.gh.core.network.AppException
 import com.mypayment.gh.core.network.model.PaginatedResult
@@ -30,23 +35,9 @@ class CreateRequestViewModelTest {
     fun tearDown() = Dispatchers.resetMain()
 
     @Test
-    fun `failed account load can be retried`() {
+    fun `failed account load can be retried`() = runTest {
         var result: ApiResult<PaginatedResult<Account>> = ApiResult.Error(AppException.Network())
-        val getAccounts = object : GetAccountsUseCase {
-            override suspend fun invoke(page: Int, perPage: Int) = result
-        }
-        val createRequest = object : CreatePaymentRequestUseCase {
-            override suspend fun invoke(
-                payoutAccountId: Int,
-                amount: String?,
-                payerSetsAmount: Boolean,
-                currency: String,
-                description: String?,
-                expiresInHours: Int
-            ) = error("not used")
-        }
-
-        val viewModel = CreateRequestViewModel(getAccounts, createRequest)
+        val viewModel = viewModel(DeactivateAccountUseCase(FakeRepository)) { result }
 
         assertTrue(viewModel.state.value.accountsLoadFailed)
         assertFalse(viewModel.state.value.isLoadingAccounts)
@@ -56,5 +47,61 @@ class CreateRequestViewModelTest {
 
         assertFalse(viewModel.state.value.accountsLoadFailed)
         assertFalse(viewModel.state.value.isLoadingAccounts)
+    }
+
+    @Test
+    fun `deactivated account is removed from the request screen`() = runTest {
+        val deactivate = DeactivateAccountUseCase(FakeRepository)
+        val account = Account(
+            id = 1, number = "1234", type = AccountType.BANK, providerId = "1",
+            providerName = "GCB Bank", displayName = "GCB Bank 1234"
+        )
+        val viewModel = viewModel(deactivate) {
+            ApiResult.Success(PaginatedResult(listOf(account), defaultPagination()))
+        }
+        viewModel.sendIntent(CreateRequestIntent.SelectAccount(account.id))
+
+        deactivate(account.id)
+
+        assertTrue(viewModel.state.value.accounts.isEmpty())
+        assertNull(viewModel.state.value.selectedAccount)
+    }
+
+    private fun viewModel(
+        deactivate: DeactivateAccountUseCase,
+        accounts: () -> ApiResult<PaginatedResult<Account>>
+    ) = CreateRequestViewModel(
+        getAccountsUseCase = object : GetAccountsUseCase {
+            override suspend fun invoke(page: Int, perPage: Int) = accounts()
+        },
+        createPaymentRequestUseCase = object : CreatePaymentRequestUseCase {
+            override suspend fun invoke(
+                payoutAccountId: Int,
+                amount: String?,
+                payerSetsAmount: Boolean,
+                currency: String,
+                description: String?,
+                expiresInHours: Int
+            ) = error("not used")
+        },
+        deactivateAccountUseCase = deactivate
+    )
+
+    private object FakeRepository : AccountRepository {
+        override suspend fun deactivateAccount(id: Int) = ApiResult.Success(Unit)
+        override suspend fun getAccounts(page: Int, perPage: Int) = error("not used")
+        override suspend fun addAccount(
+            providerId: Int,
+            accountNumber: String,
+            accountLabel: String?,
+            accountHolderName: String?,
+            isDefault: Boolean,
+            providerName: String,
+            providerType: AccountType,
+            providerCurrency: String,
+            providerCountryCode: String
+        ) = error("not used")
+        override suspend fun updateAccount(id: Int, isDefault: Boolean?, isActive: Boolean?, accountLabel: String?) =
+            error("not used")
     }
 }

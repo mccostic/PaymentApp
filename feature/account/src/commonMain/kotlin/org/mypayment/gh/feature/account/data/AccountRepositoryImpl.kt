@@ -39,7 +39,7 @@ class AccountRepositoryImpl(
                 }
             }.body()
             PaginatedResult(
-                data = response.accounts.orEmpty().map { it.toDomain() },
+                data = response.accounts.orEmpty().map { it.toDomain() }.filter { it.isActive },
                 pagination = response.pagination?.toInfo() ?: defaultPagination(page)
             )
         }
@@ -83,6 +83,15 @@ class AccountRepositoryImpl(
         )
     }
 
+    // The response body is not read: a successful status is all that is needed.
+    override suspend fun deactivateAccount(id: Int): ApiResult<Unit> = safeApiCall(Dispatchers.IO) {
+        http.patch("$base/api/accounts/$id") {
+            contentType(ContentType.Application.Json)
+            setBody(UpdateAccountRequest(isActive = false))
+        }
+        Unit
+    }
+
     override suspend fun updateAccount(
         id: Int,
         isDefault: Boolean?,
@@ -105,13 +114,13 @@ class AccountRepositoryImpl(
             type = providerType,
             providerId = providerId?.toString() ?: "",
             providerName = providerName ?: "",
-            displayName = accountLabel ?: "${providerName ?: ""} $last4",
+            displayName = accountLabel?.takeIf { it.isNotBlank() } ?: "${providerName ?: ""} $last4",
             currency = providerCurrency.orEmpty(),
             currencySymbol = providerCurrencySymbol.orEmpty(),
             countryCode = providerCountryCode.orEmpty(),
             isDefault = isDefault == 1,
             isActive = isActive == 1,
-            accountLabel = accountLabel,
+            accountLabel = accountLabel?.takeIf { it.isNotBlank() },
             accountHolderName = accountHolderName,
             lastTransactionAt = lastTransactionAt
         )

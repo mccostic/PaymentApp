@@ -84,6 +84,11 @@ class FakeAccountRepository : AccountRepository {
         return ApiResult.Success(newAccount)
     }
 
+    override suspend fun deactivateAccount(id: Int): ApiResult<Unit> {
+        _accounts.removeAll { it.id == id.toLong() }
+        return ApiResult.Success(Unit)
+    }
+
     override suspend fun updateAccount(
         id: Int,
         isDefault: Boolean?,
