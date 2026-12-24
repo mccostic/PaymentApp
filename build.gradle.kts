@@ -5,6 +5,7 @@ plugins {
     // in each subproject's classloader
     alias(libs.plugins.androidApplication) apply false
     alias(libs.plugins.androidLibrary) apply false
+    alias(libs.plugins.kotlinAndroid) apply false
     alias(libs.plugins.composeHotReload) apply false
     alias(libs.plugins.composeMultiplatform) apply false
     alias(libs.plugins.composeCompiler) apply false
@@ -322,7 +323,7 @@ sonar {
         property("sonar.organization", System.getenv("SONAR_ORGANIZATION") ?: "mccostic")
         property("sonar.host.url", "https://sonarcloud.io")
         property("sonar.sourceEncoding", "UTF-8")
-        property("sonar.sources", "composeApp/src,feature,core")
+        property("sonar.sources", "androidApp/src,composeApp/src,feature,core")
         property("sonar.exclusions", "**/build/**,**/generated/**,**/composeResources/**,**/*.xml,**/res/**")
         property("sonar.coverage.jacoco.xmlReportPaths",
             "${layout.buildDirectory.get().asFile}/reports/jacoco/aggregated/jacocoAggregated.xml")
