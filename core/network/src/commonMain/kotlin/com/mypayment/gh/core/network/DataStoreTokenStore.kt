@@ -6,13 +6,15 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlin.concurrent.Volatile
 
 class DataStoreTokenStore(private val dataStore: DataStore<Preferences>) : TokenStore {
 
     private val ACCESS = stringPreferencesKey("token_access")
     private val REFRESH = stringPreferencesKey("token_refresh")
 
-    @Volatile private var cacheLoaded = false
+    @Volatile
+    private var cacheLoaded = false
     @Volatile private var cachedAccess: String? = null
     @Volatile private var cachedRefresh: String? = null
 
