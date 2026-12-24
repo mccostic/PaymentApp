@@ -1,6 +1,11 @@
 package org.mypayment.gh.feature.request.presentation
 
 import androidx.compose.foundation.background
+import org.mypayment.gh.feature.request.presentation.components.NoAccounts
+import com.mypayment.gh.core.designsystem.MLinkColors
+import androidx.compose.ui.Alignment
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -55,50 +60,72 @@ fun CreateRequestScreen(
     val isButtonEnabled = !state.loading && state.selectedAccount != null &&
         state.description.isNotBlank() && (state.allowPayerAmount || state.amount.isNotBlank())
 
+    val hasAccounts = state.accounts.isNotEmpty()
+
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.surface)
-            ) {
-                MLHorizontalDivider()
-                MLGreenButton(
-                    text = if (state.loading) "Creating..." else "Create request",
-                    onClick = { action(CreateRequestIntent.CreatePaymentRequest) },
-                    enabled = isButtonEnabled,
+            if (hasAccounts) {
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = MLinkSpacing.Medium, vertical = MLinkSpacing.Medium)
-                )
+                        .background(MaterialTheme.colorScheme.surface)
+                ) {
+                    MLHorizontalDivider()
+                    MLGreenButton(
+                        text = if (state.loading) "Creating..." else "Create request",
+                        onClick = { action(CreateRequestIntent.CreatePaymentRequest) },
+                        enabled = isButtonEnabled,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = MLinkSpacing.Medium, vertical = MLinkSpacing.Medium)
+                    )
+                }
             }
         }
     ) { paddingValues ->
-        LazyColumn(
-            modifier = modifier.fillMaxSize(),
-            contentPadding = PaddingValues(
-                start = MLinkSpacing.Medium,
-                end = MLinkSpacing.Medium,
-                top = paddingValues.calculateTopPadding() + MLinkSpacing.Small,
-                bottom = paddingValues.calculateBottomPadding() + MLinkSpacing.Medium
-            )
-        ) {
-            item {
-                PaymentDetailsCard(
-                    accounts = state.accounts,
-                    selectedAccount = state.selectedAccount,
-                    amount = state.amount,
-                    description = state.description,
-                    allowPayerAmount = state.allowPayerAmount,
-                    isLoadingAccounts = state.isLoadingAccounts,
-                    error = state.error,
-                    onSelectAccount = { action(CreateRequestIntent.SelectAccount(it?.id)) },
-                    onAmountChange = { action(CreateRequestIntent.UpdateAmount(it)) },
-                    onDescriptionChange = { action(CreateRequestIntent.UpdateDescription(it)) },
-                    onTogglePayerAmount = { action(CreateRequestIntent.ToggleAllowPayerAmount(it)) },
+        when {
+            hasAccounts -> {
+                LazyColumn(
+                    modifier = modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(
+                        start = MLinkSpacing.Medium,
+                        end = MLinkSpacing.Medium,
+                        top = paddingValues.calculateTopPadding() + MLinkSpacing.Small,
+                        bottom = paddingValues.calculateBottomPadding() + MLinkSpacing.Medium
+                    )
+                ) {
+                    item {
+                        PaymentDetailsCard(
+                            accounts = state.accounts,
+                            selectedAccount = state.selectedAccount,
+                            amount = state.amount,
+                            description = state.description,
+                            allowPayerAmount = state.allowPayerAmount,
+                            error = state.error,
+                            onSelectAccount = { action(CreateRequestIntent.SelectAccount(it?.id)) },
+                            onAmountChange = { action(CreateRequestIntent.UpdateAmount(it)) },
+                            onDescriptionChange = { action(CreateRequestIntent.UpdateDescription(it)) },
+                            onTogglePayerAmount = { action(CreateRequestIntent.ToggleAllowPayerAmount(it)) },
+                            onShowMoreAccounts = onShowMoreAccounts
+                        )
+                    }
+                }
+            }
+
+            state.isLoadingAccounts -> {
+                Box(
+                    modifier = modifier.fillMaxSize().padding(paddingValues),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator(color = MLinkColors.Green500)
+                }
+            }
+
+            else -> {
+                NoAccounts(
                     onAddAccount = onNavigateToAddAccount,
-                    onShowMoreAccounts = onShowMoreAccounts
+                    modifier = modifier.fillMaxSize().padding(paddingValues).padding(MLinkSpacing.Large)
                 )
             }
         }
