@@ -3,6 +3,11 @@ plugins {
 }
 
 kotlin {
+    compilerOptions {
+        // This module uses expect/actual classes, which the compiler still flags as Beta.
+        freeCompilerArgs.add("-Xexpect-actual-classes")
+    }
+
     sourceSets {
         commonMain {
             dependencies {
