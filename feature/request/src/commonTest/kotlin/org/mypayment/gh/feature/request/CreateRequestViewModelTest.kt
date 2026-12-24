@@ -1,6 +1,6 @@
 package org.mypayment.gh.feature.request
 
-import org.mypayment.gh.feature.account.domain.usecase.DeactivateAccountUseCase
+import org.mypayment.gh.feature.account.domain.usecase.SetAccountActiveUseCase
 import org.mypayment.gh.feature.account.domain.model.AccountType
 import org.mypayment.gh.feature.account.domain.AccountRepository
 import kotlin.test.assertNull
@@ -22,6 +22,7 @@ import org.mypayment.gh.feature.request.presentation.CreateRequestViewModel
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -37,7 +38,7 @@ class CreateRequestViewModelTest {
     @Test
     fun `failed account load can be retried`() = runTest {
         var result: ApiResult<PaginatedResult<Account>> = ApiResult.Error(AppException.Network())
-        val viewModel = viewModel(DeactivateAccountUseCase(FakeRepository)) { result }
+        val viewModel = viewModel(SetAccountActiveUseCase(FakeRepository)) { result }
 
         assertTrue(viewModel.state.value.accountsLoadFailed)
         assertFalse(viewModel.state.value.isLoadingAccounts)
@@ -50,25 +51,31 @@ class CreateRequestViewModelTest {
     }
 
     @Test
-    fun `deactivated account is removed from the request screen`() = runTest {
-        val deactivate = DeactivateAccountUseCase(FakeRepository)
+    fun `request screen follows an account being deactivated and reactivated`() = runTest {
+        val setActive = SetAccountActiveUseCase(FakeRepository)
         val account = Account(
             id = 1, number = "1234", type = AccountType.BANK, providerId = "1",
             providerName = "GCB Bank", displayName = "GCB Bank 1234"
         )
-        val viewModel = viewModel(deactivate) {
+        val viewModel = viewModel(setActive) {
             ApiResult.Success(PaginatedResult(listOf(account), defaultPagination()))
         }
         viewModel.sendIntent(CreateRequestIntent.SelectAccount(account.id))
 
-        deactivate(account.id)
+        setActive(account.id, isActive = false)
 
         assertTrue(viewModel.state.value.accounts.isEmpty())
+        assertEquals(listOf(account.id), viewModel.state.value.inactiveAccounts.map { it.id })
         assertNull(viewModel.state.value.selectedAccount)
+
+        setActive(account.id, isActive = true)
+
+        assertEquals(listOf(account), viewModel.state.value.accounts)
+        assertTrue(viewModel.state.value.inactiveAccounts.isEmpty())
     }
 
     private fun viewModel(
-        deactivate: DeactivateAccountUseCase,
+        setActive: SetAccountActiveUseCase,
         accounts: () -> ApiResult<PaginatedResult<Account>>
     ) = CreateRequestViewModel(
         getAccountsUseCase = object : GetAccountsUseCase {
@@ -84,11 +91,11 @@ class CreateRequestViewModelTest {
                 expiresInHours: Int
             ) = error("not used")
         },
-        deactivateAccountUseCase = deactivate
+        setAccountActiveUseCase = setActive
     )
 
     private object FakeRepository : AccountRepository {
-        override suspend fun deactivateAccount(id: Int) = ApiResult.Success(Unit)
+        override suspend fun setAccountActive(id: Int, isActive: Boolean) = ApiResult.Success(Unit)
         override suspend fun getAccounts(page: Int, perPage: Int) = error("not used")
         override suspend fun addAccount(
             providerId: Int,

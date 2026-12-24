@@ -45,6 +45,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.painter.Painter
@@ -166,14 +167,14 @@ fun AccountsTab(
                             itemsIndexed(state.accounts, key = { _, account -> account.id }) { index, account ->
                                 MLSwipeActionBox(
                                     actionLabel = "Deactivate",
-                                    enabled = state.deactivatingId == null,
+                                    enabled = account.isActive && state.busyAccountId == null,
                                     onAction = {
                                         viewModel.sendIntent(AccountsIntent.AskToDeactivate(account))
                                     }
                                 ) {
                                     AccountRow(
                                         account = account,
-                                        isBusy = state.deactivatingId == account.id,
+                                        isBusy = state.busyAccountId == account.id,
                                         onClick = {
                                             viewModel.sendIntent(AccountsIntent.ShowAccountSheet(account))
                                         }
@@ -218,10 +219,22 @@ fun AccountsTab(
         MLConfirmDialog(
             title = "Deactivate account?",
             message = "${account.accountLabel ?: account.providerName} •••• ${account.number} " +
-                "will no longer be available to receive money. You can't reactivate it in the app.",
+                "will no longer be available to receive money. You can reactivate it here at any time.",
             confirmText = "Deactivate",
             onConfirm = { viewModel.sendIntent(AccountsIntent.ConfirmDeactivate) },
             onDismiss = { viewModel.sendIntent(AccountsIntent.CancelDeactivate) }
+        )
+    }
+
+    state.accountToReactivate?.let { account ->
+        MLConfirmDialog(
+            title = "Reactivate account?",
+            message = "${account.accountLabel ?: account.providerName} •••• ${account.number} " +
+                "is deactivated. Reactivate it to receive money with it again.",
+            confirmText = "Reactivate",
+            isDestructive = false,
+            onConfirm = { viewModel.sendIntent(AccountsIntent.ConfirmReactivate) },
+            onDismiss = { viewModel.sendIntent(AccountsIntent.CancelReactivate) }
         )
     }
 
@@ -383,7 +396,8 @@ private fun AccountRow(account: Account, isBusy: Boolean, onClick: () -> Unit) {
             .padding(horizontal = MLinkSpacing.Medium, vertical = MLinkSpacing.Medium),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(modifier = Modifier.size(48.dp)) {
+        val contentAlpha = if (account.isActive) 1f else 0.5f
+        Box(modifier = Modifier.size(48.dp).alpha(contentAlpha)) {
             Box(
                 modifier = Modifier
                     .size(48.dp)
@@ -409,7 +423,7 @@ private fun AccountRow(account: Account, isBusy: Boolean, onClick: () -> Unit) {
 
         Spacer(modifier = Modifier.width(MLinkSpacing.Medium))
 
-        Column(modifier = Modifier.weight(1f)) {
+        Column(modifier = Modifier.weight(1f).alpha(contentAlpha)) {
             Text(
                 text = account.accountLabel ?: account.providerName,
                 style = MLinkTypography.Body,
@@ -431,7 +445,20 @@ private fun AccountRow(account: Account, isBusy: Boolean, onClick: () -> Unit) {
             )
         }
 
-        if (account.isDefault) {
+        if (!account.isActive) {
+            Box(
+                modifier = Modifier
+                    .background(MaterialTheme.colorScheme.surfaceVariant, shape = MLinkShapes.Small)
+                    .padding(horizontal = 6.dp, vertical = 2.dp)
+            ) {
+                Text(
+                    text = "Inactive",
+                    style = MLinkTypography.Caption,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Spacer(modifier = Modifier.width(MLinkSpacing.Small))
+        } else if (account.isDefault) {
             Box(
                 modifier = Modifier
                     .background(MLinkColors.Green50, shape = MLinkShapes.Small)

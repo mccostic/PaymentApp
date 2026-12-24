@@ -136,6 +136,16 @@ fun CreateRequestScreen(
                 )
             }
 
+            state.inactiveAccounts.isNotEmpty() -> {
+                AccountsPlaceholder(
+                    title = "Your accounts are deactivated",
+                    message = "Reactivate an account to create a payment request.",
+                    buttonText = "Reactivate an account",
+                    onButtonClick = onShowMoreAccounts,
+                    modifier = modifier.fillMaxSize().padding(paddingValues).padding(MLinkSpacing.Large)
+                )
+            }
+
             else -> {
                 AccountsPlaceholder(
                     title = "No accounts added yet",

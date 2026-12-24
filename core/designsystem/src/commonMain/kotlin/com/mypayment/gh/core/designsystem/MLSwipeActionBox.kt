@@ -52,12 +52,14 @@ fun MLSwipeActionBox(
             .onSizeChanged { width = it.width.toFloat() }
             // Screen readers cannot swipe, so offer the same thing as an action.
             .semantics {
-                customActions = listOf(
-                    CustomAccessibilityAction(actionLabel) {
-                        currentOnAction()
-                        true
-                    }
-                )
+                if (enabled) {
+                    customActions = listOf(
+                        CustomAccessibilityAction(actionLabel) {
+                            currentOnAction()
+                            true
+                        }
+                    )
+                }
             }
     ) {
         if (offsetX != 0f) {

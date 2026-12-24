@@ -75,8 +75,9 @@ class MockAccountRepository : AccountRepository {
         return ApiResult.Success(account)
     }
 
-    override suspend fun deactivateAccount(id: Int): ApiResult<Unit> {
-        accounts.removeAll { it.id == id.toLong() }
+    override suspend fun setAccountActive(id: Int, isActive: Boolean): ApiResult<Unit> {
+        val index = accounts.indexOfFirst { it.id == id.toLong() }
+        if (index >= 0) accounts[index] = accounts[index].copy(isActive = isActive)
         return ApiResult.Success(Unit)
     }
 

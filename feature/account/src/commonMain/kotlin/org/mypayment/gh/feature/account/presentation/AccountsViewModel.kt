@@ -1,6 +1,7 @@
 package org.mypayment.gh.feature.account.presentation
 
-import org.mypayment.gh.feature.account.domain.usecase.DeactivateAccountUseCase
+import org.mypayment.gh.feature.account.domain.model.Account
+import org.mypayment.gh.feature.account.domain.usecase.SetAccountActiveUseCase
 import com.mypayment.gh.core.mvi.MviViewModel
 import com.mypayment.gh.core.network.BusinessException
 import org.mypayment.gh.feature.account.domain.usecase.GetAccountsUseCase
@@ -9,7 +10,7 @@ import org.mypayment.gh.feature.account.domain.usecase.UpdateAccountUseCase
 class AccountsViewModel(
     private val getAccountsUseCase: GetAccountsUseCase,
     private val updateAccountUseCase: UpdateAccountUseCase,
-    private val deactivateAccountUseCase: DeactivateAccountUseCase
+    private val setAccountActiveUseCase: SetAccountActiveUseCase
 ) : MviViewModel<AccountsIntent, AccountsState, AccountsEffect>(
     initialState = AccountsState()
 ) {
@@ -23,7 +24,9 @@ class AccountsViewModel(
             is AccountsIntent.LoadAccounts -> loadAccounts(intent.refresh)
             AccountsIntent.LoadMore -> loadMore()
 
-            is AccountsIntent.ShowAccountSheet -> setState {
+            is AccountsIntent.ShowAccountSheet -> if (!intent.account.isActive) {
+                setState { copy(accountToReactivate = intent.account) }
+            } else setState {
                 copy(
                     editingAccount = intent.account,
                     editLabel = intent.account.accountLabel.orEmpty(),
@@ -47,6 +50,10 @@ class AccountsViewModel(
             AccountsIntent.CancelDeactivate -> setState { copy(accountToDeactivate = null) }
 
             AccountsIntent.ConfirmDeactivate -> deactivate()
+
+            AccountsIntent.CancelReactivate -> setState { copy(accountToReactivate = null) }
+
+            AccountsIntent.ConfirmReactivate -> reactivate()
 
             AccountsIntent.NavigateToAddAccount -> postEffect(AccountsEffect.NavigateToAddAccount)
 
@@ -125,13 +132,27 @@ class AccountsViewModel(
 
     private fun deactivate() {
         val account = state.value.accountToDeactivate ?: return
-        setState { copy(accountToDeactivate = null, deactivatingId = account.id) }
+        setState { copy(accountToDeactivate = null) }
+        setActive(account, isActive = false)
+    }
+
+    private fun reactivate() {
+        val account = state.value.accountToReactivate ?: return
+        setState { copy(accountToReactivate = null) }
+        setActive(account, isActive = true)
+    }
+
+    private fun setActive(account: Account, isActive: Boolean) {
+        if (state.value.busyAccountId != null) return
+        setState { copy(busyAccountId = account.id) }
         launchApi(
-            call = { deactivateAccountUseCase(account.id) },
+            call = { setAccountActiveUseCase(account.id, isActive) },
             onSuccess = {
-                setState { copy(accounts = accounts.filterNot { it.id == account.id }) }
+                setState {
+                    copy(accounts = accounts.map { if (it.id == account.id) it.copy(isActive = isActive) else it })
+                }
             }
-        ).invokeOnCompletion { setState { copy(deactivatingId = null) } }
+        ).invokeOnCompletion { setState { copy(busyAccountId = null) } }
     }
 
     override fun onBusinessError(e: BusinessException) {

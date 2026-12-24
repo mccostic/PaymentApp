@@ -13,6 +13,8 @@ sealed interface AccountsIntent {
     data class AskToDeactivate(val account: Account) : AccountsIntent
     object CancelDeactivate : AccountsIntent
     object ConfirmDeactivate : AccountsIntent
+    object CancelReactivate : AccountsIntent
+    object ConfirmReactivate : AccountsIntent
     object NavigateToAddAccount : AccountsIntent
     data class RequestPaymentForAccount(val accountId: Long) : AccountsIntent
     data class AccountAdded(val account: Account) : AccountsIntent
@@ -36,7 +38,9 @@ data class AccountsState(
     val isUpdatingAccount: Boolean = false,
     val updateError: String? = null,
     val accountToDeactivate: Account? = null,
-    val deactivatingId: Long? = null
+    val accountToReactivate: Account? = null,
+    /** The account being deactivated or reactivated. */
+    val busyAccountId: Long? = null
 ) {
     val isLabelChanged: Boolean
         get() = editingAccount != null && editLabel.trim() != editingAccount.accountLabel.orEmpty()

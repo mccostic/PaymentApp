@@ -14,7 +14,8 @@ fun MLConfirmDialog(
     confirmText: String,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
-    dismissText: String = "Cancel"
+    dismissText: String = "Cancel",
+    isDestructive: Boolean = true
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -22,7 +23,11 @@ fun MLConfirmDialog(
         text = { Text(text = message, style = MLinkTypography.Body) },
         confirmButton = {
             TextButton(onClick = onConfirm) {
-                Text(text = confirmText, style = MLinkTypography.Button, color = MLinkColors.Red600)
+                Text(
+                    text = confirmText,
+                    style = MLinkTypography.Button,
+                    color = if (isDestructive) MLinkColors.Red600 else MLinkColors.Green600
+                )
             }
         },
         dismissButton = {

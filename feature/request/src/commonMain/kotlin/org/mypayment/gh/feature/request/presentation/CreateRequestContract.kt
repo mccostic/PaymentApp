@@ -14,7 +14,9 @@ sealed interface CreateRequestIntent {
 }
 
 data class CreateRequestState(
+    /** Active accounts only: the ones that can receive money. */
     val accounts: List<Account> = emptyList(),
+    val inactiveAccounts: List<Account> = emptyList(),
     val selectedAccount: Account? = null,
     val amount: String = "",
     val description: String = "",

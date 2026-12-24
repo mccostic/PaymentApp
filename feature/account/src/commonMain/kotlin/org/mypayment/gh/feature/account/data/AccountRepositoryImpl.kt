@@ -39,7 +39,7 @@ class AccountRepositoryImpl(
                 }
             }.body()
             PaginatedResult(
-                data = response.accounts.orEmpty().map { it.toDomain() }.filter { it.isActive },
+                data = response.accounts.orEmpty().map { it.toDomain() },
                 pagination = response.pagination?.toInfo() ?: defaultPagination(page)
             )
         }
@@ -84,10 +84,10 @@ class AccountRepositoryImpl(
     }
 
     // The response body is not read: a successful status is all that is needed.
-    override suspend fun deactivateAccount(id: Int): ApiResult<Unit> = safeApiCall(Dispatchers.IO) {
+    override suspend fun setAccountActive(id: Int, isActive: Boolean): ApiResult<Unit> = safeApiCall(Dispatchers.IO) {
         http.patch("$base/api/accounts/$id") {
             contentType(ContentType.Application.Json)
-            setBody(UpdateAccountRequest(isActive = false))
+            setBody(UpdateAccountRequest(isActive = isActive))
         }
         Unit
     }

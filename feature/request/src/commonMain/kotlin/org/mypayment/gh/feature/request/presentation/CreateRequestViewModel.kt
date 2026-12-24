@@ -1,6 +1,6 @@
 package org.mypayment.gh.feature.request.presentation
 
-import org.mypayment.gh.feature.account.domain.usecase.DeactivateAccountUseCase
+import org.mypayment.gh.feature.account.domain.usecase.SetAccountActiveUseCase
 import com.mypayment.gh.core.mvi.MviViewModel
 import com.mypayment.gh.core.network.BusinessException
 import com.mypayment.gh.core.network.onError
@@ -11,7 +11,7 @@ import org.mypayment.gh.feature.request.domain.usecase.CreatePaymentRequestUseCa
 class CreateRequestViewModel(
     private val getAccountsUseCase: GetAccountsUseCase,
     private val createPaymentRequestUseCase: CreatePaymentRequestUseCase,
-    private val deactivateAccountUseCase: DeactivateAccountUseCase
+    private val setAccountActiveUseCase: SetAccountActiveUseCase
 ) : MviViewModel<CreateRequestIntent, CreateRequestState, CreateRequestEffect>(
     initialState = CreateRequestState()
 ) {
@@ -19,7 +19,7 @@ class CreateRequestViewModel(
     init {
         loadAccounts()
         launchGuarded {
-            deactivateAccountUseCase.deactivatedIds.collect { removeAccounts(it) }
+            setAccountActiveUseCase.activeChanges.collect { showAccounts(accounts = null) }
         }
     }
 
@@ -44,7 +44,8 @@ class CreateRequestViewModel(
             },
             onSuccess = { result ->
                 val sorted = result.data.sortedByDescending { it.lastTransactionAt ?: "" }
-                setState { copy(accounts = sorted, isLoadingAccounts = false) }
+                showAccounts(sorted)
+                setState { copy(isLoadingAccounts = false) }
             }
         ).invokeOnCompletion { setState { copy(isLoadingAccounts = false) } }
     }
@@ -55,11 +56,20 @@ class CreateRequestViewModel(
         loadAccounts()
     }
 
-    private fun removeAccounts(ids: Set<Long>) {
+    /**
+     * Splits [accounts], or the ones already loaded when null, into active and inactive,
+     * taking into account what has been changed on the Accounts tab.
+     */
+    private fun showAccounts(accounts: List<Account>?) {
+        val changes = setAccountActiveUseCase.activeChanges.value
         setState {
+            val (active, inactive) = (accounts ?: (this.accounts + inactiveAccounts))
+                .map { it.copy(isActive = changes[it.id] ?: it.isActive) }
+                .partition { it.isActive }
             copy(
-                accounts = accounts.filterNot { it.id in ids },
-                selectedAccount = selectedAccount?.takeUnless { it.id in ids }
+                accounts = active,
+                inactiveAccounts = inactive,
+                selectedAccount = selectedAccount?.takeIf { selected -> active.any { it.id == selected.id } }
             )
         }
     }

@@ -84,8 +84,9 @@ class FakeAccountRepository : AccountRepository {
         return ApiResult.Success(newAccount)
     }
 
-    override suspend fun deactivateAccount(id: Int): ApiResult<Unit> {
-        _accounts.removeAll { it.id == id.toLong() }
+    override suspend fun setAccountActive(id: Int, isActive: Boolean): ApiResult<Unit> {
+        val index = _accounts.indexOfFirst { it.id == id.toLong() }
+        if (index >= 0) _accounts[index] = _accounts[index].copy(isActive = isActive)
         return ApiResult.Success(Unit)
     }
 

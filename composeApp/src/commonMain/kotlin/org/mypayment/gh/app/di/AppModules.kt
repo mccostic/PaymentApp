@@ -1,6 +1,6 @@
 package org.mypayment.gh.app.di
 
-import org.mypayment.gh.feature.account.domain.usecase.DeactivateAccountUseCase
+import org.mypayment.gh.feature.account.domain.usecase.SetAccountActiveUseCase
 import com.mypayment.gh.core.designsystem.InMemoryThemeStore
 import com.mypayment.gh.core.designsystem.ThemeStore
 import com.mypayment.gh.core.network.KtorClientFactory
@@ -121,7 +121,7 @@ val accountModule = module {
     factory<AddAccountUseCase> { AddAccountUseCaseImpl(get()) }
     factory<GetAccountsUseCase> { GetAccountsUseCaseImpl(get()) }
     factory<UpdateAccountUseCase> { UpdateAccountUseCaseImpl(get()) }
-    single { DeactivateAccountUseCase(get()) }
+    single { SetAccountActiveUseCase(get()) }
     viewModelOf(::AddAccountViewModel)
     viewModelOf(::AccountsViewModel)
 }
