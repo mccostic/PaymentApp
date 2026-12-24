@@ -4,8 +4,8 @@ sealed interface CommonEffect {
     data class Toast(val message: String) : CommonEffect
     object NavigateToLogin : CommonEffect
     object NetworkIssue : CommonEffect            // “Check your connection”
-    data class ServerIssue(val code: Int) : CommonEffect
+    data class ServerIssue(val code: Int, val message: String? = null) : CommonEffect
     object ParsingIssue : CommonEffect
     object UnknownIssue : CommonEffect
-    object Unauthorised : CommonEffect
+    data class Unauthorised(val message: String? = null) : CommonEffect
 }

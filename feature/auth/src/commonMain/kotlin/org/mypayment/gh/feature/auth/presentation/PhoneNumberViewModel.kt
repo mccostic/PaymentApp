@@ -1,7 +1,6 @@
 package org.mypayment.gh.feature.auth.presentation
 
 import com.mypayment.gh.core.mvi.MviViewModel
-import com.mypayment.gh.core.mvi.util.AppConstants.TEN
 import com.mypayment.gh.core.network.BusinessException
 import org.mypayment.gh.feature.auth.domain.SendVerificationCodeUseCase
 import org.mypayment.gh.feature.auth.domain.SendVerificationException
@@ -26,6 +25,18 @@ class PhoneNumberViewModel(
         }
 
         PhoneNumberIntent.Submit -> submit()
+
+        PhoneNumberIntent.ShowCountryPicker -> {
+            setState { copy(showCountryPicker = true) }
+        }
+
+        PhoneNumberIntent.HideCountryPicker -> {
+            setState { copy(showCountryPicker = false) }
+        }
+
+        is PhoneNumberIntent.CountrySelected -> {
+            setState { copy(country = intent.country, showCountryPicker = false, error = null) }
+        }
 
         PhoneNumberIntent.ClearError -> {
             setState { copy(error = null) }
@@ -59,28 +70,24 @@ class PhoneNumberViewModel(
             return
         }
 
-        if (!isValidPhoneNumber(phoneNumber)) {
-            setState { copy(error = "Please enter a valid phone number") }
+        val country = state.value.country
+        val e164 = country.toE164(phoneNumber)
+        if (e164 == null) {
+            setState { copy(error = "Please enter a valid ${country.displayName} phone number") }
             return
         }
 
         setState { copy(loading = true, error = null) }
 
         launchApi(
-            call = { sendVerificationCode(phoneNumber) },
+            call = { sendVerificationCode(e164) },
             onSuccess = {
                 setState { copy(loading = false, error = null) }
-                postEffect(PhoneNumberEffect.NavigateToVerification(phoneNumber))
+                postEffect(PhoneNumberEffect.NavigateToVerification(e164))
             }
         ).invokeOnCompletion {
             setState { copy(loading = false) }
         }
-    }
-
-    private fun isValidPhoneNumber(phone: String): Boolean {
-        // Basic validation - adjust to your needs
-        val cleaned = phone.replace(Regex("[^0-9+]"), "")
-        return cleaned.length >= TEN
     }
 
     override fun onBusinessError(e: BusinessException) {

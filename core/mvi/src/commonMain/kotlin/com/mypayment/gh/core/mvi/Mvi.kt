@@ -85,19 +85,19 @@ abstract class MviViewModel<I : Any, S : Any, E : Any>(
             is BusinessException -> onBusinessError(e)
 
             is AppException.Unauthorized -> launchGuarded {
-                postCommon(CommonEffect.Unauthorised)
+                postCommon(CommonEffect.Unauthorised(e.serverMessage))
             }
             is AppException.Forbidden -> launchGuarded {
-                postCommon(CommonEffect.Toast("Access denied"))
+                postCommon(CommonEffect.Toast(e.serverMessage ?: "Access denied"))
             }
             is AppException.NotFound -> launchGuarded {
-                postCommon(CommonEffect.Toast("Not found"))
+                postCommon(CommonEffect.Toast(e.serverMessage ?: "Not found"))
             }
             is AppException.Network  -> launchGuarded {
                 postCommon(CommonEffect.NetworkIssue)
             }
             is AppException.Server  -> launchGuarded {
-                postCommon(CommonEffect.ServerIssue(e.statusCode))
+                postCommon(CommonEffect.ServerIssue(e.statusCode, e.apiError?.message))
             }
             is AppException.Parsing  -> launchGuarded {
                 postCommon(CommonEffect.ParsingIssue)

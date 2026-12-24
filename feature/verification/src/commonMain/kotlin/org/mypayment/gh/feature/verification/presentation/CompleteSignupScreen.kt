@@ -27,6 +27,8 @@ import com.mypayment.gh.core.designsystem.MLinkSpacing
 import com.mypayment.gh.core.designsystem.MLinkTypography
 import com.mypayment.gh.core.mvi.CommonEffect
 import kotlinx.coroutines.flow.Flow
+import com.mypayment.gh.core.designsystem.ErrorDialogHost
+import com.mypayment.gh.core.mvi.toUserMessage
 
 @Composable
 fun CompleteSignupScreen(
@@ -112,4 +114,6 @@ fun CompleteSignupScreen(
             }
         }
     }
+
+    ErrorDialogHost(events = commonEffect) { it.toUserMessage() }
 }

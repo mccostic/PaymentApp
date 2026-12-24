@@ -10,6 +10,10 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.util.network.UnresolvedAddressException
 import kotlinx.serialization.SerializationException
 import kotlin.coroutines.cancellation.CancellationException
+import io.ktor.client.statement.bodyAsText
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 
 object ErrorMapper {
 
@@ -33,15 +37,46 @@ object ErrorMapper {
     }
 
 
+    /**
+     * Same as [fromThrowable], but for HTTP errors also reads the response body so that the
+     * backend's own "message" can be shown to the user.
+     */
+    suspend fun fromThrowableWithBody(t: Throwable): AppException {
+        if (t !is ResponseException) return fromThrowable(t)
+
+        val body = try {
+            t.response.bodyAsText()
+        } catch (c: CancellationException) {
+            throw c
+        } catch (_: Exception) {
+            ""
+        }
+        return mapResponseException(t, parseErrorMessage(body))
+    }
+
+    /** Reads "message" from a body like {"ok":false,"message":"...","meta":[]}. */
+    internal fun parseErrorMessage(body: String): String? {
+        val json = try {
+            Json.parseToJsonElement(body) as? JsonObject
+        } catch (_: SerializationException) {
+            null
+        }
+        val message = json?.get("message") as? JsonPrimitive
+        return message?.takeIf { it.isString }?.content?.takeIf { it.isNotBlank() }
+    }
+
     /** Generic mapping without reading body (non-suspending). */
-    private fun mapResponseExceptionShallow(e: ResponseException): AppException {
+    private fun mapResponseExceptionShallow(e: ResponseException): AppException =
+        mapResponseException(e, message = null)
+
+    private fun mapResponseException(e: ResponseException, message: String?): AppException {
         return when (e.response.status) {
-            HttpStatusCode.Unauthorized -> AppException.Unauthorized(e)
-            HttpStatusCode.Forbidden    -> AppException.Forbidden(e)
-            HttpStatusCode.NotFound     -> AppException.NotFound(e)
+            HttpStatusCode.Unauthorized -> AppException.Unauthorized(e, message)
+            HttpStatusCode.Forbidden    -> AppException.Forbidden(e, message)
+            HttpStatusCode.NotFound     -> AppException.NotFound(e, message)
             else                        -> AppException.Server(
                 statusCode = e.response.status.value,
-                apiError   = null,
+                apiError   = message?.let { ApiError(message = it) },
                 cause      = e
             )
         }

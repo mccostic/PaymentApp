@@ -27,7 +27,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
@@ -50,6 +49,8 @@ import com.mypayment.gh.core.designsystem.MLinkTypography
 import com.mypayment.gh.core.designsystem.util.currencySymbol
 import com.mypayment.gh.core.mvi.CommonEffect
 import kotlinx.coroutines.flow.Flow
+import com.mypayment.gh.core.designsystem.ErrorDialogHost
+import com.mypayment.gh.core.mvi.toUserMessage
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -60,16 +61,6 @@ fun SharePaymentScreen(
     onNavigateBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    LaunchedEffect(Unit) {
-        commonEffect.collect { effect ->
-            when (effect) {
-                is CommonEffect.Toast -> println("Toast: ${effect.message}")
-                is CommonEffect.NetworkIssue -> println("Network issue")
-                else -> {}
-            }
-        }
-    }
-
     Scaffold(
         topBar = {
             TopAppBar(
@@ -136,6 +127,8 @@ fun SharePaymentScreen(
             }
         }
     }
+
+    ErrorDialogHost(events = commonEffect) { it.toUserMessage() }
 }
 
 @Composable

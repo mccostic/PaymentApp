@@ -33,6 +33,8 @@ import com.mypayment.gh.core.designsystem.MLinkSpacing
 import com.mypayment.gh.core.designsystem.MLinkTypography
 import com.mypayment.gh.core.mvi.CommonEffect
 import kotlinx.coroutines.flow.Flow
+import com.mypayment.gh.core.designsystem.ErrorDialogHost
+import com.mypayment.gh.core.mvi.toUserMessage
 
 /**
  * Verification Screen integrated with ViewModel
@@ -71,21 +73,6 @@ fun VerificationScreen(
                 is VerificationEffect.ShowResendSuccess -> {
                     // Show success toast/snackbar
                 }
-            }
-        }
-    }
-
-    LaunchedEffect(Unit) {
-        commonEffect.collect { commonEffect ->
-            // Handle common effects
-            when (commonEffect) {
-                is CommonEffect.NetworkIssue -> {
-                    // Show network error
-                }
-                is CommonEffect.ServerIssue -> {
-                    // Show server error
-                }
-                else -> {}
             }
         }
     }
@@ -209,4 +196,6 @@ fun VerificationScreen(
         message = state.error ?: "Invalid credentials",
         onDismiss = { action(VerificationIntent.HideDialog) }
     )
+
+    ErrorDialogHost(events = commonEffect) { it.toUserMessage() }
 }

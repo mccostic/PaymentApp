@@ -37,6 +37,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mypayment.gh.core.designsystem.MLCard
 import com.mypayment.gh.core.designsystem.MLCheckbox
+import com.mypayment.gh.core.designsystem.MLGreenButton
 import com.mypayment.gh.core.designsystem.MLHorizontalDivider
 import com.mypayment.gh.core.designsystem.MLTextField
 import com.mypayment.gh.core.designsystem.MLinkColors
@@ -145,144 +146,127 @@ fun PaymentDetailsCard(
             MLHorizontalDivider()
             Spacer(modifier = Modifier.height(MLinkSpacing.Medium))
 
-            // ── Account selection header (collapsible) ────────────
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { accountsExpanded = !accountsExpanded },
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                if (selectedAccount != null && !accountsExpanded) {
-                    val isMobileMoney = selectedAccount.type == AccountType.MOBILE_MONEY
-                    val isDark = MaterialTheme.colorScheme.background == MLinkColors.Dark900
-                    val avatarBg = when {
-                        isMobileMoney && isDark -> MLinkColors.Yellow800.copy(alpha = 0.3f)
-                        isMobileMoney -> MLinkColors.Yellow100
-                        isDark -> MLinkColors.Blue800.copy(alpha = 0.3f)
-                        else -> MLinkColors.Blue50
-                    }
-                    val avatarText = when {
-                        isMobileMoney && isDark -> MLinkColors.Yellow100
-                        isMobileMoney -> MLinkColors.Yellow800
-                        isDark -> MLinkColors.Blue200
-                        else -> MLinkColors.Blue800
-                    }
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Box(modifier = Modifier.size(32.dp)) {
-                            Box(
-                                modifier = Modifier
-                                    .size(32.dp)
-                                    .clip(CircleShape)
-                                    .background(avatarBg),
-                                contentAlignment = Alignment.Center
-                            ) {
+            if (!isLoadingAccounts && accounts.isEmpty()) {
+                NoAccounts(onAddAccount = onAddAccount)
+            } else {
+                // ── Account selection header (collapsible) ────────────
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { accountsExpanded = !accountsExpanded },
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (selectedAccount != null && !accountsExpanded) {
+                        val isMobileMoney = selectedAccount.type == AccountType.MOBILE_MONEY
+                        val isDark = MaterialTheme.colorScheme.background == MLinkColors.Dark900
+                        val avatarBg = when {
+                            isMobileMoney && isDark -> MLinkColors.Yellow800.copy(alpha = 0.3f)
+                            isMobileMoney -> MLinkColors.Yellow100
+                            isDark -> MLinkColors.Blue800.copy(alpha = 0.3f)
+                            else -> MLinkColors.Blue50
+                        }
+                        val avatarText = when {
+                            isMobileMoney && isDark -> MLinkColors.Yellow100
+                            isMobileMoney -> MLinkColors.Yellow800
+                            isDark -> MLinkColors.Blue200
+                            else -> MLinkColors.Blue800
+                        }
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Box(modifier = Modifier.size(32.dp)) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(32.dp)
+                                        .clip(CircleShape)
+                                        .background(avatarBg),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        text = accountInitials(selectedAccount.providerName),
+                                        style = MLinkTypography.Caption,
+                                        fontWeight = FontWeight.Bold,
+                                        color = avatarText
+                                    )
+                                }
+                                if (selectedAccount.countryCode.length == 2) {
+                                    FlagBadge(
+                                        countryCode = selectedAccount.countryCode,
+                                        size = 16.dp,
+                                        modifier = Modifier.align(Alignment.BottomEnd)
+                                    )
+                                }
+                            }
+                            Spacer(modifier = Modifier.width(MLinkSpacing.Small))
+                            Column {
                                 Text(
-                                    text = accountInitials(selectedAccount.providerName),
+                                    text = selectedAccount.accountLabel ?: selectedAccount.providerName,
+                                    style = MLinkTypography.BodyMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    text = "•••• ${selectedAccount.number}",
                                     style = MLinkTypography.Caption,
-                                    fontWeight = FontWeight.Bold,
-                                    color = avatarText
-                                )
-                            }
-                            if (selectedAccount.countryCode.length == 2) {
-                                FlagBadge(
-                                    countryCode = selectedAccount.countryCode,
-                                    size = 16.dp,
-                                    modifier = Modifier.align(Alignment.BottomEnd)
-                                )
-                            }
-                        }
-                        Spacer(modifier = Modifier.width(MLinkSpacing.Small))
-                        Column {
-                            Text(
-                                text = selectedAccount.accountLabel ?: selectedAccount.providerName,
-                                style = MLinkTypography.BodyMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            Text(
-                                text = "•••• ${selectedAccount.number}",
-                                style = MLinkTypography.Caption,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
-                } else {
-                    Text(
-                        text = "Choose account to receive money",
-                        style = MLinkTypography.BodyMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-                Icon(
-                    painter = if (accountsExpanded) MLinkIcons.ExpandUp() else MLinkIcons.ExpandDown(),
-                    contentDescription = if (accountsExpanded) "Collapse" else "Expand",
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(20.dp)
-                )
-            }
-
-            // ── Account list ──────────────────────────────────────
-            AnimatedVisibility(visible = accountsExpanded) {
-                Column {
-                    Spacer(modifier = Modifier.height(MLinkSpacing.Small))
-                    when {
-                        isLoadingAccounts -> {
-                            Column(modifier = Modifier.padding(vertical = MLinkSpacing.Small)) {
-                                repeat(3) { AccountRowSkeleton() }
-                            }
-                        }
-                        accounts.isEmpty() -> {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = MLinkSpacing.Medium),
-                                horizontalAlignment = Alignment.CenterHorizontally
-                            ) {
-                                Icon(
-                                    painter = MLinkIcons.CreditCard(),
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
-                                    modifier = Modifier.size(40.dp)
-                                )
-                                Spacer(modifier = Modifier.height(MLinkSpacing.Small))
-                                Text(
-                                    text = "No accounts added yet",
-                                    style = MLinkTypography.Body,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }
-                        else -> {
-                            accounts.take(MAX_VISIBLE_ACCOUNTS).forEach { account ->
-                                AccountRow(
-                                    account = account,
-                                    selected = selectedAccount?.id == account.id,
-                                    onClick = {
-                                        onSelectAccount(
-                                            if (selectedAccount?.id == account.id) null else account
-                                        )
-                                    }
-                                )
+                    } else {
+                        Text(
+                            text = "Choose account to receive money",
+                            style = MLinkTypography.BodyMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                    Icon(
+                        painter = if (accountsExpanded) MLinkIcons.ExpandUp() else MLinkIcons.ExpandDown(),
+                        contentDescription = if (accountsExpanded) "Collapse" else "Expand",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+
+                // ── Account list ──────────────────────────────────────
+                AnimatedVisibility(visible = accountsExpanded) {
+                    Column {
+                        Spacer(modifier = Modifier.height(MLinkSpacing.Small))
+                        when {
+                            isLoadingAccounts -> {
+                                Column(modifier = Modifier.padding(vertical = MLinkSpacing.Small)) {
+                                    repeat(3) { AccountRowSkeleton() }
+                                }
                             }
-                            if (accounts.size > MAX_VISIBLE_ACCOUNTS) {
-                                Spacer(modifier = Modifier.height(MLinkSpacing.Small))
-                                Text(
-                                    text = "Show more (${accounts.size - MAX_VISIBLE_ACCOUNTS} more)",
-                                    style = MLinkTypography.BodyMedium,
-                                    color = MLinkColors.Green500,
-                                    fontWeight = FontWeight.Medium,
-                                    modifier = Modifier
-                                        .clickable(onClick = onShowMoreAccounts)
-                                        .padding(vertical = MLinkSpacing.Small)
-                                )
+                            else -> {
+                                accounts.take(MAX_VISIBLE_ACCOUNTS).forEach { account ->
+                                    AccountRow(
+                                        account = account,
+                                        selected = selectedAccount?.id == account.id,
+                                        onClick = {
+                                            onSelectAccount(
+                                                if (selectedAccount?.id == account.id) null else account
+                                            )
+                                        }
+                                    )
+                                }
+                                if (accounts.size > MAX_VISIBLE_ACCOUNTS) {
+                                    Spacer(modifier = Modifier.height(MLinkSpacing.Small))
+                                    Text(
+                                        text = "Show more (${accounts.size - MAX_VISIBLE_ACCOUNTS} more)",
+                                        style = MLinkTypography.BodyMedium,
+                                        color = MLinkColors.Green500,
+                                        fontWeight = FontWeight.Medium,
+                                        modifier = Modifier
+                                            .clickable(onClick = onShowMoreAccounts)
+                                            .padding(vertical = MLinkSpacing.Small)
+                                    )
+                                }
                             }
                         }
                     }
@@ -291,6 +275,39 @@ fun PaymentDetailsCard(
 
             Spacer(modifier = Modifier.height(MLinkSpacing.Medium))
         }
+    }
+}
+
+@Composable
+private fun NoAccounts(onAddAccount: () -> Unit) {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Icon(
+            painter = MLinkIcons.CreditCard(),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
+            modifier = Modifier.size(40.dp)
+        )
+        Spacer(modifier = Modifier.height(MLinkSpacing.Small))
+        Text(
+            text = "No accounts added yet",
+            style = MLinkTypography.Body,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(modifier = Modifier.height(MLinkSpacing.Medium))
+        MLGreenButton(
+            text = "Add account",
+            onClick = onAddAccount,
+            icon = {
+                Icon(
+                    painter = MLinkIcons.Plus(),
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+        )
     }
 }
 

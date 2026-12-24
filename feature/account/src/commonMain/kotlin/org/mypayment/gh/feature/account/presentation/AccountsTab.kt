@@ -64,6 +64,8 @@ import com.mypayment.gh.core.designsystem.shimmerBrush
 import org.koin.compose.viewmodel.koinViewModel
 import org.mypayment.gh.feature.account.domain.model.Account
 import org.mypayment.gh.feature.account.domain.model.AccountType
+import com.mypayment.gh.core.designsystem.ErrorDialogHost
+import com.mypayment.gh.core.mvi.toUserMessage
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -200,6 +202,8 @@ fun AccountsTab(
     if (state.editingAccount != null) {
         AccountEditSheet(state = state, action = viewModel::sendIntent)
     }
+
+    ErrorDialogHost(events = viewModel.commonEffect) { it.toUserMessage() }
 }
 
 @Composable
