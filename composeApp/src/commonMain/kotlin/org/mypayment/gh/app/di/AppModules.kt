@@ -1,5 +1,9 @@
 package org.mypayment.gh.app.di
 
+import com.mypayment.gh.core.network.engine
+import io.ktor.client.HttpClient
+import org.mypayment.gh.feature.auth.data.IpDetectCountryUseCase
+import org.mypayment.gh.feature.auth.domain.DetectCountryUseCase
 import org.mypayment.gh.feature.account.domain.usecase.SetAccountActiveUseCase
 import com.mypayment.gh.core.designsystem.InMemoryThemeStore
 import com.mypayment.gh.core.designsystem.ThemeStore
@@ -91,6 +95,8 @@ val authModule = module {
     single<PhoneVerificationRepository> { PhoneVerificationRepositoryImpl(get()) }
     factory<SendVerificationCodeUseCase> { SendVerificationCodeImpl(get()) }
     single { LogoutUseCase(get(), BASE_URL, get(), get()) }
+    // A plain client, so our API key and token are not sent to the lookup service.
+    single<DetectCountryUseCase> { IpDetectCountryUseCase(HttpClient(engine())) }
     viewModelOf(::PhoneNumberViewModel)
 }
 

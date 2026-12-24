@@ -18,7 +18,7 @@ class PhoneNumberViewModelTest {
     @BeforeTest
     fun setup() {
         fakeUseCase = FakeSendVerificationCodeUseCase()
-        viewModel = PhoneNumberViewModel(fakeUseCase)
+        viewModel = PhoneNumberViewModel(fakeUseCase, detectCountry = { null })
     }
 
     @Test

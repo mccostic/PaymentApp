@@ -20,6 +20,18 @@ class PhoneCountryTest {
     }
 
     @Test
+    fun `Netherlands numbers become E164`() {
+        listOf("0612345678", "612345678", "06 1234 5678", "31612345678", "+31 6 12345678")
+            .forEach { assertEquals("+31612345678", PhoneCountry.NETHERLANDS.toE164(it), it) }
+    }
+
+    @Test
+    fun `countries are found by ISO code`() {
+        assertEquals(PhoneCountry.NETHERLANDS, PhoneCountry.fromIsoCode("nl"))
+        assertNull(PhoneCountry.fromIsoCode("US"))
+    }
+
+    @Test
     fun `wrong length or another country's code is rejected`() {
         listOf("", "02412345", "02412345678", "+31612345678")
             .forEach { assertNull(PhoneCountry.GHANA.toE164(it), it) }

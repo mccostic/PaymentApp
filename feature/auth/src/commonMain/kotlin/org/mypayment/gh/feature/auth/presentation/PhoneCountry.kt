@@ -15,7 +15,8 @@ enum class PhoneCountry(
     val example: String
 ) : SelectableItem {
     GHANA("GH", "Ghana", "+233", 9, "024 123 4567"),
-    CANADA("CA", "Canada", "+1", 10, "416 555 0123");
+    CANADA("CA", "Canada", "+1", 10, "416 555 0123"),
+    NETHERLANDS("NL", "Netherlands", "+31", 9, "06 12345678");
 
     override val id: String get() = isoCode
     override val trailingText: String get() = dialCode
@@ -38,5 +39,11 @@ enum class PhoneCountry(
         digits = digits.removePrefix("0")
 
         return if (digits.length == nationalLength) dialCode + digits else null
+    }
+
+    companion object {
+        /** The country with this ISO 3166 code, or null if it is not one we support. */
+        fun fromIsoCode(isoCode: String): PhoneCountry? =
+            entries.firstOrNull { it.isoCode.equals(isoCode, ignoreCase = true) }
     }
 }
