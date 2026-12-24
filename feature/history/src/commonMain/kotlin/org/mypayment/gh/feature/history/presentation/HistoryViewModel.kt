@@ -14,10 +14,6 @@ class HistoryViewModel(
     initialState = HistoryState()
 ) {
 
-    init {
-        load()
-    }
-
     override suspend fun handleIntent(intent: HistoryIntent) {
         when (intent) {
             is HistoryIntent.Load -> load(intent.refresh)
@@ -52,7 +48,8 @@ class HistoryViewModel(
             onSuccess = { result ->
                 setState {
                     copy(
-                        transactions = transactions + result.data.map { it.toTransaction() },
+                        // A request created since page 1 was loaded shifts items onto this page.
+                        transactions = (transactions + result.data.map { it.toTransaction() }).distinctBy { it.id },
                         currentPage = result.pagination.page,
                         hasNextPage = result.pagination.hasNext,
                         isLoadingMore = false
