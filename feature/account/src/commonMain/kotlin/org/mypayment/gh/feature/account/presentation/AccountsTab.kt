@@ -1,14 +1,7 @@
 package org.mypayment.gh.feature.account.presentation
 
 import com.mypayment.gh.core.designsystem.MLConfirmDialog
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.customActions
-import androidx.compose.ui.semantics.CustomAccessibilityAction
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.snapshotFlow
-import androidx.compose.material3.rememberSwipeToDismissBoxState
-import androidx.compose.material3.SwipeToDismissBoxValue
-import androidx.compose.material3.SwipeToDismissBox
+import com.mypayment.gh.core.designsystem.MLSwipeActionBox
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -171,9 +164,10 @@ fun AccountsTab(
                         }
                         LazyColumn(modifier = Modifier.fillMaxSize(), state = listState) {
                             itemsIndexed(state.accounts, key = { _, account -> account.id }) { index, account ->
-                                SwipeToDeactivate(
+                                MLSwipeActionBox(
+                                    actionLabel = "Deactivate",
                                     enabled = state.deactivatingId == null,
-                                    onDeactivate = {
+                                    onAction = {
                                         viewModel.sendIntent(AccountsIntent.AskToDeactivate(account))
                                     }
                                 ) {
@@ -462,59 +456,6 @@ private fun AccountRow(account: Account, isBusy: Boolean, onClick: () -> Unit) {
                 modifier = Modifier.size(16.dp).rotate(180f)
             )
         }
-    }
-}
-
-/** Swiping the row towards the start asks to deactivate it. The row itself always springs back. */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun SwipeToDeactivate(
-    enabled: Boolean,
-    onDeactivate: () -> Unit,
-    content: @Composable () -> Unit
-) {
-    val currentOnDeactivate by rememberUpdatedState(onDeactivate)
-    val dismissState = rememberSwipeToDismissBoxState()
-
-    LaunchedEffect(dismissState) {
-        snapshotFlow { dismissState.currentValue }.collect { value ->
-            if (value == SwipeToDismissBoxValue.EndToStart) {
-                currentOnDeactivate()
-                dismissState.reset()
-            }
-        }
-    }
-
-    SwipeToDismissBox(
-        state = dismissState,
-        enableDismissFromStartToEnd = false,
-        enableDismissFromEndToStart = enabled,
-        // Screen readers cannot swipe, so offer the same thing as an action.
-        modifier = Modifier.semantics {
-            customActions = listOf(
-                CustomAccessibilityAction("Deactivate account") {
-                    currentOnDeactivate()
-                    true
-                }
-            )
-        },
-        backgroundContent = {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(MLinkColors.Red600)
-                    .padding(horizontal = MLinkSpacing.Large),
-                contentAlignment = Alignment.CenterEnd
-            ) {
-                Text(
-                    text = "Deactivate",
-                    style = MLinkTypography.Button,
-                    color = MLinkColors.White
-                )
-            }
-        }
-    ) {
-        content()
     }
 }
 
