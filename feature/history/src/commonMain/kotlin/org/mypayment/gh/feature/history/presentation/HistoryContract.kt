@@ -15,5 +15,7 @@ data class HistoryState(
     val isLoading: Boolean = true,
     val isLoadingMore: Boolean = false,
     val currentPage: Int = 1,
-    val hasNextPage: Boolean = false
+    val hasNextPage: Boolean = false,
+    /** ISO code of the signed-in user's country, for the flag on the empty state. */
+    val countryCode: String = DEFAULT_COUNTRY_CODE
 )

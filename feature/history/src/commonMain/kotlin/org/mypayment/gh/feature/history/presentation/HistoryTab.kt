@@ -43,6 +43,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.mypayment.gh.core.designsystem.FlagBadge
 import com.mypayment.gh.core.designsystem.MLinkColors
 import com.mypayment.gh.core.designsystem.MLinkIcons
 import com.mypayment.gh.core.designsystem.MLinkSpacing
@@ -149,12 +150,19 @@ fun HistoryTab(modifier: Modifier = Modifier) {
                             contentAlignment = Alignment.Center
                         ) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Icon(
-                                    painter = MLinkIcons.History(),
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
-                                    modifier = Modifier.size(64.dp)
-                                )
+                                Box {
+                                    Icon(
+                                        painter = MLinkIcons.History(),
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
+                                        modifier = Modifier.size(64.dp)
+                                    )
+                                    FlagBadge(
+                                        countryCode = state.countryCode,
+                                        size = 28.dp,
+                                        modifier = Modifier.align(Alignment.BottomEnd)
+                                    )
+                                }
                                 Spacer(modifier = Modifier.height(MLinkSpacing.Medium))
                                 Text(
                                     text = if (searchQuery.isBlank()) "No transactions yet"
