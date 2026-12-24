@@ -22,7 +22,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import com.mypayment.gh.core.designsystem.MLGreenButton
-import com.mypayment.gh.core.designsystem.MLHorizontalDivider
 import com.mypayment.gh.core.designsystem.MLinkSpacing
 import com.mypayment.gh.core.mvi.CommonEffect
 import kotlinx.coroutines.flow.Flow
@@ -75,7 +74,6 @@ fun CreateRequestScreen(
                         .fillMaxWidth()
                         .background(MaterialTheme.colorScheme.surface)
                 ) {
-                    MLHorizontalDivider()
                     MLGreenButton(
                         text = if (state.loading) "Creating..." else "Create request",
                         onClick = { action(CreateRequestIntent.CreatePaymentRequest) },

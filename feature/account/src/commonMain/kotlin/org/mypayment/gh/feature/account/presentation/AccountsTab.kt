@@ -8,6 +8,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -163,7 +164,11 @@ fun AccountsTab(
                         LaunchedEffect(reachedBottom) {
                             if (reachedBottom) viewModel.sendIntent(AccountsIntent.LoadMore)
                         }
-                        LazyColumn(modifier = Modifier.fillMaxSize(), state = listState) {
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            state = listState,
+                            contentPadding = PaddingValues(top = MLinkSpacing.Medium)
+                        ) {
                             itemsIndexed(state.accounts, key = { _, account -> account.id }) { index, account ->
                                 MLSwipeActionBox(
                                     actionLabel = "Deactivate",
