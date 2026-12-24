@@ -1,7 +1,10 @@
 package org.mypayment.gh.feature.auth.presentation
 
+import androidx.lifecycle.viewModelScope
 import com.mypayment.gh.core.mvi.MviViewModel
 import com.mypayment.gh.core.network.BusinessException
+import kotlinx.coroutines.launch
+import org.mypayment.gh.feature.auth.domain.DetectCountryUseCase
 import org.mypayment.gh.feature.auth.domain.SendVerificationCodeUseCase
 import org.mypayment.gh.feature.auth.domain.SendVerificationException
 
@@ -9,10 +12,23 @@ import org.mypayment.gh.feature.auth.domain.SendVerificationException
  * ViewModel for Phone Number Entry Screen
  */
 class PhoneNumberViewModel(
-    private val sendVerificationCode: SendVerificationCodeUseCase
+    private val sendVerificationCode: SendVerificationCodeUseCase,
+    private val detectCountry: DetectCountryUseCase
 ) : MviViewModel<PhoneNumberIntent, PhoneNumberState, PhoneNumberEffect>(
     initialState = PhoneNumberState()
 ) {
+
+    private var hasPickedCountry = false
+
+    init {
+        viewModelScope.launch {
+            val detected = detectCountry()?.let(PhoneCountry::fromIsoCode) ?: return@launch
+            // The answer can arrive late: don't change the country under someone already typing.
+            if (!hasPickedCountry && state.value.phoneNumber.isEmpty()) {
+                setState { copy(country = detected) }
+            }
+        }
+    }
 
     override suspend fun handleIntent(intent: PhoneNumberIntent) = when (intent) {
         is PhoneNumberIntent.PhoneNumberChanged -> {
@@ -35,6 +51,7 @@ class PhoneNumberViewModel(
         }
 
         is PhoneNumberIntent.CountrySelected -> {
+            hasPickedCountry = true
             setState { copy(country = intent.country, showCountryPicker = false, error = null) }
         }
 
