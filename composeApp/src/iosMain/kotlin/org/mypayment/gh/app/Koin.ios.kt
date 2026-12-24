@@ -5,6 +5,7 @@ import com.mypayment.gh.core.network.DataStoreTokenStore
 import com.mypayment.gh.core.network.DataStoreUserStore
 import com.mypayment.gh.core.network.TokenStore
 import com.mypayment.gh.core.network.UserStore
+import kotlinx.cinterop.ExperimentalForeignApi
 import okio.Path.Companion.toPath
 import org.koin.core.context.startKoin
 import org.koin.dsl.module
@@ -39,6 +40,7 @@ fun iosDataStoreModule() = module {
     }
 }
 
+@OptIn(ExperimentalForeignApi::class)
 private fun iosDocumentPath(fileName: String): String {
     val docDir = NSFileManager.defaultManager.URLForDirectory(
         NSDocumentDirectory, NSUserDomainMask, null, true, null
