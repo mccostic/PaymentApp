@@ -1,5 +1,6 @@
 package org.mypayment.gh.feature.request.presentation
 
+import com.mypayment.gh.core.designsystem.UiText
 import org.mypayment.gh.feature.request.domain.PublicPaymentDetails
 
 sealed interface PublicPayIntent {
@@ -16,12 +17,12 @@ data class PublicPayState(
     val amount: String = "",
     val loading: Boolean = false,
     val initiating: Boolean = false,
-    val error: String? = null,
+    val error: UiText? = null,
     val success: Boolean = false,
-    val successMessage: String? = null
+    val successMessage: UiText? = null
 )
 
 sealed interface PublicPayEffect {
-    data class ShowSuccess(val message: String) : PublicPayEffect
+    data class ShowSuccess(val message: UiText) : PublicPayEffect
     object NavigateBack : PublicPayEffect
 }

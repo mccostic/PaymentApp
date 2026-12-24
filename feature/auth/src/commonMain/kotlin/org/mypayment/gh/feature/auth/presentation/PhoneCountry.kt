@@ -1,5 +1,12 @@
 package org.mypayment.gh.feature.auth.presentation
 
+import paymentapp.core.designsystem.generated.resources.Res
+import paymentapp.core.designsystem.generated.resources.country_canada
+import paymentapp.core.designsystem.generated.resources.country_ghana
+import paymentapp.core.designsystem.generated.resources.country_netherlands
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.StringResource
+import androidx.compose.runtime.Composable
 import com.mypayment.gh.core.designsystem.SelectableItem
 
 /**
@@ -9,16 +16,19 @@ import com.mypayment.gh.core.designsystem.SelectableItem
  */
 enum class PhoneCountry(
     val isoCode: String,
-    override val displayName: String,
+    val nameResource: StringResource,
     val dialCode: String,
     private val nationalLength: Int,
     val example: String
 ) : SelectableItem {
-    GHANA("GH", "Ghana", "+233", 9, "024 123 4567"),
-    CANADA("CA", "Canada", "+1", 10, "416 555 0123"),
-    NETHERLANDS("NL", "Netherlands", "+31", 9, "06 12345678");
+    GHANA("GH", Res.string.country_ghana, "+233", 9, "024 123 4567"),
+    CANADA("CA", Res.string.country_canada, "+1", 10, "416 555 0123"),
+    NETHERLANDS("NL", Res.string.country_netherlands, "+31", 9, "06 12345678");
 
     override val id: String get() = isoCode
+
+    @Composable
+    override fun displayName(): String = stringResource(nameResource)
     override val trailingText: String get() = dialCode
 
     /**

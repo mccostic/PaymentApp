@@ -1,5 +1,6 @@
 package org.mypayment.gh.feature.account.presentation
 
+import com.mypayment.gh.core.designsystem.UiText
 import org.mypayment.gh.feature.account.domain.model.Account
 import org.mypayment.gh.feature.account.domain.model.Provider
 
@@ -25,7 +26,7 @@ data class AddAccountState(
     val showAccountTypeSheet: Boolean = false,
     val loading: Boolean = false,
     val providersLoading: Boolean = false,
-    val error: String? = null,
+    val error: UiText? = null,
     val providers: List<Provider> = emptyList()
 )
 
@@ -35,7 +36,7 @@ enum class AccountTypeSelection {
 
 sealed interface AddAccountEffect {
     object NavigateBack : AddAccountEffect
-    data class ShowError(val message: String) : AddAccountEffect
-    data class ShowSuccess(val message: String) : AddAccountEffect
+    data class ShowError(val message: UiText) : AddAccountEffect
+    data class ShowSuccess(val message: UiText) : AddAccountEffect
     data class AccountAdded(val account: Account) : AddAccountEffect
 }

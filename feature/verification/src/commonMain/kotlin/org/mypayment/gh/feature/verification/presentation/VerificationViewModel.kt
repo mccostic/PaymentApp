@@ -1,5 +1,15 @@
 package org.mypayment.gh.feature.verification.presentation
 
+import paymentapp.core.designsystem.generated.resources.Res
+import paymentapp.core.designsystem.generated.resources.code_expired
+import paymentapp.core.designsystem.generated.resources.enter_six_digit_code
+import paymentapp.core.designsystem.generated.resources.invalid_code
+import paymentapp.core.designsystem.generated.resources.new_code_sent
+import paymentapp.core.designsystem.generated.resources.service_unavailable
+import paymentapp.core.designsystem.generated.resources.too_many_attempts
+import paymentapp.core.designsystem.generated.resources.too_many_requests
+import paymentapp.core.designsystem.generated.resources.verification_failed
+import com.mypayment.gh.core.designsystem.UiText
 import com.mypayment.gh.core.mvi.MviViewModel
 import com.mypayment.gh.core.mvi.util.AppConstants.SIX
 import com.mypayment.gh.core.network.BusinessException
@@ -37,7 +47,7 @@ class VerificationViewModel(
     private fun submit() {
         val s = state.value
         if (s.verificationCode.length != SIX) {
-            setState { copy(error = "Please enter the 6-digit code") }
+            setState { copy(error = UiText.of(Res.string.enter_six_digit_code)) }
             return
         }
         setState { copy(loading = true, error = null) }
@@ -73,12 +83,12 @@ class VerificationViewModel(
             call = { sendVerificationCodeUseCase(phoneNumber) },
             onSuccess = {
                 setState { copy(resendLoading = false, resendSuccess = true, verificationCode = "") }
-                postEffect(VerificationEffect.ShowResendSuccess("New code sent!"))
+                postEffect(VerificationEffect.ShowResendSuccess(UiText.of(Res.string.new_code_sent)))
             }
         ).invokeOnCompletion { setState { copy(resendLoading = false) } }
     }
 
-    private fun handleVerificationError(message: String, attemptsRemaining: Int? = null) {
+    private fun handleVerificationError(message: UiText, attemptsRemaining: Int? = null) {
         setState {
             copy(
                 loading = false,
@@ -92,16 +102,16 @@ class VerificationViewModel(
     override fun onBusinessError(e: BusinessException) {
         when (e) {
             is VerificationException.InvalidVerificationCode ->
-                handleVerificationError(e.message ?: "Invalid verification code", e.attemptsRemaining)
+                handleVerificationError(UiText.orElse(e.message, Res.string.invalid_code), e.attemptsRemaining)
             is VerificationException.VerificationCodeExpired ->
-                handleVerificationError(e.message ?: "Code expired. Please request a new one")
+                handleVerificationError(UiText.orElse(e.message, Res.string.code_expired))
             is VerificationException.TooManyAttempts ->
-                handleVerificationError(e.message ?: "Too many attempts. Please try again later")
+                handleVerificationError(UiText.orElse(e.message, Res.string.too_many_attempts))
             is VerificationException.RateLimitExceeded ->
-                handleVerificationError(e.message ?: "Too many requests. Please wait before trying again")
+                handleVerificationError(UiText.orElse(e.message, Res.string.too_many_requests))
             is VerificationException.ServiceUnavailable ->
-                handleVerificationError(e.message ?: "Service unavailable. Please try again")
-            else -> handleVerificationError(e.message ?: "Verification failed")
+                handleVerificationError(UiText.orElse(e.message, Res.string.service_unavailable))
+            else -> handleVerificationError(UiText.orElse(e.message, Res.string.verification_failed))
         }
     }
 }

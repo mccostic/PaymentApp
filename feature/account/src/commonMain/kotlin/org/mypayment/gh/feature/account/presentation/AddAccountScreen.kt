@@ -1,5 +1,36 @@
 package org.mypayment.gh.feature.account.presentation
 
+import org.jetbrains.compose.resources.StringResource
+
+import paymentapp.core.designsystem.generated.resources.Res
+import paymentapp.core.designsystem.generated.resources.account
+import paymentapp.core.designsystem.generated.resources.account_number
+import paymentapp.core.designsystem.generated.resources.add_account
+import paymentapp.core.designsystem.generated.resources.add_account_title
+import paymentapp.core.designsystem.generated.resources.adding
+import paymentapp.core.designsystem.generated.resources.back
+import paymentapp.core.designsystem.generated.resources.bank_account
+import paymentapp.core.designsystem.generated.resources.bank_number_hint
+import paymentapp.core.designsystem.generated.resources.change
+import paymentapp.core.designsystem.generated.resources.change_account_type
+import paymentapp.core.designsystem.generated.resources.choose_account_type
+import paymentapp.core.designsystem.generated.resources.choose_your_bank
+import paymentapp.core.designsystem.generated.resources.choose_your_momo_provider
+import paymentapp.core.designsystem.generated.resources.enter_account_details
+import paymentapp.core.designsystem.generated.resources.enter_your_account_number
+import paymentapp.core.designsystem.generated.resources.link_bank_account
+import paymentapp.core.designsystem.generated.resources.link_momo_wallet
+import paymentapp.core.designsystem.generated.resources.mobile_money
+import paymentapp.core.designsystem.generated.resources.momo_number
+import paymentapp.core.designsystem.generated.resources.momo_number_hint
+import paymentapp.core.designsystem.generated.resources.select_a_provider
+import paymentapp.core.designsystem.generated.resources.select_bank
+import paymentapp.core.designsystem.generated.resources.select_momo_provider
+import paymentapp.core.designsystem.generated.resources.select_provider_title
+import paymentapp.core.designsystem.generated.resources.want_to_change_type
+import paymentapp.core.designsystem.generated.resources.where_should_payments_go
+import org.jetbrains.compose.resources.stringResource
+import com.mypayment.gh.core.designsystem.asString
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -61,7 +92,7 @@ fun AddAccountScreen(
 ) {
     val focusManager = LocalFocusManager.current
     val interactionSource = remember { MutableInteractionSource() }
-    val providerName = if (state.accountType == AccountTypeSelection.BANK) "bank" else "mobile money provider"
+    val isBank = state.accountType == AccountTypeSelection.BANK
 
     Scaffold(
         modifier = modifier,
@@ -69,7 +100,7 @@ fun AddAccountScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = "Add Account",
+                        text = stringResource(Res.string.add_account_title),
                         style = MLinkTypography.Heading3,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -78,7 +109,7 @@ fun AddAccountScreen(
                     IconButton(onClick = onNavigateBack) {
                         Icon(
                             painter = MLinkIcons.ArrowLeft(),
-                            contentDescription = "Back",
+                            contentDescription = stringResource(Res.string.back),
                             tint = MaterialTheme.colorScheme.onSurface
                         )
                     }
@@ -106,7 +137,7 @@ fun AddAccountScreen(
             ) {
                 Icon(
                     painter = MLinkIcons.CreditCard(),
-                    contentDescription = "Account",
+                    contentDescription = stringResource(Res.string.account),
                     tint = MLinkColors.Green500,
                     modifier = Modifier.size(40.dp)
                 )
@@ -116,9 +147,9 @@ fun AddAccountScreen(
 
             Text(
                 text = when {
-                    state.accountType == AccountTypeSelection.NONE -> "Choose account type"
-                    state.selectedProvider == null -> "Select provider"
-                    else -> "Enter account details"
+                    state.accountType == AccountTypeSelection.NONE -> stringResource(Res.string.choose_account_type)
+                    state.selectedProvider == null -> stringResource(Res.string.select_provider_title)
+                    else -> stringResource(Res.string.enter_account_details)
                 },
                 style = MLinkTypography.Heading2,
                 color = MaterialTheme.colorScheme.onSurface,
@@ -129,9 +160,9 @@ fun AddAccountScreen(
 
             Text(
                 text = when {
-                    state.accountType == AccountTypeSelection.NONE -> "Where should payments be sent?"
-                    state.selectedProvider == null -> "Choose your $providerName"
-                    else -> "Enter your account number"
+                    state.accountType == AccountTypeSelection.NONE -> stringResource(Res.string.where_should_payments_go)
+                    state.selectedProvider == null -> if (isBank) stringResource(Res.string.choose_your_bank) else stringResource(Res.string.choose_your_momo_provider)
+                    else -> stringResource(Res.string.enter_your_account_number)
                 },
                 style = MLinkTypography.Body,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -154,7 +185,7 @@ fun AddAccountScreen(
 
                 state.selectedProvider == null -> {
                     Text(
-                        text = "Select a provider",
+                        text = stringResource(Res.string.select_a_provider),
                         style = MLinkTypography.Body,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -166,7 +197,7 @@ fun AddAccountScreen(
                         accountType = state.accountType,
                         accountNumber = state.accountNumber,
                         loading = state.loading,
-                        error = state.error,
+                        error = state.error?.asString(),
                         onAccountNumberChange = { action(AddAccountIntent.UpdateAccountNumber(it)) },
                         onChangeProvider = { action(AddAccountIntent.ShowProviderSheet) },
                         onChangeAccountType = { action(AddAccountIntent.ShowAccountTypeSheet) },
@@ -180,7 +211,7 @@ fun AddAccountScreen(
 
     if (state.showProviderSheet) {
         MLSingleSelectBottomSheet(
-            title = if (state.accountType == AccountTypeSelection.BANK) "Select Bank" else "Select Mobile Money Provider",
+            title = if (state.accountType == AccountTypeSelection.BANK) stringResource(Res.string.select_bank) else stringResource(Res.string.select_momo_provider),
             items = state.providers.map { SelectableProvider(it) },
             selectedId = state.selectedProvider?.id?.toString(),
             onItemSelected = { provider -> action(AddAccountIntent.SelectProvider(provider.provider)) },
@@ -190,10 +221,10 @@ fun AddAccountScreen(
 
     if (state.showAccountTypeSheet) {
         MLSingleSelectBottomSheet(
-            title = "Change account type",
+            title = stringResource(Res.string.change_account_type),
             items = listOf(
-                SelectableAccountType("bank", "Bank Account", AccountTypeSelection.BANK),
-                SelectableAccountType("mobile", "Mobile Money", AccountTypeSelection.MOBILE_MONEY)
+                SelectableAccountType("bank", Res.string.bank_account, AccountTypeSelection.BANK),
+                SelectableAccountType("mobile", Res.string.mobile_money, AccountTypeSelection.MOBILE_MONEY)
             ),
             selectedId = if (state.accountType == AccountTypeSelection.BANK) "bank" else "mobile",
             onItemSelected = { type ->
@@ -219,15 +250,15 @@ private fun AccountTypeSelectionContent(
         verticalArrangement = Arrangement.spacedBy(MLinkSpacing.Medium)
     ) {
         AccountTypeCard(
-            label = "Bank Account",
-            description = "Link a bank account",
+            label = stringResource(Res.string.bank_account),
+            description = stringResource(Res.string.link_bank_account),
             icon = { Icon(painter = MLinkIcons.CreditCard(), contentDescription = null, tint = MLinkColors.Green500, modifier = Modifier.size(28.dp)) },
             iconBg = MLinkColors.Green50,
             onClick = onSelectBank
         )
         AccountTypeCard(
-            label = "Mobile Money",
-            description = "Link a mobile money wallet",
+            label = stringResource(Res.string.mobile_money),
+            description = stringResource(Res.string.link_momo_wallet),
             icon = { Icon(painter = MLinkIcons.Mobile(), contentDescription = null, tint = MLinkColors.Yellow800, modifier = Modifier.size(28.dp)) },
             iconBg = MLinkColors.Yellow100,
             onClick = onSelectMobileMoney
@@ -330,7 +361,7 @@ private fun AccountNumberEntryContent(
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = if (accountType == AccountTypeSelection.BANK) "Bank Account" else "Mobile Money",
+                        text = if (accountType == AccountTypeSelection.BANK) stringResource(Res.string.bank_account) else stringResource(Res.string.mobile_money),
                         style = MLinkTypography.Caption,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -341,7 +372,7 @@ private fun AccountNumberEntryContent(
                         .padding(horizontal = MLinkSpacing.Small, vertical = 4.dp)
                 ) {
                     Text(
-                        text = "Change",
+                        text = stringResource(Res.string.change),
                         style = MLinkTypography.Caption,
                         fontWeight = FontWeight.Medium,
                         color = MLinkColors.Green600
@@ -365,7 +396,7 @@ private fun AccountNumberEntryContent(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Want to change account type?",
+                    text = stringResource(Res.string.want_to_change_type),
                     style = MLinkTypography.Body,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -375,7 +406,7 @@ private fun AccountNumberEntryContent(
                         .padding(horizontal = MLinkSpacing.Small, vertical = 4.dp)
                 ) {
                     Text(
-                        text = "Change",
+                        text = stringResource(Res.string.change),
                         style = MLinkTypography.Caption,
                         fontWeight = FontWeight.Medium,
                         color = MLinkColors.Green600
@@ -387,7 +418,7 @@ private fun AccountNumberEntryContent(
         MLTextField(
             value = accountNumber,
             onValueChange = onAccountNumberChange,
-            placeholder = if (accountType == AccountTypeSelection.BANK) "Account number" else "Mobile money number",
+            placeholder = if (accountType == AccountTypeSelection.BANK) stringResource(Res.string.account_number) else stringResource(Res.string.momo_number),
             keyboardType = KeyboardType.Number,
             maxLength = 15,
             enabled = !loading,
@@ -410,9 +441,9 @@ private fun AccountNumberEntryContent(
         } else {
             Text(
                 text = if (accountType == AccountTypeSelection.BANK) {
-                    "Enter your bank account number"
+                    stringResource(Res.string.bank_number_hint)
                 } else {
-                    "Enter your mobile money number (e.g., 0241234567)"
+                    stringResource(Res.string.momo_number_hint)
                 },
                 style = MLinkTypography.BodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -422,7 +453,7 @@ private fun AccountNumberEntryContent(
         Spacer(modifier = Modifier.weight(1f))
 
         MLGreenButton(
-            text = if (loading) "Adding..." else "Add account",
+            text = if (loading) stringResource(Res.string.adding) else stringResource(Res.string.add_account),
             onClick = onSubmit,
             enabled = !loading && accountNumber.length >= 10
         )
@@ -433,13 +464,15 @@ private fun AccountNumberEntryContent(
 
 private data class SelectableProvider(val provider: Provider) : SelectableItem {
     override val id: String get() = provider.id.toString()
-    override val displayName: String get() = provider.name
+    @Composable
+    override fun displayName(): String = provider.name
 }
 
 private data class SelectableAccountType(
     override val id: String,
-    val name: String,
+    val name: StringResource,
     val type: AccountTypeSelection
 ) : SelectableItem {
-    override val displayName: String get() = name
+    @Composable
+    override fun displayName(): String = stringResource(name)
 }

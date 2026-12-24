@@ -1,5 +1,19 @@
 package org.mypayment.gh.feature.auth.presentation
 
+import paymentapp.core.designsystem.generated.resources.Res
+import paymentapp.core.designsystem.generated.resources.app_name
+import paymentapp.core.designsystem.generated.resources.app_tagline
+import paymentapp.core.designsystem.generated.resources.code_sent_to
+import paymentapp.core.designsystem.generated.resources.invalid_credentials
+import paymentapp.core.designsystem.generated.resources.logo_description
+import paymentapp.core.designsystem.generated.resources.select_country
+import paymentapp.core.designsystem.generated.resources.send_verification_code
+import paymentapp.core.designsystem.generated.resources.sending
+import paymentapp.core.designsystem.generated.resources.sorry
+import paymentapp.core.designsystem.generated.resources.success
+import org.jetbrains.compose.resources.stringResource
+import com.mypayment.gh.core.designsystem.UiText
+import com.mypayment.gh.core.designsystem.asString
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -60,7 +74,12 @@ fun PhoneNumberScreen(
         effect.collect { effect ->
             when (effect) {
                 is PhoneNumberEffect.NavigateToVerification -> {
-                    action(PhoneNumberIntent.ShowDialog(message = "Verification code successfully sent to ${effect.phoneNumber}", title = "Success"))
+                    action(
+                        PhoneNumberIntent.ShowDialog(
+                            message = UiText.of(Res.string.code_sent_to, effect.phoneNumber),
+                            title = UiText.of(Res.string.success)
+                        )
+                    )
 
                     onNavigateToVerification(effect.phoneNumber)
                 }
@@ -94,7 +113,7 @@ fun PhoneNumberScreen(
                 ) {
                     Icon(
                         painter = MLinkIcons.Send(),
-                        contentDescription = "MLink Logo",
+                        contentDescription = stringResource(Res.string.logo_description),
                         tint = MLinkColors.Green500,
                         modifier = Modifier.size(40.dp)
                     )
@@ -103,7 +122,7 @@ fun PhoneNumberScreen(
                 Spacer(modifier = Modifier.height(MLinkSpacing.Large))
 
                 Text(
-                    text = "MoneyLink",
+                    text = stringResource(Res.string.app_name),
                     style = MLinkTypography.Heading1.copy(color = Color.White),
                     textAlign = TextAlign.Center
                 )
@@ -111,7 +130,7 @@ fun PhoneNumberScreen(
                 Spacer(modifier = Modifier.height(MLinkSpacing.Small))
 
                 Text(
-                    text = "Simple payment requests",
+                    text = stringResource(Res.string.app_tagline),
                     style = MLinkTypography.Body.copy(color = subtitleColor),
                     textAlign = TextAlign.Center
                 )
@@ -149,7 +168,7 @@ fun PhoneNumberScreen(
                 if (state.error != null && !state.showErrorDialog) {
                     Spacer(modifier = Modifier.height(MLinkSpacing.Small))
                     Text(
-                        text = state.error,
+                        text = state.error.asString(),
                         style = MLinkTypography.BodySmall,
                         color = MLinkColors.Red500,
                         textAlign = TextAlign.Center
@@ -160,7 +179,7 @@ fun PhoneNumberScreen(
 
                 // Send Code Button
                 MLPrimaryButton(
-                    text = if (state.loading) "Sending..." else "Send verification code",
+                    text = if (state.loading) stringResource(Res.string.sending) else stringResource(Res.string.send_verification_code),
                     onClick = {
                         focusManager.clearFocus()
                         action(PhoneNumberIntent.Submit)
@@ -173,7 +192,7 @@ fun PhoneNumberScreen(
 
     if (state.showCountryPicker) {
         MLSingleSelectBottomSheet(
-            title = "Select country",
+            title = stringResource(Res.string.select_country),
             items = PhoneCountry.entries,
             selectedId = state.country.id,
             onItemSelected = { action(PhoneNumberIntent.CountrySelected(it)) },
@@ -184,8 +203,8 @@ fun PhoneNumberScreen(
 
     ErrorDialog(
         showDialog = state.showErrorDialog,
-        title = state.title ?: "Sorry!",
-        message = state.error ?: "Invalid credentials",
+        title = state.title?.asString() ?: stringResource(Res.string.sorry),
+        message = state.error?.asString() ?: stringResource(Res.string.invalid_credentials),
         onDismiss = { action(PhoneNumberIntent.HideDialog) }
     )
 

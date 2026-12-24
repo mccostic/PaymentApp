@@ -1,5 +1,7 @@
 package org.mypayment.gh.feature.auth.presentation
 
+import com.mypayment.gh.core.designsystem.UiText
+
 /**
  * Intent - All possible user actions on phone number screen
  */
@@ -11,7 +13,7 @@ sealed interface PhoneNumberIntent {
     data class CountrySelected(val country: PhoneCountry) : PhoneNumberIntent
     data object ClearError : PhoneNumberIntent
     data object HideDialog : PhoneNumberIntent
-    data class ShowDialog(val message: String?, val title: String? = null) : PhoneNumberIntent
+    data class ShowDialog(val message: UiText?, val title: UiText? = null) : PhoneNumberIntent
 }
 
 /**
@@ -23,9 +25,9 @@ data class PhoneNumberState(
     val showCountryPicker: Boolean = false,
     val requestId: String = "",
     val loading: Boolean = false,
-    val error: String? = null,
+    val error: UiText? = null,
     val showErrorDialog: Boolean = false,
-    val title: String? = null
+    val title: UiText? = null
 )
 
 /**

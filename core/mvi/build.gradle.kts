@@ -64,6 +64,7 @@ kotlin {
                 //implementation(libs.navigation.compose)
                 implementation(libs.androidx.lifecycle.runtimeCompose)
                 implementation(project(":core:network"))
+                implementation(project(":core:designsystem"))
                 // Add KMP dependencies here
             }
         }

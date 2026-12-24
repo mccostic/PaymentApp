@@ -1,5 +1,11 @@
 package org.mypayment.gh.feature.request.presentation
 
+import paymentapp.core.designsystem.generated.resources.Res
+import paymentapp.core.designsystem.generated.resources.amount_required
+import paymentapp.core.designsystem.generated.resources.error_something_wrong
+import paymentapp.core.designsystem.generated.resources.payment_initiated
+import paymentapp.core.designsystem.generated.resources.payment_initiated_successfully
+import com.mypayment.gh.core.designsystem.UiText
 import com.mypayment.gh.core.mvi.MviViewModel
 import com.mypayment.gh.core.network.BusinessException
 import org.mypayment.gh.feature.request.domain.PublicPayRepository
@@ -34,7 +40,7 @@ class PublicPayViewModel(
         val details = s.details ?: return
 
         if (details.payerSetsAmount && s.amount.isBlank()) {
-            setState { copy(error = "Please enter an amount") }
+            setState { copy(error = UiText.of(Res.string.amount_required)) }
             return
         }
 
@@ -48,13 +54,13 @@ class PublicPayViewModel(
                 )
             },
             onSuccess = { result ->
-                setState { copy(initiating = false, success = true, successMessage = result.message ?: "Payment initiated") }
-                postEffect(PublicPayEffect.ShowSuccess(result.message ?: "Payment initiated successfully"))
+                setState { copy(initiating = false, success = true, successMessage = UiText.orElse(result.message, Res.string.payment_initiated)) }
+                postEffect(PublicPayEffect.ShowSuccess(UiText.orElse(result.message, Res.string.payment_initiated_successfully)))
             }
         ).invokeOnCompletion { setState { copy(initiating = false) } }
     }
 
     override fun onBusinessError(e: BusinessException) {
-        setState { copy(loading = false, initiating = false, error = e.message ?: "Something went wrong") }
+        setState { copy(loading = false, initiating = false, error = UiText.orElse(e.message, Res.string.error_something_wrong)) }
     }
 }

@@ -1,5 +1,8 @@
 package com.mypayment.gh.core.designsystem
 
+import paymentapp.core.designsystem.generated.resources.Res
+import paymentapp.core.designsystem.generated.resources.cancel
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -14,7 +17,7 @@ fun MLConfirmDialog(
     confirmText: String,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
-    dismissText: String = "Cancel",
+    dismissText: String = stringResource(Res.string.cancel),
     isDestructive: Boolean = true
 ) {
     AlertDialog(

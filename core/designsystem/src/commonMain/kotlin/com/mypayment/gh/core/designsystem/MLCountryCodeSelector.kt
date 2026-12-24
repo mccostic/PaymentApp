@@ -1,5 +1,8 @@
 package com.mypayment.gh.core.designsystem
 
+import paymentapp.core.designsystem.generated.resources.Res
+import paymentapp.core.designsystem.generated.resources.change_country
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -34,7 +37,7 @@ fun MLCountryCodeSelector(
             .clickable(
                 enabled = enabled,
                 role = Role.Button,
-                onClickLabel = "Change country",
+                onClickLabel = stringResource(Res.string.change_country),
                 onClick = onClick
             )
             .padding(start = MLinkSpacing.Small, top = MLinkSpacing.Small, bottom = MLinkSpacing.Small),

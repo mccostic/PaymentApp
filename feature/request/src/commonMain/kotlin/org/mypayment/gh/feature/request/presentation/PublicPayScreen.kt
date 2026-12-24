@@ -1,5 +1,16 @@
 package org.mypayment.gh.feature.request.presentation
 
+import paymentapp.core.designsystem.generated.resources.Res
+import paymentapp.core.designsystem.generated.resources.amount_with_currency
+import paymentapp.core.designsystem.generated.resources.error
+import paymentapp.core.designsystem.generated.resources.paid_via
+import paymentapp.core.designsystem.generated.resources.pay_now
+import paymentapp.core.designsystem.generated.resources.payer_phone_hint
+import paymentapp.core.designsystem.generated.resources.payment_initiated_body
+import paymentapp.core.designsystem.generated.resources.payment_initiated_title
+import paymentapp.core.designsystem.generated.resources.payment_request_title
+import org.jetbrains.compose.resources.stringResource
+import com.mypayment.gh.core.designsystem.asString
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -56,10 +67,10 @@ fun PublicPayScreen(
                         modifier = Modifier.fillMaxWidth().padding(MLinkSpacing.Large),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Text("Payment Initiated!", style = MLinkTypography.Heading1, color = MLinkColors.White)
+                        Text(stringResource(Res.string.payment_initiated_title), style = MLinkTypography.Heading1, color = MLinkColors.White)
                         Spacer(Modifier.height(8.dp))
                         Text(
-                            text = state.successMessage ?: "Your payment has been initiated.",
+                            text = state.successMessage?.asString() ?: stringResource(Res.string.payment_initiated_body),
                             style = MLinkTypography.Body,
                             color = MLinkColors.White.copy(alpha = 0.8f)
                         )
@@ -72,7 +83,7 @@ fun PublicPayScreen(
                         modifier = Modifier.fillMaxWidth().padding(MLinkSpacing.Large),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Text("Payment Request", style = MLinkTypography.Heading1, color = MLinkColors.White)
+                        Text(stringResource(Res.string.payment_request_title), style = MLinkTypography.Heading1, color = MLinkColors.White)
 
                         Spacer(Modifier.height(MLinkSpacing.Medium))
 
@@ -91,7 +102,7 @@ fun PublicPayScreen(
 
                         details.providerName?.let {
                             Spacer(Modifier.height(MLinkSpacing.Small))
-                            Text("via $it", style = MLinkTypography.BodySmall, color = MLinkColors.White.copy(alpha = 0.7f))
+                            Text(stringResource(Res.string.paid_via, it), style = MLinkTypography.BodySmall, color = MLinkColors.White.copy(alpha = 0.7f))
                         }
 
                         Spacer(Modifier.height(MLinkSpacing.XLarge))
@@ -99,7 +110,7 @@ fun PublicPayScreen(
                         MLTextField(
                             value = state.payerPhone,
                             onValueChange = { action(PublicPayIntent.UpdatePayerPhone(it)) },
-                            placeholder = "Your phone number (optional)",
+                            placeholder = stringResource(Res.string.payer_phone_hint),
                             keyboardType = KeyboardType.Phone,
                             imeAction = if (details.payerSetsAmount) ImeAction.Next else ImeAction.Done
                         )
@@ -109,7 +120,7 @@ fun PublicPayScreen(
                             MLTextField(
                                 value = state.amount,
                                 onValueChange = { action(PublicPayIntent.UpdateAmount(it)) },
-                                placeholder = "Amount (${currencySymbol(details.currency)})",
+                                placeholder = stringResource(Res.string.amount_with_currency, currencySymbol(details.currency)),
                                 keyboardType = KeyboardType.Decimal,
                                 imeAction = ImeAction.Done
                             )
@@ -117,13 +128,13 @@ fun PublicPayScreen(
 
                         state.error?.let {
                             Spacer(Modifier.height(MLinkSpacing.Small))
-                            Text(it, style = MLinkTypography.BodySmall, color = MLinkColors.Red500)
+                            Text(it.asString(), style = MLinkTypography.BodySmall, color = MLinkColors.Red500)
                         }
 
                         Spacer(Modifier.height(MLinkSpacing.XLarge))
 
                         MLPrimaryButton(
-                            text = "Pay Now",
+                            text = stringResource(Res.string.pay_now),
                             onClick = { action(PublicPayIntent.InitiatePayment) },
                             enabled = !state.initiating,
                             modifier = Modifier.fillMaxWidth()
@@ -136,9 +147,9 @@ fun PublicPayScreen(
                         modifier = Modifier.fillMaxWidth().padding(MLinkSpacing.Large),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Text("Error", style = MLinkTypography.Heading1, color = MLinkColors.White)
+                        Text(stringResource(Res.string.error), style = MLinkTypography.Heading1, color = MLinkColors.White)
                         Spacer(Modifier.height(8.dp))
-                        Text(state.error, style = MLinkTypography.Body, color = MLinkColors.White.copy(alpha = 0.8f))
+                        Text(state.error.asString(), style = MLinkTypography.Body, color = MLinkColors.White.copy(alpha = 0.8f))
                     }
                 }
 

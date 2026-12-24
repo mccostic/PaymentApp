@@ -1,5 +1,25 @@
 package org.mypayment.gh.feature.account.presentation
 
+import paymentapp.core.designsystem.generated.resources.Res
+import paymentapp.core.designsystem.generated.resources.account_label_optional
+import paymentapp.core.designsystem.generated.resources.add_account
+import paymentapp.core.designsystem.generated.resources.bank
+import paymentapp.core.designsystem.generated.resources.deactivate
+import paymentapp.core.designsystem.generated.resources.deactivate_account_message
+import paymentapp.core.designsystem.generated.resources.deactivate_account_title
+import paymentapp.core.designsystem.generated.resources.default_badge
+import paymentapp.core.designsystem.generated.resources.inactive
+import paymentapp.core.designsystem.generated.resources.mobile_money
+import paymentapp.core.designsystem.generated.resources.no_accounts_subtitle
+import paymentapp.core.designsystem.generated.resources.no_accounts_title
+import paymentapp.core.designsystem.generated.resources.reactivate
+import paymentapp.core.designsystem.generated.resources.reactivate_account_message
+import paymentapp.core.designsystem.generated.resources.reactivate_account_title
+import paymentapp.core.designsystem.generated.resources.request_payment
+import paymentapp.core.designsystem.generated.resources.save_changes
+import paymentapp.core.designsystem.generated.resources.set_as_default
+import org.jetbrains.compose.resources.stringResource
+import com.mypayment.gh.core.designsystem.asString
 import com.mypayment.gh.core.designsystem.MLConfirmDialog
 import com.mypayment.gh.core.designsystem.MLSwipeActionBox
 import androidx.compose.foundation.BorderStroke
@@ -103,7 +123,7 @@ fun AccountsTab(
             ) {
                 Icon(
                     painter = MLinkIcons.Plus(),
-                    contentDescription = "Add account"
+                    contentDescription = stringResource(Res.string.add_account)
                 )
             }
         }
@@ -144,8 +164,8 @@ fun AccountsTab(
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         EmptyStateMessage(
                             icon = MLinkIcons.CreditCard(),
-                            title = "No accounts yet",
-                            subtitle = "Add a bank or mobile money account to get started"
+                            title = stringResource(Res.string.no_accounts_title),
+                            subtitle = stringResource(Res.string.no_accounts_subtitle)
                         )
                     }
                 }
@@ -171,7 +191,7 @@ fun AccountsTab(
                         ) {
                             itemsIndexed(state.accounts, key = { _, account -> account.id }) { index, account ->
                                 MLSwipeActionBox(
-                                    actionLabel = "Deactivate",
+                                    actionLabel = stringResource(Res.string.deactivate),
                                     enabled = account.isActive && state.busyAccountId == null,
                                     onAction = {
                                         viewModel.sendIntent(AccountsIntent.AskToDeactivate(account))
@@ -222,10 +242,13 @@ fun AccountsTab(
 
     state.accountToDeactivate?.let { account ->
         MLConfirmDialog(
-            title = "Deactivate account?",
-            message = "${account.accountLabel ?: account.providerName} •••• ${account.number} " +
-                "will no longer be available to receive money. You can reactivate it here at any time.",
-            confirmText = "Deactivate",
+            title = stringResource(Res.string.deactivate_account_title),
+            message = stringResource(
+                Res.string.deactivate_account_message,
+                account.accountLabel ?: account.providerName,
+                account.number
+            ),
+            confirmText = stringResource(Res.string.deactivate),
             onConfirm = { viewModel.sendIntent(AccountsIntent.ConfirmDeactivate) },
             onDismiss = { viewModel.sendIntent(AccountsIntent.CancelDeactivate) }
         )
@@ -233,10 +256,13 @@ fun AccountsTab(
 
     state.accountToReactivate?.let { account ->
         MLConfirmDialog(
-            title = "Reactivate account?",
-            message = "${account.accountLabel ?: account.providerName} •••• ${account.number} " +
-                "is deactivated. Reactivate it to receive money with it again.",
-            confirmText = "Reactivate",
+            title = stringResource(Res.string.reactivate_account_title),
+            message = stringResource(
+                Res.string.reactivate_account_message,
+                account.accountLabel ?: account.providerName,
+                account.number
+            ),
+            confirmText = stringResource(Res.string.reactivate),
             isDestructive = false,
             onConfirm = { viewModel.sendIntent(AccountsIntent.ConfirmReactivate) },
             onDismiss = { viewModel.sendIntent(AccountsIntent.CancelReactivate) }
@@ -331,18 +357,18 @@ private fun AccountEditSheet(state: AccountsState, action: (AccountsIntent) -> U
             MLTextField(
                 value = state.editLabel,
                 onValueChange = { action(AccountsIntent.UpdateEditLabel(it)) },
-                placeholder = "Account label (optional)"
+                placeholder = stringResource(Res.string.account_label_optional)
             )
 
             MLCheckbox(
                 checked = state.editIsDefault,
                 onCheckedChange = { action(AccountsIntent.ToggleEditDefault(it)) },
-                label = "Set as default account"
+                label = stringResource(Res.string.set_as_default)
             )
 
             if (state.updateError != null) {
                 Text(
-                    text = state.updateError,
+                    text = state.updateError.asString(),
                     style = MLinkTypography.Body,
                     color = MLinkColors.Red600
                 )
@@ -357,7 +383,7 @@ private fun AccountEditSheet(state: AccountsState, action: (AccountsIntent) -> U
             } else {
                 if (state.hasChanges) {
                     MLGreenButton(
-                        text = "Save Changes",
+                        text = stringResource(Res.string.save_changes),
                         onClick = { action(AccountsIntent.SaveAccountChanges) },
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -376,7 +402,7 @@ private fun AccountEditSheet(state: AccountsState, action: (AccountsIntent) -> U
                     shape = MLinkShapes.Large
                 ) {
                     Text(
-                        text = "Request Payment",
+                        text = stringResource(Res.string.request_payment),
                         style = MLinkTypography.Button,
                         color = MLinkColors.Green500
                     )
@@ -444,7 +470,7 @@ private fun AccountRow(account: Account, isBusy: Boolean, onClick: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
-                text = if (isMobileMoney) "Mobile Money" else "Bank",
+                text = if (isMobileMoney) stringResource(Res.string.mobile_money) else stringResource(Res.string.bank),
                 style = MLinkTypography.Caption,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -457,7 +483,7 @@ private fun AccountRow(account: Account, isBusy: Boolean, onClick: () -> Unit) {
                     .padding(horizontal = 6.dp, vertical = 2.dp)
             ) {
                 Text(
-                    text = "Inactive",
+                    text = stringResource(Res.string.inactive),
                     style = MLinkTypography.Caption,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -469,7 +495,7 @@ private fun AccountRow(account: Account, isBusy: Boolean, onClick: () -> Unit) {
                     .background(MLinkColors.Green50, shape = MLinkShapes.Small)
                     .padding(horizontal = 6.dp, vertical = 2.dp)
             ) {
-                Text(text = "Default", style = MLinkTypography.Caption, color = MLinkColors.Green600)
+                Text(text = stringResource(Res.string.default_badge), style = MLinkTypography.Caption, color = MLinkColors.Green600)
             }
             Spacer(modifier = Modifier.width(MLinkSpacing.Small))
         }

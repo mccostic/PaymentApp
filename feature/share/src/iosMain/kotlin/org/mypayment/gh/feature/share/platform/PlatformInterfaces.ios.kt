@@ -14,7 +14,7 @@ import platform.UIKit.UIImageWriteToSavedPhotosAlbum
 import platform.UIKit.UIPasteboard
 
 actual class ClipboardManager {
-    actual fun copyToClipboard(text: String) {
+    actual fun copyToClipboard(text: String, label: String) {
         UIPasteboard.generalPasteboard.string = text
     }
 }

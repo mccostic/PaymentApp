@@ -1,5 +1,15 @@
 package org.mypayment.gh.feature.request.presentation.components
 
+import paymentapp.core.designsystem.generated.resources.Res
+import paymentapp.core.designsystem.generated.resources.choose_receiving_account
+import paymentapp.core.designsystem.generated.resources.collapse
+import paymentapp.core.designsystem.generated.resources.expand
+import paymentapp.core.designsystem.generated.resources.let_payer_enter_amount
+import paymentapp.core.designsystem.generated.resources.purpose_hint
+import paymentapp.core.designsystem.generated.resources.request_details_title
+import paymentapp.core.designsystem.generated.resources.selected
+import paymentapp.core.designsystem.generated.resources.show_more
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -84,7 +94,7 @@ fun PaymentDetailsCard(
 
             // ── Payment request details ───────────────────────────
             Text(
-                text = "Payment request details",
+                text = stringResource(Res.string.request_details_title),
                 style = MLinkTypography.BodyLarge,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface
@@ -95,7 +105,7 @@ fun PaymentDetailsCard(
             MLTextField(
                 value = description,
                 onValueChange = onDescriptionChange,
-                placeholder = "What's this for?",
+                placeholder = stringResource(Res.string.purpose_hint),
                 maxLength = 50
             )
 
@@ -126,7 +136,7 @@ fun PaymentDetailsCard(
             MLCheckbox(
                 checked = allowPayerAmount,
                 onCheckedChange = onTogglePayerAmount,
-                label = "Let payer enter amount"
+                label = stringResource(Res.string.let_payer_enter_amount)
             )
 
             if (error != null) {
@@ -211,7 +221,7 @@ fun PaymentDetailsCard(
                     }
                 } else {
                     Text(
-                        text = "Choose account to receive money",
+                        text = stringResource(Res.string.choose_receiving_account),
                         style = MLinkTypography.BodyMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface,
@@ -220,7 +230,7 @@ fun PaymentDetailsCard(
                 }
                 Icon(
                     painter = if (accountsExpanded) MLinkIcons.ExpandUp() else MLinkIcons.ExpandDown(),
-                    contentDescription = if (accountsExpanded) "Collapse" else "Expand",
+                    contentDescription = if (accountsExpanded) stringResource(Res.string.collapse) else stringResource(Res.string.expand),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(20.dp)
                 )
@@ -244,7 +254,7 @@ fun PaymentDetailsCard(
                     if (accounts.size > MAX_VISIBLE_ACCOUNTS) {
                         Spacer(modifier = Modifier.height(MLinkSpacing.Small))
                         Text(
-                            text = "Show more (${accounts.size - MAX_VISIBLE_ACCOUNTS} more)",
+                            text = stringResource(Res.string.show_more, accounts.size - MAX_VISIBLE_ACCOUNTS),
                             style = MLinkTypography.BodyMedium,
                             color = MLinkColors.Green500,
                             fontWeight = FontWeight.Medium,
@@ -335,7 +345,7 @@ private fun AccountRow(account: Account, selected: Boolean, onClick: () -> Unit)
         if (selected) {
             Icon(
                 painter = MLinkIcons.Check(),
-                contentDescription = "Selected",
+                contentDescription = stringResource(Res.string.selected),
                 tint = MLinkColors.Green500,
                 modifier = Modifier.size(20.dp)
             )

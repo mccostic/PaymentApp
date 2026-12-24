@@ -1,5 +1,11 @@
 package org.mypayment.gh.feature.account.presentation
 
+import paymentapp.core.designsystem.generated.resources.Res
+import paymentapp.core.designsystem.generated.resources.account_added
+import paymentapp.core.designsystem.generated.resources.account_number_too_short
+import paymentapp.core.designsystem.generated.resources.add_account_failed
+import paymentapp.core.designsystem.generated.resources.provider_required
+import com.mypayment.gh.core.designsystem.UiText
 import com.mypayment.gh.core.mvi.MviViewModel
 import com.mypayment.gh.core.mvi.util.AppConstants.TEN
 import com.mypayment.gh.core.network.BusinessException
@@ -71,12 +77,12 @@ class AddAccountViewModel(
         val s = state.value
 
         if (s.selectedProvider == null) {
-            setState { copy(error = "Please select a provider") }
+            setState { copy(error = UiText.of(Res.string.provider_required)) }
             return
         }
 
         if (s.accountNumber.length < TEN) {
-            setState { copy(error = "Account number must be at least 10 digits") }
+            setState { copy(error = UiText.of(Res.string.account_number_too_short)) }
             return
         }
 
@@ -98,7 +104,7 @@ class AddAccountViewModel(
             },
             onSuccess = { account ->
                 setState { copy(loading = false) }
-                postEffect(AddAccountEffect.ShowSuccess("Account added successfully"))
+                postEffect(AddAccountEffect.ShowSuccess(UiText.of(Res.string.account_added)))
                 postEffect(AddAccountEffect.AccountAdded(account))
                 postEffect(AddAccountEffect.NavigateBack)
             }
@@ -106,7 +112,7 @@ class AddAccountViewModel(
     }
 
     override fun onBusinessError(e: BusinessException) {
-        setState { copy(loading = false, error = e.message ?: "Failed to add account") }
-        postEffect(AddAccountEffect.ShowError(e.message ?: "Failed to add account"))
+        setState { copy(loading = false, error = UiText.orElse(e.message, Res.string.add_account_failed)) }
+        postEffect(AddAccountEffect.ShowError(UiText.orElse(e.message, Res.string.add_account_failed)))
     }
 }

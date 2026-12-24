@@ -71,7 +71,8 @@ kotlin {
                 implementation(compose.foundation)
                 implementation(compose.material3)
                 implementation(compose.ui)
-                implementation(compose.components.resources)
+                // api: UiText exposes StringResource to the modules that use it.
+                api(compose.components.resources)
                 implementation(compose.components.uiToolingPreview)
                 implementation(libs.coil.compose)
                 implementation(libs.coil.network.ktor)
