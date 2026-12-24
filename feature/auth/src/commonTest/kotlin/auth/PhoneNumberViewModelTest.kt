@@ -33,6 +33,6 @@ class PhoneNumberViewModelTest {
         assertTrue(effect is PhoneNumberEffect.NavigateToVerification)
         effect as PhoneNumberEffect.NavigateToVerification
 
-        assertEquals("0241234567", effect.phoneNumber)
+        assertEquals("+233241234567", effect.phoneNumber)
     }
 }

@@ -7,7 +7,7 @@ import org.mypayment.gh.feature.verification.domain.VerificationResultDomainMode
 
 class MockVerificationCodeApiImpl : VerificationCodeApi {
 
-    private val existingUsers = mutableSetOf("+31612345678", "0241234567")
+    private val existingUsers = mutableSetOf("+31612345678", "+233241234567")
 
     override suspend fun verifyCode(
         phoneNumber: String,

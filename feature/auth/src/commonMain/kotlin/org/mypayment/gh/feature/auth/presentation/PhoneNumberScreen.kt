@@ -25,6 +25,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.mypayment.gh.core.designsystem.ErrorDialog
+import com.mypayment.gh.core.designsystem.MLSingleSelectBottomSheet
+import com.mypayment.gh.core.designsystem.MLCountryCodeSelector
+import com.mypayment.gh.core.designsystem.FlagBadge
 import com.mypayment.gh.core.designsystem.MLGradientBackground
 import com.mypayment.gh.core.designsystem.MLIconCircle
 import com.mypayment.gh.core.designsystem.MLPrimaryButton
@@ -125,16 +128,19 @@ fun PhoneNumberScreen(
                         focusManager.clearFocus()
                     },
                     imeAction = ImeAction.Done,
-                    placeholder = "Phone number",
+                    placeholder = state.country.example,
                     leadingIcon = {
-                        Icon(
-                            painter = MLinkIcons.Phone(),
-                            contentDescription = "Phone",
-                            tint = MLinkColors.Gray400,
-                            modifier = Modifier.size(20.dp)
+                        MLCountryCodeSelector(
+                            countryCode = state.country.isoCode,
+                            dialCode = state.country.dialCode,
+                            enabled = !state.loading,
+                            onClick = {
+                                focusManager.clearFocus()
+                                action(PhoneNumberIntent.ShowCountryPicker)
+                            }
                         )
                     },
-                    keyboardType = KeyboardType.Number,
+                    keyboardType = KeyboardType.Phone,
                     onWhiteBackground = false,
                     enabled = !state.loading
                 )
@@ -163,6 +169,17 @@ fun PhoneNumberScreen(
                 )
             }
         }
+    }
+
+    if (state.showCountryPicker) {
+        MLSingleSelectBottomSheet(
+            title = "Select country",
+            items = PhoneCountry.entries,
+            selectedId = state.country.id,
+            onItemSelected = { action(PhoneNumberIntent.CountrySelected(it)) },
+            onDismiss = { action(PhoneNumberIntent.HideCountryPicker) },
+            leading = { FlagBadge(countryCode = it.isoCode, size = 32.dp) }
+        )
     }
 
     ErrorDialog(

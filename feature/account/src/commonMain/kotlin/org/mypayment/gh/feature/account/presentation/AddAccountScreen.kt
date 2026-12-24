@@ -34,7 +34,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.mypayment.gh.core.designsystem.MLBottomSheetTextItem
 import com.mypayment.gh.core.designsystem.MLGreenButton
 import com.mypayment.gh.core.designsystem.MLIconCircle
 import com.mypayment.gh.core.designsystem.MLSingleSelectBottomSheet
@@ -183,9 +182,9 @@ fun AddAccountScreen(
         MLSingleSelectBottomSheet(
             title = if (state.accountType == AccountTypeSelection.BANK) "Select Bank" else "Select Mobile Money Provider",
             items = state.providers.map { SelectableProvider(it) },
+            selectedId = state.selectedProvider?.id?.toString(),
             onItemSelected = { provider -> action(AddAccountIntent.SelectProvider(provider.provider)) },
-            onDismiss = { action(AddAccountIntent.HideProviderSheet) },
-            itemContent = { provider -> MLBottomSheetTextItem(text = provider.displayName) }
+            onDismiss = { action(AddAccountIntent.HideProviderSheet) }
         )
     }
 
@@ -196,14 +195,14 @@ fun AddAccountScreen(
                 SelectableAccountType("bank", "Bank Account", AccountTypeSelection.BANK),
                 SelectableAccountType("mobile", "Mobile Money", AccountTypeSelection.MOBILE_MONEY)
             ),
+            selectedId = if (state.accountType == AccountTypeSelection.BANK) "bank" else "mobile",
             onItemSelected = { type ->
                 action(AddAccountIntent.HideAccountTypeSheet)
                 if (state.accountType != type.type) {
                     action(AddAccountIntent.SelectAccountType(type.type))
                 }
             },
-            onDismiss = { action(AddAccountIntent.HideAccountTypeSheet) },
-            itemContent = { type -> MLBottomSheetTextItem(text = type.displayName) }
+            onDismiss = { action(AddAccountIntent.HideAccountTypeSheet) }
         )
     }
 
