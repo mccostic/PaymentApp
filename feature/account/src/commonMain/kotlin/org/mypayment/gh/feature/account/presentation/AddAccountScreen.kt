@@ -160,9 +160,13 @@ fun AddAccountScreen(
             Text(
                 text = when {
                     state.accountType == AccountTypeSelection.NONE -> stringResource(Res.string.where_should_payments_go)
-                    state.selectedProvider == null -> if (isBank) stringResource(
+                    state.selectedProvider == null -> if (isBank) {
+                        stringResource(
                             Res.string.choose_your_bank
-                        ) else stringResource(Res.string.choose_your_momo_provider)
+                        )
+                    } else {
+                        stringResource(Res.string.choose_your_momo_provider)
+                    }
                     else -> stringResource(Res.string.enter_your_account_number)
                 },
                 style = MLinkTypography.Body,
@@ -212,9 +216,13 @@ fun AddAccountScreen(
 
     if (state.showProviderSheet) {
         MLSingleSelectBottomSheet(
-            title = if (state.accountType == AccountTypeSelection.BANK) stringResource(
+            title = if (state.accountType == AccountTypeSelection.BANK) {
+                stringResource(
                     Res.string.select_bank
-                ) else stringResource(Res.string.select_momo_provider),
+                )
+            } else {
+                stringResource(Res.string.select_momo_provider)
+            },
             items = state.providers.map { SelectableProvider(it) },
             selectedId = state.selectedProvider?.id?.toString(),
             onItemSelected = { provider -> action(AddAccountIntent.SelectProvider(provider.provider)) },
@@ -369,9 +377,13 @@ private fun AccountNumberEntryContent(
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = if (accountType == AccountTypeSelection.BANK) stringResource(
+                        text = if (accountType == AccountTypeSelection.BANK) {
+                            stringResource(
                                 Res.string.bank_account
-                            ) else stringResource(Res.string.mobile_money),
+                            )
+                        } else {
+                            stringResource(Res.string.mobile_money)
+                        },
                         style = MLinkTypography.Caption,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -428,9 +440,13 @@ private fun AccountNumberEntryContent(
         MLTextField(
             value = accountNumber,
             onValueChange = onAccountNumberChange,
-            placeholder = if (accountType == AccountTypeSelection.BANK) stringResource(
+            placeholder = if (accountType == AccountTypeSelection.BANK) {
+                stringResource(
                     Res.string.account_number
-                ) else stringResource(Res.string.momo_number),
+                )
+            } else {
+                stringResource(Res.string.momo_number)
+            },
             keyboardType = KeyboardType.Number,
             maxLength = 15,
             enabled = !loading,
