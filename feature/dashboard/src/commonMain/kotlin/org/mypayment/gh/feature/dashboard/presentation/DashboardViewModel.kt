@@ -14,7 +14,6 @@ class DashboardViewModel : MviViewModel<DashboardIntent, DashboardState, Dashboa
         }
     }
 
-    override fun onBusinessError(e: BusinessException) {
-        TODO("Not yet implemented")
-    }
+    // Nothing on the dashboard itself calls the backend.
+    override fun onBusinessError(e: BusinessException) = Unit
 }
