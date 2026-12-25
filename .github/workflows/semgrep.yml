@@ -51,9 +51,10 @@ jobs:
           # Optional: set for Semgrep Cloud dashboard visibility
           SEMGREP_APP_TOKEN: ${{ secrets.SEMGREP_APP_TOKEN }}
 
+      # Set the repository variable CODE_SCANNING_ENABLED to 'true' once code scanning is enabled.
       - name: Upload SARIF to GitHub Security tab
         uses: github/codeql-action/upload-sarif@v4
-        if: always()
+        if: always() && vars.CODE_SCANNING_ENABLED == 'true'
         continue-on-error: true   # requires GitHub Advanced Security; non-fatal if unavailable
         with:
           sarif_file: semgrep.sarif

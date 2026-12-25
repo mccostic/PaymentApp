@@ -57,10 +57,10 @@ jobs:
           path: build/reports/detekt-sarif
           retention-days: 7
 
-      # Fails unless code scanning is enabled for the repository, so it must not stop the build.
+      # Set the repository variable CODE_SCANNING_ENABLED to 'true' once code scanning is enabled.
       - name: Upload Detekt results to GitHub Security tab
         uses: github/codeql-action/upload-sarif@v4
-        if: always()
+        if: always() && vars.CODE_SCANNING_ENABLED == 'true'
         continue-on-error: true
         with:
           sarif_file: build/reports/detekt-sarif
