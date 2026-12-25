@@ -44,9 +44,12 @@ jobs:
             nvd-data-
 
       - name: Run OWASP Dependency Check
-        run: ./gradlew dependencyCheckAggregate --info
+        run: ./gradlew dependencyCheckAggregate --info --no-configuration-cache
         env:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+          # Optional: a free account at https://ossindex.sonatype.org adds its analyzer.
+          OSSINDEX_USERNAME: ${{ secrets.OSSINDEX_USERNAME }}
+          OSSINDEX_TOKEN: ${{ secrets.OSSINDEX_TOKEN }}
         continue-on-error: true
 
       - name: Upload Dependency Check Report
