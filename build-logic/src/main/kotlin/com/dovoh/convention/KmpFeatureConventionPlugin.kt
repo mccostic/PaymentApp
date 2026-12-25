@@ -100,6 +100,8 @@ class KmpFeatureConventionPlugin : Plugin<Project> {
                     implementation(libs.findLibrary("coroutines-test").get())
                     implementation(libs.findLibrary("koin-test").get())
                     implementation(libs.findLibrary("turbine").get())
+                    implementation(libs.findLibrary("ktor-mock").get())
+                    implementation(libs.findLibrary("ktor-content").get())
                 }
             }
         }
