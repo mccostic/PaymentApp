@@ -372,6 +372,12 @@ dependencyCheck {
     suppressionFile = rootProject.file("config/owasp/suppression.xml").absolutePath
     nvd.apiKey = System.getenv("NVD_API_KEY") ?: ""
     analyzers.assemblyEnabled = false
+    // Only what ships in the app. Build and test tools (netty, gRPC, protobuf, lint, JaCoCo) are not
+    // part of it. iOS dependencies cannot be resolved as JARs, so they are not scanned either.
+    scanConfigurations = listOf("releaseRuntimeClasspath", "androidRuntimeClasspath")
+    // Gradle already gives each dependency's coordinates. Looking jars up by hash as well matched
+    // some Android classes.jar files to unrelated server products.
+    analyzers.centralEnabled = false
     // Sonatype OSS Index refuses anonymous requests, and each refusal fails the whole analysis.
     // It runs only when a (free) account is configured; the NVD analysis runs either way.
     val ossIndexUser = System.getenv("OSSINDEX_USERNAME").orEmpty()
