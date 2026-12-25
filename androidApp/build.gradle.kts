@@ -1,3 +1,4 @@
+import com.google.gms.googleservices.GoogleServicesPlugin
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import java.util.Properties
 
@@ -6,6 +7,12 @@ plugins {
     alias(libs.plugins.kotlinAndroid)
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
+    alias(libs.plugins.googleServices)
+}
+
+googleServices {
+    // Keep building, with a warning, until google-services.json has been added.
+    missingGoogleServicesStrategy = GoogleServicesPlugin.MissingGoogleServicesStrategy.WARN
 }
 
 kotlin {
@@ -83,6 +90,9 @@ dependencies {
     implementation(libs.koin.core)
     implementation(libs.coil.compose)
     implementation(libs.coil.network.ktor)
+
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.analytics)
 
     debugImplementation(compose.uiTooling)
 }
