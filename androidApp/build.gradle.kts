@@ -85,6 +85,10 @@ android {
 }
 
 dependencies {
+    constraints {
+        // Firebase Analytics asks for 31.1, which has known vulnerabilities (CVE-2026-102554 among them).
+        implementation(libs.guava)
+    }
     implementation(project(":composeApp"))
 
     implementation(compose.runtime)

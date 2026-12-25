@@ -1,4 +1,5 @@
 [versions]
+guava = "33.8.0-android"
 mockk = "1.14.6"
 google-services = "4.6.0"
 firebase-bom = "35.3.0"
@@ -41,6 +42,7 @@ owaspDepCheck = "12.1.0"
 
 
 [libraries]
+guava = { module = "com.google.guava:guava", version.ref = "guava" }
 ktor-mock = { module = "io.ktor:ktor-client-mock", version.ref = "ktor" }
 mockk = { module = "io.mockk:mockk", version.ref = "mockk" }
 firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebase-bom" }

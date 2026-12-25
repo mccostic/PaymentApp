@@ -19,4 +19,22 @@
             <vulnerabilityName regex="true">.*</vulnerabilityName>
         </suppress>
     -->
+
+    <suppress>
+        <notes>False positive: this CVE is about Kotlin's build cache, a build-time component. These are
+            the runtime libraries packaged in the app. Upgrading Kotlin to 2.4.20 fixes the build side.</notes>
+        <packageUrl regex="true">^pkg:maven/org\.jetbrains\.kotlin/kotlin\-(stdlib|reflect).*@.*$</packageUrl>
+        <cve>CVE-2026-53914</cve>
+    </suppress>
+    <suppress>
+        <notes>False positive: "JetBrains Runtime" is a Java runtime, not these AndroidX and Compose
+            libraries with "runtime" in their names.</notes>
+        <packageUrl regex="true">^pkg:maven/org\.jetbrains\.(compose|androidx)\..*runtime.*@.*$</packageUrl>
+        <cpe>cpe:/a:jetbrains:runtime</cpe>
+    </suppress>
+    <suppress>
+        <notes>False positive: matched to the "Tasks" to-do app, not Google's Play services Tasks API.</notes>
+        <packageUrl regex="true">^pkg:maven/org\.jetbrains\.kotlinx/kotlinx\-coroutines\-play\-services@.*$</packageUrl>
+        <cpe>cpe:/a:tasks:tasks</cpe>
+    </suppress>
 </suppressions>
