@@ -1,18 +1,5 @@
 package org.mypayment.gh.feature.verification.presentation
 
-import paymentapp.core.designsystem.generated.resources.Res
-import paymentapp.core.designsystem.generated.resources.attempts_remaining
-import paymentapp.core.designsystem.generated.resources.enter_verification_code
-import paymentapp.core.designsystem.generated.resources.invalid_credentials
-import paymentapp.core.designsystem.generated.resources.new_code_sent_successfully
-import paymentapp.core.designsystem.generated.resources.phone
-import paymentapp.core.designsystem.generated.resources.resend_code
-import paymentapp.core.designsystem.generated.resources.sending
-import paymentapp.core.designsystem.generated.resources.sent_to
-import paymentapp.core.designsystem.generated.resources.sorry
-import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.resources.pluralStringResource
-import com.mypayment.gh.core.designsystem.asString
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -24,6 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -35,7 +23,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.mypayment.gh.core.designsystem.ErrorDialog
-import androidx.compose.material3.MaterialTheme
+import com.mypayment.gh.core.designsystem.ErrorDialogHost
 import com.mypayment.gh.core.designsystem.MLGradientBackground
 import com.mypayment.gh.core.designsystem.MLIconCircle
 import com.mypayment.gh.core.designsystem.MLOtpInput
@@ -44,10 +32,22 @@ import com.mypayment.gh.core.designsystem.MLinkColors
 import com.mypayment.gh.core.designsystem.MLinkIcons
 import com.mypayment.gh.core.designsystem.MLinkSpacing
 import com.mypayment.gh.core.designsystem.MLinkTypography
+import com.mypayment.gh.core.designsystem.asString
 import com.mypayment.gh.core.mvi.CommonEffect
-import kotlinx.coroutines.flow.Flow
-import com.mypayment.gh.core.designsystem.ErrorDialogHost
 import com.mypayment.gh.core.mvi.toUserMessage
+import kotlinx.coroutines.flow.Flow
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+import paymentapp.core.designsystem.generated.resources.Res
+import paymentapp.core.designsystem.generated.resources.attempts_remaining
+import paymentapp.core.designsystem.generated.resources.enter_verification_code
+import paymentapp.core.designsystem.generated.resources.invalid_credentials
+import paymentapp.core.designsystem.generated.resources.new_code_sent_successfully
+import paymentapp.core.designsystem.generated.resources.phone
+import paymentapp.core.designsystem.generated.resources.resend_code
+import paymentapp.core.designsystem.generated.resources.sending
+import paymentapp.core.designsystem.generated.resources.sent_to
+import paymentapp.core.designsystem.generated.resources.sorry
 
 /**
  * Verification Screen integrated with ViewModel
@@ -169,8 +169,10 @@ fun VerificationScreen(
                         )
                         if (state.attemptsRemaining != null) {
                             Text(
-                                text = pluralStringResource(Res.plurals.attempts_remaining,
-                                    state.attemptsRemaining, state.attemptsRemaining
+                                text = pluralStringResource(
+                                    Res.plurals.attempts_remaining,
+                                    state.attemptsRemaining,
+                                    state.attemptsRemaining
                                 ),
                                 style = MLinkTypography.Caption,
                                 color = MLinkColors.Red500,

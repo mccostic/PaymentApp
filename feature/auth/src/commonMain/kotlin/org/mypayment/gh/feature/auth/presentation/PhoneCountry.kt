@@ -1,13 +1,13 @@
 package org.mypayment.gh.feature.auth.presentation
 
+import androidx.compose.runtime.Composable
+import com.mypayment.gh.core.designsystem.SelectableItem
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 import paymentapp.core.designsystem.generated.resources.Res
 import paymentapp.core.designsystem.generated.resources.country_canada
 import paymentapp.core.designsystem.generated.resources.country_ghana
 import paymentapp.core.designsystem.generated.resources.country_netherlands
-import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.resources.StringResource
-import androidx.compose.runtime.Composable
-import com.mypayment.gh.core.designsystem.SelectableItem
 
 /**
  * Countries whose phone numbers can be used to sign in.

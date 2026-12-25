@@ -38,8 +38,11 @@ class MockPaymentRequestRepository : PaymentRequestRepository {
     override suspend fun getPaymentRequest(id: String): ApiResult<PaymentRequest> {
         delay(500)
         val request = paymentRequests[id]
-        return if (request != null) ApiResult.Success(request)
-        else ApiResult.Error(AppException.NotFound())
+        return if (request != null) {
+            ApiResult.Success(request)
+        } else {
+            ApiResult.Error(AppException.NotFound())
+        }
     }
 
     override suspend fun createPaymentRequest(

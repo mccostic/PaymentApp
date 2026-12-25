@@ -1,13 +1,5 @@
 package org.mypayment.gh.feature.verification.presentation
 
-import paymentapp.core.designsystem.generated.resources.Res
-import paymentapp.core.designsystem.generated.resources.complete_profile_subtitle
-import paymentapp.core.designsystem.generated.resources.complete_profile_title
-import paymentapp.core.designsystem.generated.resources.create_account
-import paymentapp.core.designsystem.generated.resources.first_name
-import paymentapp.core.designsystem.generated.resources.last_name
-import org.jetbrains.compose.resources.stringResource
-import com.mypayment.gh.core.designsystem.asString
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -27,16 +19,24 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.mypayment.gh.core.designsystem.ErrorDialogHost
 import com.mypayment.gh.core.designsystem.MLGradientBackground
 import com.mypayment.gh.core.designsystem.MLPrimaryButton
 import com.mypayment.gh.core.designsystem.MLTextField
 import com.mypayment.gh.core.designsystem.MLinkColors
 import com.mypayment.gh.core.designsystem.MLinkSpacing
 import com.mypayment.gh.core.designsystem.MLinkTypography
+import com.mypayment.gh.core.designsystem.asString
 import com.mypayment.gh.core.mvi.CommonEffect
-import kotlinx.coroutines.flow.Flow
-import com.mypayment.gh.core.designsystem.ErrorDialogHost
 import com.mypayment.gh.core.mvi.toUserMessage
+import kotlinx.coroutines.flow.Flow
+import org.jetbrains.compose.resources.stringResource
+import paymentapp.core.designsystem.generated.resources.Res
+import paymentapp.core.designsystem.generated.resources.complete_profile_subtitle
+import paymentapp.core.designsystem.generated.resources.complete_profile_title
+import paymentapp.core.designsystem.generated.resources.create_account
+import paymentapp.core.designsystem.generated.resources.first_name
+import paymentapp.core.designsystem.generated.resources.last_name
 
 @Composable
 fun CompleteSignupScreen(

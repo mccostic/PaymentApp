@@ -1,11 +1,5 @@
 package org.mypayment.gh.feature.share.presentation
 
-import paymentapp.core.designsystem.generated.resources.Res
-import paymentapp.core.designsystem.generated.resources.payment_link
-import paymentapp.core.designsystem.generated.resources.qr_save_failed
-import paymentapp.core.designsystem.generated.resources.qr_saved
-import paymentapp.core.designsystem.generated.resources.qr_share_title
-import org.jetbrains.compose.resources.getString
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -17,9 +11,15 @@ import androidx.compose.ui.Modifier
 import com.mypayment.gh.core.mvi.CommonEffect
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
 import org.mypayment.gh.feature.share.platform.ClipboardManager
 import org.mypayment.gh.feature.share.platform.FileManager
 import org.mypayment.gh.feature.share.platform.ShareManager
+import paymentapp.core.designsystem.generated.resources.Res
+import paymentapp.core.designsystem.generated.resources.payment_link
+import paymentapp.core.designsystem.generated.resources.qr_save_failed
+import paymentapp.core.designsystem.generated.resources.qr_saved
+import paymentapp.core.designsystem.generated.resources.qr_share_title
 import kotlin.time.Clock
 
 @Composable

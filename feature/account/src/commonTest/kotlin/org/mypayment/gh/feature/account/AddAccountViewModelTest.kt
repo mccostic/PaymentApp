@@ -1,11 +1,7 @@
 package org.mypayment.gh.feature.account
 
-import com.mypayment.gh.core.designsystem.UiText
-import paymentapp.core.designsystem.generated.resources.Res
-import paymentapp.core.designsystem.generated.resources.account_added
-import paymentapp.core.designsystem.generated.resources.account_number_too_short
-import paymentapp.core.designsystem.generated.resources.provider_required
 import app.cash.turbine.test
+import com.mypayment.gh.core.designsystem.UiText
 import kotlinx.coroutines.test.runTest
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
@@ -21,6 +17,10 @@ import org.mypayment.gh.feature.account.presentation.AccountTypeSelection
 import org.mypayment.gh.feature.account.presentation.AddAccountEffect
 import org.mypayment.gh.feature.account.presentation.AddAccountIntent
 import org.mypayment.gh.feature.account.presentation.AddAccountViewModel
+import paymentapp.core.designsystem.generated.resources.Res
+import paymentapp.core.designsystem.generated.resources.account_added
+import paymentapp.core.designsystem.generated.resources.account_number_too_short
+import paymentapp.core.designsystem.generated.resources.provider_required
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test

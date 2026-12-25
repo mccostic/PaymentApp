@@ -1,16 +1,5 @@
 package org.mypayment.gh.feature.request.presentation
 
-import paymentapp.core.designsystem.generated.resources.Res
-import paymentapp.core.designsystem.generated.resources.amount_with_currency
-import paymentapp.core.designsystem.generated.resources.error
-import paymentapp.core.designsystem.generated.resources.paid_via
-import paymentapp.core.designsystem.generated.resources.pay_now
-import paymentapp.core.designsystem.generated.resources.payer_phone_hint
-import paymentapp.core.designsystem.generated.resources.payment_initiated_body
-import paymentapp.core.designsystem.generated.resources.payment_initiated_title
-import paymentapp.core.designsystem.generated.resources.payment_request_title
-import org.jetbrains.compose.resources.stringResource
-import com.mypayment.gh.core.designsystem.asString
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -27,17 +16,28 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.mypayment.gh.core.designsystem.ErrorDialogHost
 import com.mypayment.gh.core.designsystem.MLGradientBackground
 import com.mypayment.gh.core.designsystem.MLPrimaryButton
-import com.mypayment.gh.core.designsystem.util.currencySymbol
 import com.mypayment.gh.core.designsystem.MLTextField
 import com.mypayment.gh.core.designsystem.MLinkColors
 import com.mypayment.gh.core.designsystem.MLinkSpacing
 import com.mypayment.gh.core.designsystem.MLinkTypography
+import com.mypayment.gh.core.designsystem.asString
+import com.mypayment.gh.core.designsystem.util.currencySymbol
 import com.mypayment.gh.core.mvi.CommonEffect
-import kotlinx.coroutines.flow.Flow
-import com.mypayment.gh.core.designsystem.ErrorDialogHost
 import com.mypayment.gh.core.mvi.toUserMessage
+import kotlinx.coroutines.flow.Flow
+import org.jetbrains.compose.resources.stringResource
+import paymentapp.core.designsystem.generated.resources.Res
+import paymentapp.core.designsystem.generated.resources.amount_with_currency
+import paymentapp.core.designsystem.generated.resources.error
+import paymentapp.core.designsystem.generated.resources.paid_via
+import paymentapp.core.designsystem.generated.resources.pay_now
+import paymentapp.core.designsystem.generated.resources.payer_phone_hint
+import paymentapp.core.designsystem.generated.resources.payment_initiated_body
+import paymentapp.core.designsystem.generated.resources.payment_initiated_title
+import paymentapp.core.designsystem.generated.resources.payment_request_title
 
 @Composable
 fun PublicPayScreen(
@@ -102,7 +102,11 @@ fun PublicPayScreen(
 
                         details.providerName?.let {
                             Spacer(Modifier.height(MLinkSpacing.Small))
-                            Text(stringResource(Res.string.paid_via, it), style = MLinkTypography.BodySmall, color = MLinkColors.White.copy(alpha = 0.7f))
+                            Text(
+                                stringResource(Res.string.paid_via, it),
+                                style = MLinkTypography.BodySmall,
+                                color = MLinkColors.White.copy(alpha = 0.7f)
+                            )
                         }
 
                         Spacer(Modifier.height(MLinkSpacing.XLarge))

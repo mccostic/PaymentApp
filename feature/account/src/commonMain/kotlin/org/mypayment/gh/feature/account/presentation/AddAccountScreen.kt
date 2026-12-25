@@ -1,36 +1,5 @@
 package org.mypayment.gh.feature.account.presentation
 
-import org.jetbrains.compose.resources.StringResource
-
-import paymentapp.core.designsystem.generated.resources.Res
-import paymentapp.core.designsystem.generated.resources.account
-import paymentapp.core.designsystem.generated.resources.account_number
-import paymentapp.core.designsystem.generated.resources.add_account
-import paymentapp.core.designsystem.generated.resources.add_account_title
-import paymentapp.core.designsystem.generated.resources.adding
-import paymentapp.core.designsystem.generated.resources.back
-import paymentapp.core.designsystem.generated.resources.bank_account
-import paymentapp.core.designsystem.generated.resources.bank_number_hint
-import paymentapp.core.designsystem.generated.resources.change
-import paymentapp.core.designsystem.generated.resources.change_account_type
-import paymentapp.core.designsystem.generated.resources.choose_account_type
-import paymentapp.core.designsystem.generated.resources.choose_your_bank
-import paymentapp.core.designsystem.generated.resources.choose_your_momo_provider
-import paymentapp.core.designsystem.generated.resources.enter_account_details
-import paymentapp.core.designsystem.generated.resources.enter_your_account_number
-import paymentapp.core.designsystem.generated.resources.link_bank_account
-import paymentapp.core.designsystem.generated.resources.link_momo_wallet
-import paymentapp.core.designsystem.generated.resources.mobile_money
-import paymentapp.core.designsystem.generated.resources.momo_number
-import paymentapp.core.designsystem.generated.resources.momo_number_hint
-import paymentapp.core.designsystem.generated.resources.select_a_provider
-import paymentapp.core.designsystem.generated.resources.select_bank
-import paymentapp.core.designsystem.generated.resources.select_momo_provider
-import paymentapp.core.designsystem.generated.resources.select_provider_title
-import paymentapp.core.designsystem.generated.resources.want_to_change_type
-import paymentapp.core.designsystem.generated.resources.where_should_payments_go
-import org.jetbrains.compose.resources.stringResource
-import com.mypayment.gh.core.designsystem.asString
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -65,6 +34,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.mypayment.gh.core.designsystem.ErrorDialogHost
 import com.mypayment.gh.core.designsystem.MLGreenButton
 import com.mypayment.gh.core.designsystem.MLIconCircle
 import com.mypayment.gh.core.designsystem.MLSingleSelectBottomSheet
@@ -75,11 +45,40 @@ import com.mypayment.gh.core.designsystem.MLinkShapes
 import com.mypayment.gh.core.designsystem.MLinkSpacing
 import com.mypayment.gh.core.designsystem.MLinkTypography
 import com.mypayment.gh.core.designsystem.SelectableItem
+import com.mypayment.gh.core.designsystem.asString
 import com.mypayment.gh.core.mvi.CommonEffect
-import kotlinx.coroutines.flow.Flow
-import org.mypayment.gh.feature.account.domain.model.Provider
-import com.mypayment.gh.core.designsystem.ErrorDialogHost
 import com.mypayment.gh.core.mvi.toUserMessage
+import kotlinx.coroutines.flow.Flow
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
+import org.mypayment.gh.feature.account.domain.model.Provider
+import paymentapp.core.designsystem.generated.resources.Res
+import paymentapp.core.designsystem.generated.resources.account
+import paymentapp.core.designsystem.generated.resources.account_number
+import paymentapp.core.designsystem.generated.resources.add_account
+import paymentapp.core.designsystem.generated.resources.add_account_title
+import paymentapp.core.designsystem.generated.resources.adding
+import paymentapp.core.designsystem.generated.resources.back
+import paymentapp.core.designsystem.generated.resources.bank_account
+import paymentapp.core.designsystem.generated.resources.bank_number_hint
+import paymentapp.core.designsystem.generated.resources.change
+import paymentapp.core.designsystem.generated.resources.change_account_type
+import paymentapp.core.designsystem.generated.resources.choose_account_type
+import paymentapp.core.designsystem.generated.resources.choose_your_bank
+import paymentapp.core.designsystem.generated.resources.choose_your_momo_provider
+import paymentapp.core.designsystem.generated.resources.enter_account_details
+import paymentapp.core.designsystem.generated.resources.enter_your_account_number
+import paymentapp.core.designsystem.generated.resources.link_bank_account
+import paymentapp.core.designsystem.generated.resources.link_momo_wallet
+import paymentapp.core.designsystem.generated.resources.mobile_money
+import paymentapp.core.designsystem.generated.resources.momo_number
+import paymentapp.core.designsystem.generated.resources.momo_number_hint
+import paymentapp.core.designsystem.generated.resources.select_a_provider
+import paymentapp.core.designsystem.generated.resources.select_bank
+import paymentapp.core.designsystem.generated.resources.select_momo_provider
+import paymentapp.core.designsystem.generated.resources.select_provider_title
+import paymentapp.core.designsystem.generated.resources.want_to_change_type
+import paymentapp.core.designsystem.generated.resources.where_should_payments_go
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -161,7 +160,9 @@ fun AddAccountScreen(
             Text(
                 text = when {
                     state.accountType == AccountTypeSelection.NONE -> stringResource(Res.string.where_should_payments_go)
-                    state.selectedProvider == null -> if (isBank) stringResource(Res.string.choose_your_bank) else stringResource(Res.string.choose_your_momo_provider)
+                    state.selectedProvider == null -> if (isBank) stringResource(
+                            Res.string.choose_your_bank
+                        ) else stringResource(Res.string.choose_your_momo_provider)
                     else -> stringResource(Res.string.enter_your_account_number)
                 },
                 style = MLinkTypography.Body,
@@ -211,7 +212,9 @@ fun AddAccountScreen(
 
     if (state.showProviderSheet) {
         MLSingleSelectBottomSheet(
-            title = if (state.accountType == AccountTypeSelection.BANK) stringResource(Res.string.select_bank) else stringResource(Res.string.select_momo_provider),
+            title = if (state.accountType == AccountTypeSelection.BANK) stringResource(
+                    Res.string.select_bank
+                ) else stringResource(Res.string.select_momo_provider),
             items = state.providers.map { SelectableProvider(it) },
             selectedId = state.selectedProvider?.id?.toString(),
             onItemSelected = { provider -> action(AddAccountIntent.SelectProvider(provider.provider)) },
@@ -252,7 +255,12 @@ private fun AccountTypeSelectionContent(
         AccountTypeCard(
             label = stringResource(Res.string.bank_account),
             description = stringResource(Res.string.link_bank_account),
-            icon = { Icon(painter = MLinkIcons.CreditCard(), contentDescription = null, tint = MLinkColors.Green500, modifier = Modifier.size(28.dp)) },
+            icon = { Icon(
+                painter = MLinkIcons.CreditCard(),
+                contentDescription = null,
+                tint = MLinkColors.Green500,
+                modifier = Modifier.size(28.dp)
+            ) },
             iconBg = MLinkColors.Green50,
             onClick = onSelectBank
         )
@@ -361,7 +369,9 @@ private fun AccountNumberEntryContent(
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = if (accountType == AccountTypeSelection.BANK) stringResource(Res.string.bank_account) else stringResource(Res.string.mobile_money),
+                        text = if (accountType == AccountTypeSelection.BANK) stringResource(
+                                Res.string.bank_account
+                            ) else stringResource(Res.string.mobile_money),
                         style = MLinkTypography.Caption,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -418,7 +428,9 @@ private fun AccountNumberEntryContent(
         MLTextField(
             value = accountNumber,
             onValueChange = onAccountNumberChange,
-            placeholder = if (accountType == AccountTypeSelection.BANK) stringResource(Res.string.account_number) else stringResource(Res.string.momo_number),
+            placeholder = if (accountType == AccountTypeSelection.BANK) stringResource(
+                    Res.string.account_number
+                ) else stringResource(Res.string.momo_number),
             keyboardType = KeyboardType.Number,
             maxLength = 15,
             enabled = !loading,
@@ -464,6 +476,7 @@ private fun AccountNumberEntryContent(
 
 private data class SelectableProvider(val provider: Provider) : SelectableItem {
     override val id: String get() = provider.id.toString()
+
     @Composable
     override fun displayName(): String = provider.name
 }

@@ -1,14 +1,14 @@
 package org.mypayment.gh.feature.verification.presentation
 
-import paymentapp.core.designsystem.generated.resources.Res
-import paymentapp.core.designsystem.generated.resources.first_name_required
-import paymentapp.core.designsystem.generated.resources.last_name_required
-import paymentapp.core.designsystem.generated.resources.signup_failed
 import com.mypayment.gh.core.designsystem.UiText
 import com.mypayment.gh.core.mvi.MviViewModel
 import com.mypayment.gh.core.network.BusinessException
 import com.mypayment.gh.core.network.UserStore
 import org.mypayment.gh.feature.verification.domain.CompleteSignupUseCase
+import paymentapp.core.designsystem.generated.resources.Res
+import paymentapp.core.designsystem.generated.resources.first_name_required
+import paymentapp.core.designsystem.generated.resources.last_name_required
+import paymentapp.core.designsystem.generated.resources.signup_failed
 
 class CompleteSignupViewModel(
     private val completeSignupUseCase: CompleteSignupUseCase,

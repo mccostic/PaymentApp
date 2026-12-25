@@ -1,6 +1,5 @@
 package org.mypayment.gh.feature.profile.presentation
 
-import com.mypayment.gh.core.designsystem.ThemePreference
 import com.mypayment.gh.core.designsystem.ThemeStore
 import com.mypayment.gh.core.mvi.MviViewModel
 import com.mypayment.gh.core.network.BusinessException

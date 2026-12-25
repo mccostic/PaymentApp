@@ -1,14 +1,5 @@
 package org.mypayment.gh.feature.verification.presentation
 
-import paymentapp.core.designsystem.generated.resources.Res
-import paymentapp.core.designsystem.generated.resources.code_expired
-import paymentapp.core.designsystem.generated.resources.enter_six_digit_code
-import paymentapp.core.designsystem.generated.resources.invalid_code
-import paymentapp.core.designsystem.generated.resources.new_code_sent
-import paymentapp.core.designsystem.generated.resources.service_unavailable
-import paymentapp.core.designsystem.generated.resources.too_many_attempts
-import paymentapp.core.designsystem.generated.resources.too_many_requests
-import paymentapp.core.designsystem.generated.resources.verification_failed
 import com.mypayment.gh.core.designsystem.UiText
 import com.mypayment.gh.core.mvi.MviViewModel
 import com.mypayment.gh.core.mvi.util.AppConstants.SIX
@@ -18,6 +9,15 @@ import org.mypayment.gh.feature.auth.domain.SendVerificationCodeUseCase
 import org.mypayment.gh.feature.verification.domain.VerificationException
 import org.mypayment.gh.feature.verification.domain.VerificationFlow
 import org.mypayment.gh.feature.verification.domain.VerifyCodeUseCase
+import paymentapp.core.designsystem.generated.resources.Res
+import paymentapp.core.designsystem.generated.resources.code_expired
+import paymentapp.core.designsystem.generated.resources.enter_six_digit_code
+import paymentapp.core.designsystem.generated.resources.invalid_code
+import paymentapp.core.designsystem.generated.resources.new_code_sent
+import paymentapp.core.designsystem.generated.resources.service_unavailable
+import paymentapp.core.designsystem.generated.resources.too_many_attempts
+import paymentapp.core.designsystem.generated.resources.too_many_requests
+import paymentapp.core.designsystem.generated.resources.verification_failed
 
 class VerificationViewModel(
     private val verifyCode: VerifyCodeUseCase,

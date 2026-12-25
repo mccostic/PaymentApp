@@ -1,11 +1,5 @@
 package org.mypayment.gh.feature.dashboard.presentation
 
-import paymentapp.core.designsystem.generated.resources.Res
-import paymentapp.core.designsystem.generated.resources.tab_accounts
-import paymentapp.core.designsystem.generated.resources.tab_history
-import paymentapp.core.designsystem.generated.resources.tab_profile
-import paymentapp.core.designsystem.generated.resources.tab_request
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -13,12 +7,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -36,11 +30,17 @@ import com.mypayment.gh.core.designsystem.MLinkColors
 import com.mypayment.gh.core.designsystem.MLinkIcons
 import com.mypayment.gh.core.designsystem.MLinkSpacing
 import com.mypayment.gh.core.designsystem.MLinkTypography
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.mypayment.gh.feature.account.presentation.AccountsTab
 import org.mypayment.gh.feature.history.presentation.HistoryTab
 import org.mypayment.gh.feature.profile.presentation.ProfileTab
 import org.mypayment.gh.feature.request.presentation.CreateRequestTab
+import paymentapp.core.designsystem.generated.resources.Res
+import paymentapp.core.designsystem.generated.resources.tab_accounts
+import paymentapp.core.designsystem.generated.resources.tab_history
+import paymentapp.core.designsystem.generated.resources.tab_profile
+import paymentapp.core.designsystem.generated.resources.tab_request
 
 @Composable
 fun DashboardScreen(

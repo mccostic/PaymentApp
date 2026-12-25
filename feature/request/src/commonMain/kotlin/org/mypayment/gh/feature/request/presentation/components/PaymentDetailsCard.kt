@@ -1,15 +1,5 @@
 package org.mypayment.gh.feature.request.presentation.components
 
-import paymentapp.core.designsystem.generated.resources.Res
-import paymentapp.core.designsystem.generated.resources.choose_receiving_account
-import paymentapp.core.designsystem.generated.resources.collapse
-import paymentapp.core.designsystem.generated.resources.expand
-import paymentapp.core.designsystem.generated.resources.let_payer_enter_amount
-import paymentapp.core.designsystem.generated.resources.purpose_hint
-import paymentapp.core.designsystem.generated.resources.request_details_title
-import paymentapp.core.designsystem.generated.resources.selected
-import paymentapp.core.designsystem.generated.resources.show_more
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -26,7 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -45,6 +34,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.mypayment.gh.core.designsystem.FlagBadge
 import com.mypayment.gh.core.designsystem.MLCard
 import com.mypayment.gh.core.designsystem.MLCheckbox
 import com.mypayment.gh.core.designsystem.MLHorizontalDivider
@@ -54,10 +44,19 @@ import com.mypayment.gh.core.designsystem.MLinkIcons
 import com.mypayment.gh.core.designsystem.MLinkShapes
 import com.mypayment.gh.core.designsystem.MLinkSpacing
 import com.mypayment.gh.core.designsystem.MLinkTypography
-import com.mypayment.gh.core.designsystem.FlagBadge
 import com.mypayment.gh.core.designsystem.util.currencySymbol
+import org.jetbrains.compose.resources.stringResource
 import org.mypayment.gh.feature.account.domain.model.Account
 import org.mypayment.gh.feature.account.domain.model.AccountType
+import paymentapp.core.designsystem.generated.resources.Res
+import paymentapp.core.designsystem.generated.resources.choose_receiving_account
+import paymentapp.core.designsystem.generated.resources.collapse
+import paymentapp.core.designsystem.generated.resources.expand
+import paymentapp.core.designsystem.generated.resources.let_payer_enter_amount
+import paymentapp.core.designsystem.generated.resources.purpose_hint
+import paymentapp.core.designsystem.generated.resources.request_details_title
+import paymentapp.core.designsystem.generated.resources.selected
+import paymentapp.core.designsystem.generated.resources.show_more
 
 private const val MAX_VISIBLE_ACCOUNTS = 10
 
@@ -91,7 +90,6 @@ fun PaymentDetailsCard(
         ) { focusManager.clearFocus() }
     ) {
         Column(modifier = Modifier.padding(MLinkSpacing.Medium)) {
-
             // ── Payment request details ───────────────────────────
             Text(
                 text = stringResource(Res.string.request_details_title),
@@ -122,10 +120,11 @@ fun PaymentDetailsCard(
                         it.currencySymbol.takeIf { s -> s.isNotBlank() } ?: currencySymbol(it.currency)
                     } ?: "—",
                             style = MLinkTypography.BodyLarge,
-                            color = if (selectedAccount?.currency.isNullOrBlank())
+                            color = if (selectedAccount?.currency.isNullOrBlank()) {
                                 MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
-                            else
+                            } else {
                                 MaterialTheme.colorScheme.onSurfaceVariant
+                            }
                         )
                     }
                 )

@@ -1,5 +1,10 @@
 package org.mypayment.gh.feature.share.presentation
 
+import com.mypayment.gh.core.designsystem.UiText
+import com.mypayment.gh.core.mvi.MviViewModel
+import com.mypayment.gh.core.network.BusinessException
+import org.mypayment.gh.feature.share.domain.usecase.GenerateQRCodeUseCase
+import org.mypayment.gh.feature.share.util.QRCodeBitmapProvider
 import paymentapp.core.designsystem.generated.resources.Res
 import paymentapp.core.designsystem.generated.resources.error_generic
 import paymentapp.core.designsystem.generated.resources.link_copied
@@ -8,11 +13,6 @@ import paymentapp.core.designsystem.generated.resources.qr_saved
 import paymentapp.core.designsystem.generated.resources.qr_unavailable
 import paymentapp.core.designsystem.generated.resources.share_failed
 import paymentapp.core.designsystem.generated.resources.share_message
-import com.mypayment.gh.core.designsystem.UiText
-import com.mypayment.gh.core.mvi.MviViewModel
-import com.mypayment.gh.core.network.BusinessException
-import org.mypayment.gh.feature.share.domain.usecase.GenerateQRCodeUseCase
-import org.mypayment.gh.feature.share.util.QRCodeBitmapProvider
 
 class SharePaymentViewModel(
     private val generateQRCodeUseCase: GenerateQRCodeUseCase,
@@ -42,13 +42,15 @@ class SharePaymentViewModel(
         }
     }
 
-    private fun initialize(id: String?, amount: String?,
+    private fun initialize(
+        id: String?,
+        amount: String?,
                             allowPayerAmount: Boolean?,
                             description: String?,
                             accountId: Long?,
                             paymentLink: String?,
-                           currency: String?) {
-
+                           currency: String?
+    ) {
         setState {
             copy(
                 paymentRequestId = id.orEmpty(),

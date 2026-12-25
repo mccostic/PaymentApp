@@ -1,5 +1,6 @@
 package org.mypayment.gh.feature.account.data
 
+import com.mypayment.gh.core.designsystem.util.currencySymbol
 import com.mypayment.gh.core.network.ApiResult
 import com.mypayment.gh.core.network.model.PaginatedResult
 import com.mypayment.gh.core.network.model.defaultPagination
@@ -19,7 +20,6 @@ import org.mypayment.gh.feature.account.data.model.AccountsResponse
 import org.mypayment.gh.feature.account.data.model.AddAccountResponse
 import org.mypayment.gh.feature.account.data.model.CreateAccountRequest
 import org.mypayment.gh.feature.account.data.model.UpdateAccountRequest
-import com.mypayment.gh.core.designsystem.util.currencySymbol
 import org.mypayment.gh.feature.account.domain.AccountRepository
 import org.mypayment.gh.feature.account.domain.model.Account
 import org.mypayment.gh.feature.account.domain.model.AccountType

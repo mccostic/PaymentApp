@@ -1,10 +1,5 @@
 package org.mypayment.gh.feature.account.presentation
 
-import paymentapp.core.designsystem.generated.resources.Res
-import paymentapp.core.designsystem.generated.resources.account_added
-import paymentapp.core.designsystem.generated.resources.account_number_too_short
-import paymentapp.core.designsystem.generated.resources.add_account_failed
-import paymentapp.core.designsystem.generated.resources.provider_required
 import com.mypayment.gh.core.designsystem.UiText
 import com.mypayment.gh.core.mvi.MviViewModel
 import com.mypayment.gh.core.mvi.util.AppConstants.TEN
@@ -13,6 +8,11 @@ import org.mypayment.gh.feature.account.domain.model.AccountType
 import org.mypayment.gh.feature.account.domain.model.ProviderType
 import org.mypayment.gh.feature.account.domain.usecase.AddAccountUseCase
 import org.mypayment.gh.feature.account.domain.usecase.GetProvidersUseCase
+import paymentapp.core.designsystem.generated.resources.Res
+import paymentapp.core.designsystem.generated.resources.account_added
+import paymentapp.core.designsystem.generated.resources.account_number_too_short
+import paymentapp.core.designsystem.generated.resources.add_account_failed
+import paymentapp.core.designsystem.generated.resources.provider_required
 
 class AddAccountViewModel(
     private val addAccountUseCase: AddAccountUseCase,
