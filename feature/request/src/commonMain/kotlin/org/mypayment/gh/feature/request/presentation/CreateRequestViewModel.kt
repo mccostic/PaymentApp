@@ -1,19 +1,19 @@
 package org.mypayment.gh.feature.request.presentation
 
+import com.mypayment.gh.core.designsystem.UiText
+import com.mypayment.gh.core.mvi.MviViewModel
+import com.mypayment.gh.core.network.BusinessException
+import com.mypayment.gh.core.network.onError
+import org.mypayment.gh.feature.account.domain.model.Account
+import org.mypayment.gh.feature.account.domain.usecase.GetAccountsUseCase
+import org.mypayment.gh.feature.account.domain.usecase.SetAccountActiveUseCase
+import org.mypayment.gh.feature.request.domain.usecase.CreatePaymentRequestUseCase
 import paymentapp.core.designsystem.generated.resources.Res
 import paymentapp.core.designsystem.generated.resources.account_required
 import paymentapp.core.designsystem.generated.resources.amount_required
 import paymentapp.core.designsystem.generated.resources.create_request_failed
 import paymentapp.core.designsystem.generated.resources.error_generic
 import paymentapp.core.designsystem.generated.resources.request_created
-import com.mypayment.gh.core.designsystem.UiText
-import org.mypayment.gh.feature.account.domain.usecase.SetAccountActiveUseCase
-import com.mypayment.gh.core.mvi.MviViewModel
-import com.mypayment.gh.core.network.BusinessException
-import com.mypayment.gh.core.network.onError
-import org.mypayment.gh.feature.account.domain.model.Account
-import org.mypayment.gh.feature.account.domain.usecase.GetAccountsUseCase
-import org.mypayment.gh.feature.request.domain.usecase.CreatePaymentRequestUseCase
 
 class CreateRequestViewModel(
     private val getAccountsUseCase: GetAccountsUseCase,

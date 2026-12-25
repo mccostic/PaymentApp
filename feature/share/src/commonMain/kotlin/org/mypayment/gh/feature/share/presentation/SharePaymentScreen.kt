@@ -1,21 +1,5 @@
 package org.mypayment.gh.feature.share.presentation
 
-import paymentapp.core.designsystem.generated.resources.Res
-import paymentapp.core.designsystem.generated.resources.amount_to_be_entered
-import paymentapp.core.designsystem.generated.resources.back
-import paymentapp.core.designsystem.generated.resources.copy_link
-import paymentapp.core.designsystem.generated.resources.payment_for
-import paymentapp.core.designsystem.generated.resources.payment_link
-import paymentapp.core.designsystem.generated.resources.qr_code
-import paymentapp.core.designsystem.generated.resources.save
-import paymentapp.core.designsystem.generated.resources.share_as_link
-import paymentapp.core.designsystem.generated.resources.share_as_link_subtitle
-import paymentapp.core.designsystem.generated.resources.share_as_qr
-import paymentapp.core.designsystem.generated.resources.share_as_qr_subtitle
-import paymentapp.core.designsystem.generated.resources.share_link
-import paymentapp.core.designsystem.generated.resources.share_qr
-import paymentapp.core.designsystem.generated.resources.share_request_title
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -50,6 +34,7 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.mypayment.gh.core.designsystem.ErrorDialogHost
 import com.mypayment.gh.core.designsystem.MLCard
 import com.mypayment.gh.core.designsystem.MLGreenButton
 import com.mypayment.gh.core.designsystem.MLHorizontalDivider
@@ -64,9 +49,24 @@ import com.mypayment.gh.core.designsystem.MLinkSpacing
 import com.mypayment.gh.core.designsystem.MLinkTypography
 import com.mypayment.gh.core.designsystem.util.currencySymbol
 import com.mypayment.gh.core.mvi.CommonEffect
-import kotlinx.coroutines.flow.Flow
-import com.mypayment.gh.core.designsystem.ErrorDialogHost
 import com.mypayment.gh.core.mvi.toUserMessage
+import kotlinx.coroutines.flow.Flow
+import org.jetbrains.compose.resources.stringResource
+import paymentapp.core.designsystem.generated.resources.Res
+import paymentapp.core.designsystem.generated.resources.amount_to_be_entered
+import paymentapp.core.designsystem.generated.resources.back
+import paymentapp.core.designsystem.generated.resources.copy_link
+import paymentapp.core.designsystem.generated.resources.payment_for
+import paymentapp.core.designsystem.generated.resources.payment_link
+import paymentapp.core.designsystem.generated.resources.qr_code
+import paymentapp.core.designsystem.generated.resources.save
+import paymentapp.core.designsystem.generated.resources.share_as_link
+import paymentapp.core.designsystem.generated.resources.share_as_link_subtitle
+import paymentapp.core.designsystem.generated.resources.share_as_qr
+import paymentapp.core.designsystem.generated.resources.share_as_qr_subtitle
+import paymentapp.core.designsystem.generated.resources.share_link
+import paymentapp.core.designsystem.generated.resources.share_qr
+import paymentapp.core.designsystem.generated.resources.share_request_title
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -164,7 +164,13 @@ private fun PaymentSummaryCard(
             verticalArrangement = Arrangement.spacedBy(MLinkSpacing.Medium)
         ) {
             Text(
-                text = if (allowPayerAmount) stringResource(Res.string.amount_to_be_entered) else "${if (currency.isNotBlank()) currencySymbol(currency) else ""}$amount",
+                text = if (allowPayerAmount) {
+                    stringResource(
+                        Res.string.amount_to_be_entered
+                    )
+                } else {
+                    "${if (currency.isNotBlank()) currencySymbol(currency) else ""}$amount"
+                },
                 style = MLinkTypography.Heading1,
                 color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center

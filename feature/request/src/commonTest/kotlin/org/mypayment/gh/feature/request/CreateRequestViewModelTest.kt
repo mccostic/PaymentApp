@@ -1,10 +1,5 @@
 package org.mypayment.gh.feature.request
 
-import org.mypayment.gh.feature.account.domain.usecase.SetAccountActiveUseCase
-import org.mypayment.gh.feature.account.domain.model.AccountType
-import org.mypayment.gh.feature.account.domain.AccountRepository
-import kotlin.test.assertNull
-import kotlinx.coroutines.test.runTest
 import com.mypayment.gh.core.network.ApiResult
 import com.mypayment.gh.core.network.AppException
 import com.mypayment.gh.core.network.model.PaginatedResult
@@ -13,9 +8,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import org.mypayment.gh.feature.account.domain.AccountRepository
 import org.mypayment.gh.feature.account.domain.model.Account
+import org.mypayment.gh.feature.account.domain.model.AccountType
 import org.mypayment.gh.feature.account.domain.usecase.GetAccountsUseCase
+import org.mypayment.gh.feature.account.domain.usecase.SetAccountActiveUseCase
 import org.mypayment.gh.feature.request.domain.usecase.CreatePaymentRequestUseCase
 import org.mypayment.gh.feature.request.presentation.CreateRequestIntent
 import org.mypayment.gh.feature.request.presentation.CreateRequestViewModel
@@ -24,6 +23,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -54,8 +54,12 @@ class CreateRequestViewModelTest {
     fun `request screen follows an account being deactivated and reactivated`() = runTest {
         val setActive = SetAccountActiveUseCase(FakeRepository)
         val account = Account(
-            id = 1, number = "1234", type = AccountType.BANK, providerId = "1",
-            providerName = "GCB Bank", displayName = "GCB Bank 1234"
+            id = 1,
+            number = "1234",
+            type = AccountType.BANK,
+            providerId = "1",
+            providerName = "GCB Bank",
+            displayName = "GCB Bank 1234"
         )
         val viewModel = viewModel(setActive) {
             ApiResult.Success(PaginatedResult(listOf(account), defaultPagination()))

@@ -1,17 +1,19 @@
 package org.mypayment.gh.feature.share.presentation
 
-import com.mypayment.gh.core.designsystem.UiText
 import androidx.compose.ui.graphics.ImageBitmap
+import com.mypayment.gh.core.designsystem.UiText
 import org.mypayment.gh.feature.account.domain.model.Account
 
 sealed interface SharePaymentIntent {
-    data class Initialize(val id: String,
+    data class Initialize(
+        val id: String,
                           val amount: String,
                           val allowPayerAmount: Boolean,
                           val description: String,
                           val accountId: Long,
                           val paymentLink: String,
-                          val currency: String) : SharePaymentIntent
+                          val currency: String
+    ) : SharePaymentIntent
     object SelectLinkMethod : SharePaymentIntent
     object SelectQRMethod : SharePaymentIntent
     object CopyLink : SharePaymentIntent
@@ -33,7 +35,7 @@ data class SharePaymentState(
     val loading: Boolean = false,
     val error: UiText? = null,
     val bitmap: ImageBitmap? = null,
-    val currency: String?=null
+    val currency: String? = null
 )
 
 enum class ShareMethod {

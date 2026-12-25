@@ -1,5 +1,13 @@
 package org.mypayment.gh.feature.auth.presentation
 
+import androidx.lifecycle.viewModelScope
+import com.mypayment.gh.core.designsystem.UiText
+import com.mypayment.gh.core.mvi.MviViewModel
+import com.mypayment.gh.core.network.BusinessException
+import kotlinx.coroutines.launch
+import org.mypayment.gh.feature.auth.domain.DetectCountryUseCase
+import org.mypayment.gh.feature.auth.domain.SendVerificationCodeUseCase
+import org.mypayment.gh.feature.auth.domain.SendVerificationException
 import paymentapp.core.designsystem.generated.resources.Res
 import paymentapp.core.designsystem.generated.resources.phone_invalid_for_country
 import paymentapp.core.designsystem.generated.resources.phone_invalid_format
@@ -8,14 +16,6 @@ import paymentapp.core.designsystem.generated.resources.phone_required
 import paymentapp.core.designsystem.generated.resources.send_code_failed
 import paymentapp.core.designsystem.generated.resources.sms_unavailable
 import paymentapp.core.designsystem.generated.resources.too_many_attempts
-import com.mypayment.gh.core.designsystem.UiText
-import androidx.lifecycle.viewModelScope
-import com.mypayment.gh.core.mvi.MviViewModel
-import com.mypayment.gh.core.network.BusinessException
-import kotlinx.coroutines.launch
-import org.mypayment.gh.feature.auth.domain.DetectCountryUseCase
-import org.mypayment.gh.feature.auth.domain.SendVerificationCodeUseCase
-import org.mypayment.gh.feature.auth.domain.SendVerificationException
 
 /**
  * ViewModel for Phone Number Entry Screen

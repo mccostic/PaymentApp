@@ -1,13 +1,5 @@
 package org.mypayment.gh.feature.request.presentation.components
 
-import paymentapp.core.designsystem.generated.resources.Res
-import paymentapp.core.designsystem.generated.resources.add_account
-import paymentapp.core.designsystem.generated.resources.add_account_title
-import paymentapp.core.designsystem.generated.resources.choose_receiving_account
-import paymentapp.core.designsystem.generated.resources.no_accounts_added
-import paymentapp.core.designsystem.generated.resources.select_account_to_receive
-import paymentapp.core.designsystem.generated.resources.selected
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -19,8 +11,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.mypayment.gh.core.designsystem.*
+import org.jetbrains.compose.resources.stringResource
 import org.mypayment.gh.feature.account.domain.model.Account
 import org.mypayment.gh.feature.account.domain.model.AccountType
+import paymentapp.core.designsystem.generated.resources.Res
+import paymentapp.core.designsystem.generated.resources.add_account
+import paymentapp.core.designsystem.generated.resources.add_account_title
+import paymentapp.core.designsystem.generated.resources.choose_receiving_account
+import paymentapp.core.designsystem.generated.resources.no_accounts_added
+import paymentapp.core.designsystem.generated.resources.select_account_to_receive
+import paymentapp.core.designsystem.generated.resources.selected
 
 @Composable
 fun AccountSelectionCard(

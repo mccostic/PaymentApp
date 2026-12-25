@@ -1,25 +1,5 @@
 package org.mypayment.gh.feature.profile.presentation
 
-import paymentapp.core.designsystem.generated.resources.Res
-import paymentapp.core.designsystem.generated.resources.about_us
-import paymentapp.core.designsystem.generated.resources.account
-import paymentapp.core.designsystem.generated.resources.account_limits
-import paymentapp.core.designsystem.generated.resources.account_verified
-import paymentapp.core.designsystem.generated.resources.appearance
-import paymentapp.core.designsystem.generated.resources.approved
-import paymentapp.core.designsystem.generated.resources.copy_phone
-import paymentapp.core.designsystem.generated.resources.get_help
-import paymentapp.core.designsystem.generated.resources.my_account
-import paymentapp.core.designsystem.generated.resources.notifications
-import paymentapp.core.designsystem.generated.resources.section_profile
-import paymentapp.core.designsystem.generated.resources.section_support
-import paymentapp.core.designsystem.generated.resources.security_settings
-import paymentapp.core.designsystem.generated.resources.sign_out
-import paymentapp.core.designsystem.generated.resources.theme_dark
-import paymentapp.core.designsystem.generated.resources.theme_light
-import paymentapp.core.designsystem.generated.resources.theme_system
-import paymentapp.core.designsystem.generated.resources.verification_status
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -59,15 +39,35 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.mypayment.gh.core.designsystem.ErrorDialogHost
 import com.mypayment.gh.core.designsystem.MLinkColors
 import com.mypayment.gh.core.designsystem.MLinkIcons
 import com.mypayment.gh.core.designsystem.MLinkShapes
 import com.mypayment.gh.core.designsystem.MLinkSpacing
 import com.mypayment.gh.core.designsystem.MLinkTypography
 import com.mypayment.gh.core.designsystem.ThemePreference
-import org.koin.compose.viewmodel.koinViewModel
-import com.mypayment.gh.core.designsystem.ErrorDialogHost
 import com.mypayment.gh.core.mvi.toUserMessage
+import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
+import paymentapp.core.designsystem.generated.resources.Res
+import paymentapp.core.designsystem.generated.resources.about_us
+import paymentapp.core.designsystem.generated.resources.account
+import paymentapp.core.designsystem.generated.resources.account_limits
+import paymentapp.core.designsystem.generated.resources.account_verified
+import paymentapp.core.designsystem.generated.resources.appearance
+import paymentapp.core.designsystem.generated.resources.approved
+import paymentapp.core.designsystem.generated.resources.copy_phone
+import paymentapp.core.designsystem.generated.resources.get_help
+import paymentapp.core.designsystem.generated.resources.my_account
+import paymentapp.core.designsystem.generated.resources.notifications
+import paymentapp.core.designsystem.generated.resources.section_profile
+import paymentapp.core.designsystem.generated.resources.section_support
+import paymentapp.core.designsystem.generated.resources.security_settings
+import paymentapp.core.designsystem.generated.resources.sign_out
+import paymentapp.core.designsystem.generated.resources.theme_dark
+import paymentapp.core.designsystem.generated.resources.theme_light
+import paymentapp.core.designsystem.generated.resources.theme_system
+import paymentapp.core.designsystem.generated.resources.verification_status
 
 private val GreenHeaderTop = Color(0xFF14532D)
 private val GreenHeaderBottom = Color(0xFF052E16)
@@ -237,10 +237,11 @@ private fun ProfileContent(
 private fun ProfileHeader(initials: String, fullName: String, phone: String) {
     val isDark = MaterialTheme.colorScheme.background == MLinkColors.Dark900
 
-    val headerBrush = if (isDark)
+    val headerBrush = if (isDark) {
         Brush.verticalGradient(listOf(MLinkColors.Dark800, MLinkColors.Dark900))
-    else
+    } else {
         Brush.verticalGradient(listOf(GreenHeaderTop, GreenHeaderBottom))
+    }
 
     val nameColor = if (isDark) MLinkColors.Green400 else MLinkColors.Green200
     val phonePillBg = if (isDark) MLinkColors.Green500.copy(alpha = 0.15f) else Color.White.copy(alpha = 0.12f)
@@ -425,8 +426,11 @@ private fun ThemeRow(label: String, selected: Boolean, onClick: () -> Unit) {
         Text(
             text = label,
             style = MLinkTypography.Body,
-            color = if (selected) MaterialTheme.colorScheme.onSurface
-            else MaterialTheme.colorScheme.onSurfaceVariant
+            color = if (selected) {
+                MaterialTheme.colorScheme.onSurface
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            }
         )
         if (selected) {
             Icon(

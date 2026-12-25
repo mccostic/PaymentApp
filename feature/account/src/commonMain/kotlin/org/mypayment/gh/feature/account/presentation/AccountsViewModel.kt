@@ -1,14 +1,14 @@
 package org.mypayment.gh.feature.account.presentation
 
-import paymentapp.core.designsystem.generated.resources.Res
-import paymentapp.core.designsystem.generated.resources.error_generic
 import com.mypayment.gh.core.designsystem.UiText
-import org.mypayment.gh.feature.account.domain.model.Account
-import org.mypayment.gh.feature.account.domain.usecase.SetAccountActiveUseCase
 import com.mypayment.gh.core.mvi.MviViewModel
 import com.mypayment.gh.core.network.BusinessException
+import org.mypayment.gh.feature.account.domain.model.Account
 import org.mypayment.gh.feature.account.domain.usecase.GetAccountsUseCase
+import org.mypayment.gh.feature.account.domain.usecase.SetAccountActiveUseCase
 import org.mypayment.gh.feature.account.domain.usecase.UpdateAccountUseCase
+import paymentapp.core.designsystem.generated.resources.Res
+import paymentapp.core.designsystem.generated.resources.error_generic
 
 class AccountsViewModel(
     private val getAccountsUseCase: GetAccountsUseCase,
@@ -29,13 +29,15 @@ class AccountsViewModel(
 
             is AccountsIntent.ShowAccountSheet -> if (!intent.account.isActive) {
                 setState { copy(accountToReactivate = intent.account) }
-            } else setState {
+            } else {
+                setState {
                 copy(
                     editingAccount = intent.account,
                     editLabel = intent.account.accountLabel.orEmpty(),
                     editIsDefault = intent.account.isDefault,
                     updateError = null
                 )
+            }
             }
 
             AccountsIntent.HideAccountSheet -> setState {

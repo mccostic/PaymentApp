@@ -1,23 +1,5 @@
 package org.mypayment.gh.feature.history.presentation
 
-import paymentapp.core.designsystem.generated.resources.Res
-import paymentapp.core.designsystem.generated.resources.any_amount
-import paymentapp.core.designsystem.generated.resources.clear
-import paymentapp.core.designsystem.generated.resources.date_format
-import paymentapp.core.designsystem.generated.resources.months_short
-import paymentapp.core.designsystem.generated.resources.no_results_for
-import paymentapp.core.designsystem.generated.resources.no_transactions_subtitle
-import paymentapp.core.designsystem.generated.resources.no_transactions_title
-import paymentapp.core.designsystem.generated.resources.search_hint
-import paymentapp.core.designsystem.generated.resources.status_cancelled
-import paymentapp.core.designsystem.generated.resources.status_completed
-import paymentapp.core.designsystem.generated.resources.status_expired
-import paymentapp.core.designsystem.generated.resources.status_pending
-import paymentapp.core.designsystem.generated.resources.today
-import paymentapp.core.designsystem.generated.resources.try_different_search
-import paymentapp.core.designsystem.generated.resources.yesterday
-import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.resources.stringArrayResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -61,6 +43,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.mypayment.gh.core.designsystem.ErrorDialogHost
 import com.mypayment.gh.core.designsystem.FlagBadge
 import com.mypayment.gh.core.designsystem.MLinkColors
 import com.mypayment.gh.core.designsystem.MLinkIcons
@@ -68,19 +51,36 @@ import com.mypayment.gh.core.designsystem.MLinkSpacing
 import com.mypayment.gh.core.designsystem.MLinkTypography
 import com.mypayment.gh.core.designsystem.shimmerBrush
 import com.mypayment.gh.core.designsystem.util.currencySymbol
+import com.mypayment.gh.core.mvi.toUserMessage
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.minus
 import kotlinx.datetime.number
 import kotlinx.datetime.toLocalDateTime
+import org.jetbrains.compose.resources.stringArrayResource
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.mypayment.gh.feature.history.domain.model.Transaction
 import org.mypayment.gh.feature.history.domain.model.TransactionStatus
+import paymentapp.core.designsystem.generated.resources.Res
+import paymentapp.core.designsystem.generated.resources.any_amount
+import paymentapp.core.designsystem.generated.resources.clear
+import paymentapp.core.designsystem.generated.resources.date_format
+import paymentapp.core.designsystem.generated.resources.months_short
+import paymentapp.core.designsystem.generated.resources.no_results_for
+import paymentapp.core.designsystem.generated.resources.no_transactions_subtitle
+import paymentapp.core.designsystem.generated.resources.no_transactions_title
+import paymentapp.core.designsystem.generated.resources.search_hint
+import paymentapp.core.designsystem.generated.resources.status_cancelled
+import paymentapp.core.designsystem.generated.resources.status_completed
+import paymentapp.core.designsystem.generated.resources.status_expired
+import paymentapp.core.designsystem.generated.resources.status_pending
+import paymentapp.core.designsystem.generated.resources.today
+import paymentapp.core.designsystem.generated.resources.try_different_search
+import paymentapp.core.designsystem.generated.resources.yesterday
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
-import com.mypayment.gh.core.designsystem.ErrorDialogHost
-import com.mypayment.gh.core.mvi.toUserMessage
 
 private sealed class HistoryListItem {
     data class DateHeader(val key: String, val timestamp: Long) : HistoryListItem()
@@ -101,10 +101,13 @@ fun HistoryTab(modifier: Modifier = Modifier) {
     LaunchedEffect(Unit) { viewModel.sendIntent(HistoryIntent.Load()) }
 
     val filteredTransactions = remember(state.transactions, searchQuery) {
-        if (searchQuery.isBlank()) state.transactions
-        else state.transactions.filter { tx ->
+        if (searchQuery.isBlank()) {
+            state.transactions
+        } else {
+            state.transactions.filter { tx ->
             tx.description.contains(searchQuery, ignoreCase = true) ||
                     tx.accountName.contains(searchQuery, ignoreCase = true)
+        }
         }
     }
 
@@ -139,7 +142,6 @@ fun HistoryTab(modifier: Modifier = Modifier) {
     ) {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
             Column(modifier = Modifier.fillMaxSize()) {
-
                 // ── Search bar ──────────────────────────────────────
                 if (state.transactions.isNotEmpty()) {
                     SearchBar(
@@ -183,15 +185,21 @@ fun HistoryTab(modifier: Modifier = Modifier) {
                                 }
                                 Spacer(modifier = Modifier.height(MLinkSpacing.Medium))
                                 Text(
-                                    text = if (searchQuery.isBlank()) stringResource(Res.string.no_transactions_title)
-                                    else stringResource(Res.string.no_results_for, searchQuery),
+                                    text = if (searchQuery.isBlank()) {
+                                        stringResource(Res.string.no_transactions_title)
+                                    } else {
+                                        stringResource(Res.string.no_results_for, searchQuery)
+                                    },
                                     style = MLinkTypography.BodyLarge,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Spacer(modifier = Modifier.height(MLinkSpacing.Small))
                                 Text(
-                                    text = if (searchQuery.isBlank()) stringResource(Res.string.no_transactions_subtitle)
-                                    else stringResource(Res.string.try_different_search),
+                                    text = if (searchQuery.isBlank()) {
+                                        stringResource(Res.string.no_transactions_subtitle)
+                                    } else {
+                                        stringResource(Res.string.try_different_search)
+                                    },
                                     style = MLinkTypography.Body,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                                 )

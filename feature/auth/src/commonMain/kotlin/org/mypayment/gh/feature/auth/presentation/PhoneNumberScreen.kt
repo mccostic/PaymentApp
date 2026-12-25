@@ -1,19 +1,5 @@
 package org.mypayment.gh.feature.auth.presentation
 
-import paymentapp.core.designsystem.generated.resources.Res
-import paymentapp.core.designsystem.generated.resources.app_name
-import paymentapp.core.designsystem.generated.resources.app_tagline
-import paymentapp.core.designsystem.generated.resources.code_sent_to
-import paymentapp.core.designsystem.generated.resources.invalid_credentials
-import paymentapp.core.designsystem.generated.resources.logo_description
-import paymentapp.core.designsystem.generated.resources.select_country
-import paymentapp.core.designsystem.generated.resources.send_verification_code
-import paymentapp.core.designsystem.generated.resources.sending
-import paymentapp.core.designsystem.generated.resources.sorry
-import paymentapp.core.designsystem.generated.resources.success
-import org.jetbrains.compose.resources.stringResource
-import com.mypayment.gh.core.designsystem.UiText
-import com.mypayment.gh.core.designsystem.asString
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -25,13 +11,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
@@ -39,21 +25,35 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.mypayment.gh.core.designsystem.ErrorDialog
-import com.mypayment.gh.core.designsystem.MLSingleSelectBottomSheet
-import com.mypayment.gh.core.designsystem.MLCountryCodeSelector
+import com.mypayment.gh.core.designsystem.ErrorDialogHost
 import com.mypayment.gh.core.designsystem.FlagBadge
+import com.mypayment.gh.core.designsystem.MLCountryCodeSelector
 import com.mypayment.gh.core.designsystem.MLGradientBackground
 import com.mypayment.gh.core.designsystem.MLIconCircle
 import com.mypayment.gh.core.designsystem.MLPrimaryButton
+import com.mypayment.gh.core.designsystem.MLSingleSelectBottomSheet
 import com.mypayment.gh.core.designsystem.MLTextField
 import com.mypayment.gh.core.designsystem.MLinkColors
 import com.mypayment.gh.core.designsystem.MLinkIcons
 import com.mypayment.gh.core.designsystem.MLinkSpacing
 import com.mypayment.gh.core.designsystem.MLinkTypography
+import com.mypayment.gh.core.designsystem.UiText
+import com.mypayment.gh.core.designsystem.asString
 import com.mypayment.gh.core.mvi.CommonEffect
-import kotlinx.coroutines.flow.Flow
-import com.mypayment.gh.core.designsystem.ErrorDialogHost
 import com.mypayment.gh.core.mvi.toUserMessage
+import kotlinx.coroutines.flow.Flow
+import org.jetbrains.compose.resources.stringResource
+import paymentapp.core.designsystem.generated.resources.Res
+import paymentapp.core.designsystem.generated.resources.app_name
+import paymentapp.core.designsystem.generated.resources.app_tagline
+import paymentapp.core.designsystem.generated.resources.code_sent_to
+import paymentapp.core.designsystem.generated.resources.invalid_credentials
+import paymentapp.core.designsystem.generated.resources.logo_description
+import paymentapp.core.designsystem.generated.resources.select_country
+import paymentapp.core.designsystem.generated.resources.send_verification_code
+import paymentapp.core.designsystem.generated.resources.sending
+import paymentapp.core.designsystem.generated.resources.sorry
+import paymentapp.core.designsystem.generated.resources.success
 
 /**
  * Phone Number Screen integrated with ViewModel
