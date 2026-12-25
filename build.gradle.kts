@@ -424,9 +424,6 @@ tasks.register("checkCoverage") {
 // ── Dependency locking ─────────────────────────────────────────────────────────
 // Each module's gradle.lockfile pins every resolved version. After changing a dependency, run:
 //   ./gradlew resolveAndLockAll --write-locks
-// gradle/verification-metadata.xml holds a checksum for every downloaded file. For new or updated
-// dependencies, add their checksums by running the build tasks with --write-verification-metadata:
-//   ./gradlew --write-verification-metadata sha256 resolveAndLockAll assembleDebug assembleRelease testAndroidHostTest detekt lint --continue
 allprojects {
     dependencyLocking {
         lockAllConfigurations()
