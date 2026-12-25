@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "356985933086",
+    "project_id": "moneylinkapp-gh",
+    "storage_bucket": "moneylinkapp-gh.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:356985933086:android:4eca21b7e9c98cba824d0f",
+        "android_client_info": {
+          "package_name": "org.mypayment.gh.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD-hmdcekeAPpeo0BKTt93b2jLHmuzLVtI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

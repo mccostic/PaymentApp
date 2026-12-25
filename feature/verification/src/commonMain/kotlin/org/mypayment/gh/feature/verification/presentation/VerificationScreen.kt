@@ -169,7 +169,9 @@ fun VerificationScreen(
                         )
                         if (state.attemptsRemaining != null) {
                             Text(
-                                text = pluralStringResource(Res.plurals.attempts_remaining, state.attemptsRemaining!!, state.attemptsRemaining!!),
+                                text = pluralStringResource(Res.plurals.attempts_remaining,
+                                    state.attemptsRemaining, state.attemptsRemaining
+                                ),
                                 style = MLinkTypography.Caption,
                                 color = MLinkColors.Red500,
                                 textAlign = TextAlign.Center
