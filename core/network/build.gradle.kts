@@ -4,6 +4,7 @@ plugins {
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.androidLint)
+    id("com.dovoh.convention.jacoco")
     alias(libs.plugins.kotlinxSerialization)
 }
 
