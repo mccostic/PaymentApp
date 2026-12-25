@@ -32,13 +32,16 @@ jobs:
       - name: Run Unit Tests
         run: ./gradlew test testAndroidHostTest --continue
 
+      - name: Check Coverage Threshold
+        run: ./gradlew checkCoverage
+
       - name: Upload Test Results
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: test-results
           path: |
-            **/build/test-results/test/
+            **/build/test-results/
             **/build/reports/tests/
           retention-days: 7
 
@@ -46,7 +49,7 @@ jobs:
         if: always()
         uses: mikepenz/action-junit-report@v4
         with:
-          report_paths: '**/build/test-results/test/TEST-*.xml'
+          report_paths: '**/build/test-results/**/TEST-*.xml'
           check_name: Test Results
           detailed_summary: true
           include_passed: false

@@ -57,6 +57,26 @@ val nonCoreSubprojectInfo = subprojects
         )
     }
 
+// Source files that declare @Composable functions, in any module. Unit tests cannot run those, so
+// the files are left out of coverage. Found by their content, so new UI files need no list.
+val composableSources: List<File> = subprojects.flatMap { subproject ->
+    subproject.file("src").walk()
+        .filter { it.extension == "kt" && "@Composable" in it.readText() }
+        .toList()
+}
+
+// A file's top-level functions and their lambdas compile into <package>/<FileName>Kt. Classes the
+// file declares (an enum, a data class) keep their own class files and are still measured.
+val composableClassPatterns: List<String> = composableSources.flatMap { source ->
+    val packageLine = source.useLines { lines -> lines.firstOrNull { it.startsWith("package ") } }
+    val directory = packageLine?.removePrefix("package ")?.trim()?.replace('.', '/').orEmpty()
+    val name = source.nameWithoutExtension.replace('.', '_') + "Kt"
+    listOf("**/$directory/$name.class", "**/$directory/$name\$*.class")
+}
+
+// Line coverage the build requires. Raise it as coverage grows; override with -PcoverageMinimum=0.5
+val coverageMinimum: String = providers.gradleProperty("coverageMinimum").getOrElse("0.85")
+
 // Task to aggregate coverage reports from all subprojects
 tasks.register("jacocoAggregatedReport", JacocoReport::class.java) {
     group = "verification"
@@ -64,7 +84,11 @@ tasks.register("jacocoAggregatedReport", JacocoReport::class.java) {
 
     // Run the tests first when both are requested. It does not start them, so that one failing
     // test does not stop the report from being written.
-    mustRunAfter(subprojects.map { it.tasks.matching { task -> task.name == "testAndroidHostTest" } })
+    mustRunAfter(subprojects.map {
+        it.tasks.matching { task ->
+            task.name.startsWith("test") || task.name.startsWith("compile") || task.name == "jacocoTestReport"
+        }
+    })
 
     // Collect source directories from non-core subprojects
     val sourceDirs = files(
@@ -84,7 +108,7 @@ tasks.register("jacocoAggregatedReport", JacocoReport::class.java) {
     classDirectories.setFrom(
         nonCoreSubprojectInfo.flatMap { (_, _, buildDir) ->
             listOf("tmp/kotlin-classes/debug", "classes/kotlin/android/main", "classes/kotlin/jvm/main")
-                .map { fileTree(File(buildDir, it)) { exclude(exclusionPatterns()) } }
+                .map { fileTree(File(buildDir, it)) { exclude(exclusionPatterns() + composableClassPatterns) } }
         }
     )
     executionData.setFrom(
@@ -306,6 +330,9 @@ sonar {
         property("sonar.region", "us")
         property("sonar.sourceEncoding", "UTF-8")
         property("sonar.exclusions", "**/build/**,**/generated/**,**/composeResources/**,**/*.xml,**/res/**")
+        // Sonar counts a file that the JaCoCo report leaves out as uncovered, so leave these out here too.
+        property("sonar.coverage.exclusions",
+            composableSources.joinToString(",") { "**/src/" + it.invariantSeparatorsPath.substringAfter("/src/") })
         property("sonar.coverage.jacoco.xmlReportPaths",
             "${layout.buildDirectory.get().asFile}/reports/jacoco/aggregated/jacocoAggregated.xml")
         property("sonar.kotlin.detekt.reportPaths",
@@ -368,40 +395,28 @@ tasks.register("openCoverage") {
     }
 }
 
-// Task to check if coverage meets threshold
-tasks.register("checkCoverage") {
+// Fails the build when line coverage drops below coverageMinimum. Measures what the report measures.
+tasks.register("checkCoverage", JacocoCoverageVerification::class.java) {
     group = "verification"
-    description = "Check if coverage meets minimum threshold (7%)"
+    description = "Verify that aggregated line coverage is at least the required minimum"
 
-    dependsOn("jacocoAggregatedReport")
+    val report = tasks.named("jacocoAggregatedReport", JacocoReport::class.java)
+    dependsOn(report)
+    classDirectories.setFrom(report.map { it.classDirectories })
+    sourceDirectories.setFrom(report.map { it.sourceDirectories })
+    executionData.setFrom(report.map { it.executionData })
 
-    val xmlReport = aggregatedXmlReportPath.get().asFile
-
-    inputs.file(xmlReport)
-
-    doLast {
-        if (xmlReport.exists()) {
-            val coverage = parseJacocoXml(xmlReport)
-            val percentage = coverage * 100
-            val threshold = 7.0
-
-            println("\n" + "=".repeat(80))
-            println("COVERAGE CHECK")
-            println("=".repeat(80))
-            println("Current Coverage: ${String.format("%.1f%%", percentage)}")
-            println("Minimum Required: ${String.format("%.1f%%", threshold)}")
-
-            if (percentage >= threshold) {
-                println("Status: ✅ PASSED")
-            } else {
-                println("Status: ❌ BELOW THRESHOLD")
-                println("Tip: Add tests to increase coverage")
-                throw GradleException("Coverage is below minimum threshold of ${threshold}%")
+    violationRules {
+        rule {
+            limit {
+                counter = "LINE"
+                value = "COVEREDRATIO"
+                minimum = coverageMinimum.toBigDecimal()
             }
-            println("=".repeat(80) + "\n")
         }
     }
 }
+
 // ── Dependency locking ─────────────────────────────────────────────────────────
 // Each module's gradle.lockfile pins every resolved version. After changing a dependency, run:
 //   ./gradlew resolveAndLockAll --write-locks
