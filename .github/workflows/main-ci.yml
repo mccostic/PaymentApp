@@ -137,7 +137,7 @@ jobs:
 
   ios-build:
     name: 🍎 Build iOS
-    runs-on: macos-14
+    runs-on: macos-26
     timeout-minutes: 45
     needs: quality-checks
 
@@ -158,29 +158,15 @@ jobs:
       - name: Build iOS Framework
         run: ./gradlew :composeApp:linkDebugFrameworkIosSimulatorArm64
 
-      - name: Cache Pods
-        uses: actions/cache@v4
-        with:
-          path: iosApp/Pods
-          key: ${{ runner.os }}-pods-${{ hashFiles('**/Podfile.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-pods-
-
-      - name: Install Pods
-        run: |
-          cd iosApp
-          pod install --repo-update
-
+      # Firebase comes in through Swift Package Manager; the project does not use CocoaPods.
       - name: Build iOS App
         run: |
-          cd iosApp
-          xcodebuild -workspace iosApp.xcworkspace \
+          xcodebuild -project iosApp/iosApp.xcodeproj \
             -scheme iosApp \
             -configuration Debug \
-            -sdk iphonesimulator \
-            -destination 'platform=iOS Simulator,name=iPhone 15,OS=17.2' \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO \
             build
-        continue-on-error: true
 
   publish-reports:
     name: 📊 Publish Reports
