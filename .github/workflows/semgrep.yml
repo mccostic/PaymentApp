@@ -26,6 +26,7 @@ jobs:
     permissions:
       contents: read
       security-events: write   # required to upload SARIF
+      actions: read            # upload-sarif reads the run; needed in a private repository
       pull-requests: write     # allows PR comments on findings
 
     steps:
