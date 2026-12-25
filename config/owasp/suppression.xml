@@ -27,10 +27,12 @@
         <cve>CVE-2026-53914</cve>
     </suppress>
     <suppress>
-        <notes>False positive: "JetBrains Runtime" is a Java runtime, not these AndroidX and Compose
-            libraries with "runtime" in their names.</notes>
-        <packageUrl regex="true">^pkg:maven/org\.jetbrains\.(compose|androidx)\..*runtime.*@.*$</packageUrl>
-        <cpe>cpe:/a:jetbrains:runtime</cpe>
+        <notes>False positives. Small Kotlin runtime libraries that AndroidX DataStore depends on.
+            CVE-2026-53914 is about Kotlin's build cache, a build-time component. CVE-2025-29903 is about
+            "JetBrains Runtime", a Java runtime, matched only because of the word "runtime".</notes>
+        <packageUrl regex="true">^pkg:maven/org\.jetbrains\.kotlin/kotlin\-(parcelize|android\-extensions)\-runtime@.*$</packageUrl>
+        <cve>CVE-2026-53914</cve>
+        <cve>CVE-2025-29903</cve>
     </suppress>
     <suppress>
         <notes>False positive: matched to the "Tasks" to-do app, not Google's Play services Tasks API.</notes>
