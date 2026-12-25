@@ -10,6 +10,7 @@ on:
       - 'gradle/libs.versions.toml'
       - '**/build.gradle.kts'
       - '**/build.gradle'
+      - 'config/owasp/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
