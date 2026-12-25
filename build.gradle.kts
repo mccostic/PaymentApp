@@ -320,7 +320,7 @@ tasks.register("coverageSummary") {
 // ── SonarQube / SonarCloud ─────────────────────────────────────────────────────
 sonar {
     properties {
-        property("sonar.projectKey", System.getenv("SONAR_PROJECT_KEY") ?: "mccostic_paymentapp")
+        property("sonar.projectKey", System.getenv("SONAR_PROJECT_KEY") ?: "mccostic_PaymentApp")
         property("sonar.organization", System.getenv("SONAR_ORGANIZATION") ?: "mccostic")
         property("sonar.host.url", "https://sonarcloud.io")
         property("sonar.sourceEncoding", "UTF-8")
