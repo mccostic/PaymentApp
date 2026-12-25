@@ -1,4 +1,6 @@
 [versions]
+google-services = "4.6.0"
+firebase-bom = "35.3.0"
 agp = "8.13.2"
 android-compileSdk = "36"
 android-minSdk = "26"
@@ -38,6 +40,8 @@ owaspDepCheck = "12.1.0"
 
 
 [libraries]
+firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebase-bom" }
+firebase-analytics = { module = "com.google.firebase:firebase-analytics" }
 detekt-gradle-plugin = { module = "io.gitlab.arturbosch.detekt:detekt-gradle-plugin", version.ref = "detekt" }
 zxing-core = { module = "com.google.zxing:core", version.ref = "coreVersion" }
 kotlin-testJunit = { module = "org.jetbrains.kotlin:kotlin-test-junit", version.ref = "kotlin" }
@@ -92,6 +96,7 @@ compose-foundation  = { module = "org.jetbrains.compose.foundation:foundation", 
 compose-material3   = { module = "org.jetbrains.compose.material3:material3", version.ref = "composeMaterial3" }
 
 [plugins]
+googleServices = { id = "com.google.gms.google-services", version.ref = "google-services" }
 androidApplication = { id = "com.android.application", version.ref = "agp" }
 androidLibrary = { id = "com.android.library", version.ref = "agp" }
 composeHotReload = { id = "org.jetbrains.compose.hot-reload", version.ref = "composeHotReload" }

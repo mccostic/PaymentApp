@@ -8,6 +8,11 @@ plugins {
     alias(libs.plugins.composeCompiler)
 }
 
+// The plugin fails the build without its config file, so apply it only once the file is there.
+if (file("google-services.json").exists()) {
+    apply(plugin = libs.plugins.googleServices.get().pluginId)
+}
+
 kotlin {
     jvmToolchain(21)
     compilerOptions {
@@ -83,6 +88,9 @@ dependencies {
     implementation(libs.koin.core)
     implementation(libs.coil.compose)
     implementation(libs.coil.network.ktor)
+
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.analytics)
 
     debugImplementation(compose.uiTooling)
 }
