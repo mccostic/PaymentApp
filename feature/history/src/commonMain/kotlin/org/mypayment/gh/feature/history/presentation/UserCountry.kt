@@ -9,3 +9,10 @@ internal fun countryCodeOfPhone(phone: String?): String = when {
     phone.startsWith("+1") -> "CA"
     else -> DEFAULT_COUNTRY_CODE
 }
+
+/**
+ * The flag for a currency: the first two letters of an ISO 4217 code name its country
+ * (GHS is Ghana), with "EU" for the euro. Null for the X codes, which belong to no country.
+ */
+internal fun flagCodeOfCurrency(currency: String): String? =
+    currency.takeIf { it.length == 3 && !it.startsWith("X", ignoreCase = true) }?.take(2)

@@ -390,6 +390,10 @@ private fun TransactionRow(transaction: Transaction) {
                     modifier = Modifier.size(24.dp)
                 )
             }
+            // Covers the icon, which stays visible if the flag cannot be loaded.
+            flagCodeOfCurrency(transaction.currency)?.let { flag ->
+                FlagBadge(countryCode = flag, size = 52.dp)
+            }
             StatusBadge(
                 status = transaction.status,
                 modifier = Modifier.align(Alignment.BottomEnd)
