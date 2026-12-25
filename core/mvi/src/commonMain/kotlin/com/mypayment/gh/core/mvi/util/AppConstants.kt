@@ -16,7 +16,5 @@ object AppConstants {
     const val FIFE_TWELVE = 512
     const val MONEY_LINK = "https://moneylink.app/pay"
     const val SIXTY_FOUR = 64
-    val OTP_RANGE = 100000..999999
-    val UNIQUE_ID = 1..16
 
 }
