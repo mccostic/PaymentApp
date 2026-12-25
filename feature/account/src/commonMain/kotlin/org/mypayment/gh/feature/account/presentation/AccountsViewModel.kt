@@ -1,5 +1,8 @@
 package org.mypayment.gh.feature.account.presentation
 
+import paymentapp.core.designsystem.generated.resources.Res
+import paymentapp.core.designsystem.generated.resources.error_generic
+import com.mypayment.gh.core.designsystem.UiText
 import org.mypayment.gh.feature.account.domain.model.Account
 import org.mypayment.gh.feature.account.domain.usecase.SetAccountActiveUseCase
 import com.mypayment.gh.core.mvi.MviViewModel
@@ -172,6 +175,6 @@ class AccountsViewModel(
     }
 
     override fun onBusinessError(e: BusinessException) {
-        setState { copy(isUpdatingAccount = false, updateError = e.message ?: "An error occurred") }
+        setState { copy(isUpdatingAccount = false, updateError = UiText.orElse(e.message, Res.string.error_generic)) }
     }
 }

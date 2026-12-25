@@ -1,5 +1,11 @@
 package org.mypayment.gh.feature.share.presentation
 
+import paymentapp.core.designsystem.generated.resources.Res
+import paymentapp.core.designsystem.generated.resources.payment_link
+import paymentapp.core.designsystem.generated.resources.qr_save_failed
+import paymentapp.core.designsystem.generated.resources.qr_saved
+import paymentapp.core.designsystem.generated.resources.qr_share_title
+import org.jetbrains.compose.resources.getString
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -39,19 +45,19 @@ fun SharePaymentScreenWrapper(
                 }
                 is SharePaymentEffect.ShowSuccess -> {
                     scope.launch {
-                        snackBarHostState.showSnackbar(eff.message)
+                        snackBarHostState.showSnackbar(eff.message.resolve())
                     }
                 }
                 is SharePaymentEffect.ShowError -> {
                     scope.launch {
-                        snackBarHostState.showSnackbar(eff.message)
+                        snackBarHostState.showSnackbar(eff.message.resolve())
                     }
                 }
                 is SharePaymentEffect.CopyToClipboard -> {
-                    clipboardManager.copyToClipboard(eff.text)
+                    clipboardManager.copyToClipboard(eff.text, getString(Res.string.payment_link))
                 }
                 is SharePaymentEffect.ShareContent -> {
-                    shareManager.shareText(eff.text, eff.title)
+                    shareManager.shareText(eff.text.resolve(), eff.title.resolve())
                 }
                 is SharePaymentEffect.SaveImage -> {
                     val success = fileManager.saveImageToGallery(
@@ -60,12 +66,12 @@ fun SharePaymentScreenWrapper(
                     )
                     scope.launch {
                         snackBarHostState.showSnackbar(
-                            if (success) "QR code saved" else "Failed to save QR code"
+                            getString(if (success) Res.string.qr_saved else Res.string.qr_save_failed)
                         )
                     }
                 }
                 is SharePaymentEffect.ShareImage -> {
-                    shareManager.shareImage(eff.qrCodeBitmap, "Payment QR Code")
+                    shareManager.shareImage(eff.qrCodeBitmap, getString(Res.string.qr_share_title))
                 }
             }
         }

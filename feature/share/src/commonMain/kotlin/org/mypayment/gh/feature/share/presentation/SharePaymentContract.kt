@@ -1,5 +1,6 @@
 package org.mypayment.gh.feature.share.presentation
 
+import com.mypayment.gh.core.designsystem.UiText
 import androidx.compose.ui.graphics.ImageBitmap
 import org.mypayment.gh.feature.account.domain.model.Account
 
@@ -30,7 +31,7 @@ data class SharePaymentState(
     val paymentLink: String = "",
     val qrCodeData: String = "",
     val loading: Boolean = false,
-    val error: String? = null,
+    val error: UiText? = null,
     val bitmap: ImageBitmap? = null,
     val currency: String?=null
 )
@@ -41,10 +42,10 @@ enum class ShareMethod {
 
 sealed interface SharePaymentEffect {
     object NavigateBack : SharePaymentEffect
-    data class ShowSuccess(val message: String) : SharePaymentEffect
-    data class ShowError(val message: String) : SharePaymentEffect
+    data class ShowSuccess(val message: UiText) : SharePaymentEffect
+    data class ShowError(val message: UiText) : SharePaymentEffect
     data class CopyToClipboard(val text: String) : SharePaymentEffect
-    data class ShareContent(val text: String, val title: String) : SharePaymentEffect
+    data class ShareContent(val text: UiText, val title: UiText) : SharePaymentEffect
     data class SaveImage(val qrCodeBitmap: ByteArray) : SharePaymentEffect {
         override fun equals(other: Any?): Boolean {
             if (this === other) return true

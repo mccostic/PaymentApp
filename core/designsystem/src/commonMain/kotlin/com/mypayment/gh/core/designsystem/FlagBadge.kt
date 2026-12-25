@@ -20,7 +20,8 @@ fun FlagBadge(
 ) {
     if (countryCode.length != 2) return
     AsyncImage(
-        model = "https://flagcdn.com/w40/${countryCode.lowercase()}.png",
+        // Large badges need a larger image to stay sharp.
+        model = "https://flagcdn.com/w${if (size > 32.dp) 160 else 40}/${countryCode.lowercase()}.png",
         contentDescription = null,
         contentScale = ContentScale.Crop,
         modifier = modifier

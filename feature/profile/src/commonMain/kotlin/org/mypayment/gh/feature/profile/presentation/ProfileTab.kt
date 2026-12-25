@@ -1,5 +1,25 @@
 package org.mypayment.gh.feature.profile.presentation
 
+import paymentapp.core.designsystem.generated.resources.Res
+import paymentapp.core.designsystem.generated.resources.about_us
+import paymentapp.core.designsystem.generated.resources.account
+import paymentapp.core.designsystem.generated.resources.account_limits
+import paymentapp.core.designsystem.generated.resources.account_verified
+import paymentapp.core.designsystem.generated.resources.appearance
+import paymentapp.core.designsystem.generated.resources.approved
+import paymentapp.core.designsystem.generated.resources.copy_phone
+import paymentapp.core.designsystem.generated.resources.get_help
+import paymentapp.core.designsystem.generated.resources.my_account
+import paymentapp.core.designsystem.generated.resources.notifications
+import paymentapp.core.designsystem.generated.resources.section_profile
+import paymentapp.core.designsystem.generated.resources.section_support
+import paymentapp.core.designsystem.generated.resources.security_settings
+import paymentapp.core.designsystem.generated.resources.sign_out
+import paymentapp.core.designsystem.generated.resources.theme_dark
+import paymentapp.core.designsystem.generated.resources.theme_light
+import paymentapp.core.designsystem.generated.resources.theme_system
+import paymentapp.core.designsystem.generated.resources.verification_status
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -80,7 +100,7 @@ private fun ProfileContent(
     modifier: Modifier = Modifier
 ) {
     val fullName = listOfNotNull(state.userFirstName, state.userLastName)
-        .joinToString(" ").ifBlank { "My Account" }
+        .joinToString(" ").ifBlank { stringResource(Res.string.my_account) }
     val initials = listOfNotNull(
         state.userFirstName?.firstOrNull(),
         state.userLastName?.firstOrNull()
@@ -99,7 +119,7 @@ private fun ProfileContent(
 
         Spacer(modifier = Modifier.height(MLinkSpacing.Large))
 
-        SectionLabel("PROFILE")
+        SectionLabel(stringResource(Res.string.section_profile))
         Spacer(modifier = Modifier.height(6.dp))
 
         MenuCard(
@@ -107,30 +127,30 @@ private fun ProfileContent(
         ) {
             MenuRow(
                 icon = MLinkIcons.User(),
-                label = "Account",
-                subtitle = "Account verified",
+                label = stringResource(Res.string.account),
+                subtitle = stringResource(Res.string.account_verified),
                 subtitleColor = MLinkColors.Green500
             )
             RowDivider()
             MenuRow(
                 icon = MLinkIcons.CheckCircle(),
-                label = "Verification Status",
-                subtitle = "Approved",
+                label = stringResource(Res.string.verification_status),
+                subtitle = stringResource(Res.string.approved),
                 subtitleColor = MLinkColors.Green500
             )
             RowDivider()
             MenuRow(
                 icon = MLinkIcons.CreditCard(),
-                label = "Account Limits"
+                label = stringResource(Res.string.account_limits)
             )
             RowDivider()
             MenuRow(
                 icon = MLinkIcons.Settings(),
-                label = "Appearance",
+                label = stringResource(Res.string.appearance),
                 subtitle = when (state.themePreference) {
-                    ThemePreference.LIGHT -> "Light"
-                    ThemePreference.DARK -> "Dark"
-                    ThemePreference.SYSTEM -> "System default"
+                    ThemePreference.LIGHT -> stringResource(Res.string.theme_light)
+                    ThemePreference.DARK -> stringResource(Res.string.theme_dark)
+                    ThemePreference.SYSTEM -> stringResource(Res.string.theme_system)
                 },
                 trailingIcon = if (appearanceExpanded) MLinkIcons.ExpandUp() else MLinkIcons.ExpandDown(),
                 onClick = { appearanceExpanded = !appearanceExpanded }
@@ -139,41 +159,41 @@ private fun ProfileContent(
                 Column {
                     RowDivider()
                     ThemeRow(
-                        label = "Light",
+                        label = stringResource(Res.string.theme_light),
                         selected = state.themePreference == ThemePreference.LIGHT,
                         onClick = { action(ProfileIntent.SetTheme(ThemePreference.LIGHT)) }
                     )
                     RowDivider()
                     ThemeRow(
-                        label = "Dark",
+                        label = stringResource(Res.string.theme_dark),
                         selected = state.themePreference == ThemePreference.DARK,
                         onClick = { action(ProfileIntent.SetTheme(ThemePreference.DARK)) }
                     )
                     RowDivider()
                     ThemeRow(
-                        label = "System default",
+                        label = stringResource(Res.string.theme_system),
                         selected = state.themePreference == ThemePreference.SYSTEM,
                         onClick = { action(ProfileIntent.SetTheme(ThemePreference.SYSTEM)) }
                     )
                 }
             }
             RowDivider()
-            MenuRow(icon = MLinkIcons.Shield(), label = "Security Settings")
+            MenuRow(icon = MLinkIcons.Shield(), label = stringResource(Res.string.security_settings))
             RowDivider()
-            MenuRow(icon = MLinkIcons.Bell(), label = "Notifications")
+            MenuRow(icon = MLinkIcons.Bell(), label = stringResource(Res.string.notifications))
         }
 
         Spacer(modifier = Modifier.height(MLinkSpacing.Large))
 
-        SectionLabel("SUPPORT")
+        SectionLabel(stringResource(Res.string.section_support))
         Spacer(modifier = Modifier.height(6.dp))
 
         MenuCard(
             modifier = Modifier.padding(horizontal = MLinkSpacing.Medium)
         ) {
-            MenuRow(icon = MLinkIcons.Phone(), label = "About Us")
+            MenuRow(icon = MLinkIcons.Phone(), label = stringResource(Res.string.about_us))
             RowDivider()
-            MenuRow(icon = MLinkIcons.Mobile(), label = "Get Help")
+            MenuRow(icon = MLinkIcons.Mobile(), label = stringResource(Res.string.get_help))
         }
 
         Spacer(modifier = Modifier.height(MLinkSpacing.XLarge))
@@ -201,7 +221,7 @@ private fun ProfileContent(
                 )
                 Spacer(modifier = Modifier.width(MLinkSpacing.Small))
                 Text(
-                    text = "Sign Out",
+                    text = stringResource(Res.string.sign_out),
                     style = MLinkTypography.BodyLarge,
                     fontWeight = FontWeight.Medium,
                     color = MLinkColors.Red500
@@ -297,7 +317,7 @@ private fun ProfileHeader(initials: String, fullName: String, phone: String) {
                     Spacer(modifier = Modifier.width(6.dp))
                     Icon(
                         painter = MLinkIcons.Copy(),
-                        contentDescription = "Copy phone",
+                        contentDescription = stringResource(Res.string.copy_phone),
                         tint = phoneCopyTint,
                         modifier = Modifier.size(14.dp)
                     )

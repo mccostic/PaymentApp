@@ -1,5 +1,6 @@
 package org.mypayment.gh.feature.request.presentation
 
+import com.mypayment.gh.core.designsystem.UiText
 import org.mypayment.gh.feature.account.domain.model.Account
 
 sealed interface CreateRequestIntent {
@@ -25,7 +26,7 @@ data class CreateRequestState(
     val loading: Boolean = false,
     val isLoadingAccounts: Boolean = true,
     val accountsLoadFailed: Boolean = false,
-    val error: String? = null
+    val error: UiText? = null
 )
 
 sealed interface CreateRequestEffect {
@@ -40,6 +41,6 @@ sealed interface CreateRequestEffect {
         val currency: String
     ) : CreateRequestEffect
     object NavigateToAddAccount : CreateRequestEffect
-    data class ShowSuccess(val message: String) : CreateRequestEffect
-    data class ShowError(val message: String) : CreateRequestEffect
+    data class ShowSuccess(val message: UiText) : CreateRequestEffect
+    data class ShowError(val message: UiText) : CreateRequestEffect
 }

@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Every user-facing string in the app. To add a language, copy this file to
+  ../values-<language code>/strings.xml (for example values-nl) and translate the text.
+  Keep the names, and keep placeholders such as %1$s; they may be moved within a sentence.
+-->
+<resources>
+
+    <!-- Common -->
+    <string name="app_name" translatable="false">MoneyLink</string>
+    <string name="app_tagline">Simple payment requests</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
+    <string name="done">Done</string>
+    <string name="back">Back</string>
+    <string name="error">Error</string>
+    <string name="sorry">Sorry!</string>
+    <string name="success">Success</string>
+    <string name="selected">Selected</string>
+    <string name="try_again">Try again</string>
+    <string name="mobile_money">Mobile Money</string>
+    <string name="bank">Bank</string>
+    <string name="bank_account">Bank Account</string>
+    <string name="add_account">Add account</string>
+    <string name="change">Change</string>
+    <string name="save">Save</string>
+    <string name="sending">Sending...</string>
+
+    <!-- Errors -->
+    <string name="error_server">Server error (%1$d). Please try again.</string>
+    <string name="error_authentication">Authentication error. Please sign in again.</string>
+    <string name="error_network">Network error. Please check your connection.</string>
+    <string name="error_unknown">Something went wrong. Please try again.</string>
+    <string name="error_access_denied">Access denied</string>
+    <string name="error_not_found">Not found</string>
+    <string name="error_generic">An error occurred</string>
+    <string name="error_something_wrong">Something went wrong</string>
+
+    <!-- Countries -->
+    <string name="country_ghana">Ghana</string>
+    <string name="country_canada">Canada</string>
+    <string name="country_netherlands">Netherlands</string>
+    <string name="change_country">Change country</string>
+    <string name="select_country">Select country</string>
+
+    <!-- Sign in -->
+    <string name="logo_description">MLink Logo</string>
+    <string name="send_verification_code">Send verification code</string>
+    <string name="invalid_credentials">Invalid credentials</string>
+    <string name="code_sent_to">Verification code successfully sent to %1$s</string>
+    <string name="phone_required">Phone number is required</string>
+    <string name="phone_invalid_for_country">Please enter a valid %1$s phone number</string>
+    <string name="phone_invalid_format">Invalid phone number format</string>
+    <string name="phone_not_registered">Phone number not registered</string>
+    <string name="too_many_attempts">Too many attempts. Please try again later</string>
+    <string name="sms_unavailable">SMS service unavailable. Please try again</string>
+    <string name="send_code_failed">Failed to send verification code</string>
+
+    <!-- Verification and sign up -->
+    <string name="phone">Phone</string>
+    <string name="enter_verification_code">Enter verification code</string>
+    <string name="sent_to">Sent to %1$s</string>
+    <string name="new_code_sent_successfully">New code sent successfully!</string>
+    <string name="new_code_sent">New code sent!</string>
+    <string name="resend_code">Resend code</string>
+    <string name="enter_six_digit_code">Please enter the 6-digit code</string>
+    <string name="invalid_code">Invalid verification code</string>
+    <string name="code_expired">Code expired. Please request a new one</string>
+    <string name="too_many_requests">Too many requests. Please wait before trying again</string>
+    <string name="service_unavailable">Service unavailable. Please try again</string>
+    <string name="verification_failed">Verification failed</string>
+    <string name="complete_profile_title">Complete Your Profile</string>
+    <string name="complete_profile_subtitle">Tell us your name to get started</string>
+    <string name="first_name">First name</string>
+    <string name="last_name">Last name</string>
+    <string name="create_account">Create Account</string>
+    <string name="first_name_required">First name is required</string>
+    <string name="last_name_required">Last name is required</string>
+    <string name="signup_failed">Signup failed</string>
+
+    <!-- Navigation -->
+    <string name="tab_request">Request</string>
+    <string name="tab_history">History</string>
+    <string name="tab_accounts">Accounts</string>
+    <string name="tab_profile">Profile</string>
+
+    <!-- Accounts -->
+    <string name="no_accounts_title">No accounts yet</string>
+    <string name="no_accounts_subtitle">Add a bank or mobile money account to get started</string>
+    <string name="deactivate">Deactivate</string>
+    <string name="deactivate_account_title">Deactivate account?</string>
+    <string name="deactivate_account_message">%1$s •••• %2$s will no longer be available to receive money. You can reactivate it here at any time.</string>
+    <string name="reactivate">Reactivate</string>
+    <string name="reactivate_account_title">Reactivate account?</string>
+    <string name="reactivate_account_message">%1$s •••• %2$s is deactivated. Reactivate it to receive money with it again.</string>
+    <string name="account_label_optional">Account label (optional)</string>
+    <string name="set_as_default">Set as default account</string>
+    <string name="save_changes">Save Changes</string>
+    <string name="request_payment">Request Payment</string>
+    <string name="inactive">Inactive</string>
+    <string name="default_badge">Default</string>
+
+    <!-- Add account -->
+    <string name="add_account_title">Add Account</string>
+    <string name="account">Account</string>
+    <string name="choose_account_type">Choose account type</string>
+    <string name="select_provider_title">Select provider</string>
+    <string name="enter_account_details">Enter account details</string>
+    <string name="where_should_payments_go">Where should payments be sent?</string>
+    <string name="choose_your_bank">Choose your bank</string>
+    <string name="choose_your_momo_provider">Choose your mobile money provider</string>
+    <string name="enter_your_account_number">Enter your account number</string>
+    <string name="select_a_provider">Select a provider</string>
+    <string name="select_bank">Select Bank</string>
+    <string name="select_momo_provider">Select Mobile Money Provider</string>
+    <string name="change_account_type">Change account type</string>
+    <string name="link_bank_account">Link a bank account</string>
+    <string name="link_momo_wallet">Link a mobile money wallet</string>
+    <string name="want_to_change_type">Want to change account type?</string>
+    <string name="account_number">Account number</string>
+    <string name="momo_number">Mobile money number</string>
+    <string name="bank_number_hint">Enter your bank account number</string>
+    <string name="momo_number_hint">Enter your mobile money number (e.g., 0241234567)</string>
+    <string name="adding">Adding...</string>
+    <string name="provider_required">Please select a provider</string>
+    <string name="account_number_too_short">Account number must be at least 10 digits</string>
+    <string name="account_added">Account added successfully</string>
+    <string name="add_account_failed">Failed to add account</string>
+
+    <!-- History -->
+    <string name="no_transactions_title">No transactions yet</string>
+    <string name="no_transactions_subtitle">Your payment requests will appear here</string>
+    <string name="no_results_for">No results for "%1$s"</string>
+    <string name="try_different_search">Try a different search term</string>
+    <string name="search_hint">Search...</string>
+    <string name="clear">Clear</string>
+    <string name="status_completed">Completed</string>
+    <string name="status_pending">Pending</string>
+    <string name="status_cancelled">Cancelled</string>
+    <string name="status_expired">Expired</string>
+    <string name="any_amount">Any amount</string>
+    <string name="today">Today</string>
+    <string name="yesterday">Yesterday</string>
+    <string name="date_format">%1$s %2$s, %3$s</string>
+
+    <!-- Profile -->
+    <string name="my_account">My Account</string>
+    <string name="section_profile">PROFILE</string>
+    <string name="section_support">SUPPORT</string>
+    <string name="account_verified">Account verified</string>
+    <string name="verification_status">Verification Status</string>
+    <string name="approved">Approved</string>
+    <string name="account_limits">Account Limits</string>
+    <string name="appearance">Appearance</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_system">System default</string>
+    <string name="security_settings">Security Settings</string>
+    <string name="notifications">Notifications</string>
+    <string name="about_us">About Us</string>
+    <string name="get_help">Get Help</string>
+    <string name="sign_out">Sign Out</string>
+    <string name="copy_phone">Copy phone</string>
+
+    <!-- Payment requests -->
+    <string name="request_details_title">Payment request details</string>
+    <string name="purpose_hint">What's this for?</string>
+    <string name="let_payer_enter_amount">Let payer enter amount</string>
+    <string name="choose_receiving_account">Choose account to receive money</string>
+    <string name="collapse">Collapse</string>
+    <string name="expand">Expand</string>
+    <string name="show_more">Show more (%1$d more)</string>
+    <string name="no_accounts_added">No accounts added yet</string>
+    <string name="select_account_to_receive">Select an account to receive payments</string>
+    <string name="creating">Creating...</string>
+    <string name="create_request">Create request</string>
+    <string name="accounts_load_failed_title">Couldn't load your accounts</string>
+    <string name="accounts_load_failed_message">Check your connection and try again.</string>
+    <string name="accounts_deactivated_title">Your accounts are deactivated</string>
+    <string name="accounts_deactivated_message">Reactivate an account to create a payment request.</string>
+    <string name="reactivate_an_account">Reactivate an account</string>
+    <string name="add_account_to_receive">Add an account to receive money, then you can create a payment request.</string>
+    <string name="account_required">Please select an account</string>
+    <string name="amount_required">Please enter an amount</string>
+    <string name="request_created">Payment request created</string>
+    <string name="create_request_failed">Failed to create payment request</string>
+
+    <!-- Paying a request -->
+    <string name="payment_initiated_title">Payment Initiated!</string>
+    <string name="payment_initiated_body">Your payment has been initiated.</string>
+    <string name="payment_initiated">Payment initiated</string>
+    <string name="payment_initiated_successfully">Payment initiated successfully</string>
+    <string name="payment_request_title">Payment Request</string>
+    <string name="paid_via">via %1$s</string>
+    <string name="payer_phone_hint">Your phone number (optional)</string>
+    <string name="amount_with_currency">Amount (%1$s)</string>
+    <string name="pay_now">Pay Now</string>
+
+    <!-- Sharing -->
+    <string name="share_request_title">Share Payment Request</string>
+    <string name="amount_to_be_entered">Amount to be entered</string>
+    <string name="payment_for">Payment for</string>
+    <string name="share_as_link">Share as link</string>
+    <string name="share_as_link_subtitle">Copy or share payment link</string>
+    <string name="share_as_qr">Share as QR code</string>
+    <string name="share_as_qr_subtitle">Scan this QR code to make a payment</string>
+    <string name="payment_link">Payment link</string>
+    <string name="copy_link">Copy link</string>
+    <string name="share_link">Share link</string>
+    <string name="qr_code">QR Code</string>
+    <string name="share_qr">Share QR code</string>
+    <string name="qr_saved">QR code saved</string>
+    <string name="qr_save_failed">Failed to save QR code</string>
+    <string name="qr_share_title">Payment QR Code</string>
+    <string name="link_copied">Link copied to clipboard</string>
+    <string name="share_message">Pay me for %1$s: %2$s</string>
+    <string name="qr_unavailable">QR code not available</string>
+    <string name="share_failed">Failed to generate share content</string>
+
+    <plurals name="attempts_remaining">
+        <item quantity="one">%1$d attempt remaining</item>
+        <item quantity="other">%1$d attempts remaining</item>
+    </plurals>
+
+    <string-array name="months_short">
+        <item>Jan</item>
+        <item>Feb</item>
+        <item>Mar</item>
+        <item>Apr</item>
+        <item>May</item>
+        <item>Jun</item>
+        <item>Jul</item>
+        <item>Aug</item>
+        <item>Sep</item>
+        <item>Oct</item>
+        <item>Nov</item>
+        <item>Dec</item>
+    </string-array>
+</resources>

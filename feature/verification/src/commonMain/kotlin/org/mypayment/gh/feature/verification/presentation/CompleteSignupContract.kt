@@ -1,5 +1,7 @@
 package org.mypayment.gh.feature.verification.presentation
 
+import com.mypayment.gh.core.designsystem.UiText
+
 sealed interface CompleteSignupIntent {
     data class Initialize(val signupTicket: String, val phoneNumber: String) : CompleteSignupIntent
     data class FirstNameChanged(val value: String) : CompleteSignupIntent
@@ -13,7 +15,7 @@ data class CompleteSignupState(
     val firstName: String = "",
     val lastName: String = "",
     val loading: Boolean = false,
-    val error: String? = null
+    val error: UiText? = null
 )
 
 sealed interface CompleteSignupEffect {

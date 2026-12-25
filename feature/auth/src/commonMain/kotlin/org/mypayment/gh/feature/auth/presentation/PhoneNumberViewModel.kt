@@ -1,5 +1,14 @@
 package org.mypayment.gh.feature.auth.presentation
 
+import paymentapp.core.designsystem.generated.resources.Res
+import paymentapp.core.designsystem.generated.resources.phone_invalid_for_country
+import paymentapp.core.designsystem.generated.resources.phone_invalid_format
+import paymentapp.core.designsystem.generated.resources.phone_not_registered
+import paymentapp.core.designsystem.generated.resources.phone_required
+import paymentapp.core.designsystem.generated.resources.send_code_failed
+import paymentapp.core.designsystem.generated.resources.sms_unavailable
+import paymentapp.core.designsystem.generated.resources.too_many_attempts
+import com.mypayment.gh.core.designsystem.UiText
 import androidx.lifecycle.viewModelScope
 import com.mypayment.gh.core.mvi.MviViewModel
 import com.mypayment.gh.core.network.BusinessException
@@ -83,14 +92,14 @@ class PhoneNumberViewModel(
 
         // Validation
         if (phoneNumber.isBlank()) {
-            setState { copy(error = "Phone number is required") }
+            setState { copy(error = UiText.of(Res.string.phone_required)) }
             return
         }
 
         val country = state.value.country
         val e164 = country.toE164(phoneNumber)
         if (e164 == null) {
-            setState { copy(error = "Please enter a valid ${country.displayName} phone number") }
+            setState { copy(error = UiText.of(Res.string.phone_invalid_for_country, UiText.of(country.nameResource))) }
             return
         }
 
@@ -113,7 +122,7 @@ class PhoneNumberViewModel(
                 setState {
                     copy(
                         loading = false,
-                        error = e.message ?: "Invalid phone number format"
+                        error = UiText.orElse(e.message, Res.string.phone_invalid_format)
                     )
                 }
             }
@@ -122,7 +131,7 @@ class PhoneNumberViewModel(
                 setState {
                     copy(
                         loading = false,
-                        error = e.message ?: "Phone number not registered"
+                        error = UiText.orElse(e.message, Res.string.phone_not_registered)
                     )
                 }
             }
@@ -131,7 +140,7 @@ class PhoneNumberViewModel(
                 setState {
                     copy(
                         loading = false,
-                        error = e.message ?: "Too many attempts. Please try again later"
+                        error = UiText.orElse(e.message, Res.string.too_many_attempts)
                     )
                 }
             }
@@ -140,7 +149,7 @@ class PhoneNumberViewModel(
                 setState {
                     copy(
                         loading = false,
-                        error = e.message ?: "SMS service unavailable. Please try again"
+                        error = UiText.orElse(e.message, Res.string.sms_unavailable)
                     )
                 }
             }
@@ -149,7 +158,7 @@ class PhoneNumberViewModel(
                 setState {
                     copy(
                         loading = false,
-                        error = e.message ?: "Failed to send verification code"
+                        error = UiText.orElse(e.message, Res.string.send_code_failed)
                     )
                 }
             }

@@ -1,5 +1,19 @@
 package org.mypayment.gh.feature.request.presentation
 
+import paymentapp.core.designsystem.generated.resources.Res
+import paymentapp.core.designsystem.generated.resources.accounts_deactivated_message
+import paymentapp.core.designsystem.generated.resources.accounts_deactivated_title
+import paymentapp.core.designsystem.generated.resources.accounts_load_failed_message
+import paymentapp.core.designsystem.generated.resources.accounts_load_failed_title
+import paymentapp.core.designsystem.generated.resources.add_account
+import paymentapp.core.designsystem.generated.resources.add_account_to_receive
+import paymentapp.core.designsystem.generated.resources.create_request
+import paymentapp.core.designsystem.generated.resources.creating
+import paymentapp.core.designsystem.generated.resources.no_accounts_added
+import paymentapp.core.designsystem.generated.resources.reactivate_an_account
+import paymentapp.core.designsystem.generated.resources.try_again
+import org.jetbrains.compose.resources.stringResource
+import com.mypayment.gh.core.designsystem.asString
 import androidx.compose.foundation.background
 import com.mypayment.gh.core.designsystem.MLinkIcons
 import androidx.compose.ui.unit.dp
@@ -75,7 +89,7 @@ fun CreateRequestScreen(
                         .background(MaterialTheme.colorScheme.surface)
                 ) {
                     MLGreenButton(
-                        text = if (state.loading) "Creating..." else "Create request",
+                        text = if (state.loading) stringResource(Res.string.creating) else stringResource(Res.string.create_request),
                         onClick = { action(CreateRequestIntent.CreatePaymentRequest) },
                         enabled = isButtonEnabled,
                         modifier = Modifier
@@ -104,7 +118,7 @@ fun CreateRequestScreen(
                             amount = state.amount,
                             description = state.description,
                             allowPayerAmount = state.allowPayerAmount,
-                            error = state.error,
+                            error = state.error?.asString(),
                             onSelectAccount = { action(CreateRequestIntent.SelectAccount(it?.id)) },
                             onAmountChange = { action(CreateRequestIntent.UpdateAmount(it)) },
                             onDescriptionChange = { action(CreateRequestIntent.UpdateDescription(it)) },
@@ -126,9 +140,9 @@ fun CreateRequestScreen(
 
             state.accountsLoadFailed -> {
                 AccountsPlaceholder(
-                    title = "Couldn't load your accounts",
-                    message = "Check your connection and try again.",
-                    buttonText = "Try again",
+                    title = stringResource(Res.string.accounts_load_failed_title),
+                    message = stringResource(Res.string.accounts_load_failed_message),
+                    buttonText = stringResource(Res.string.try_again),
                     onButtonClick = { action(CreateRequestIntent.RetryLoadAccounts) },
                     modifier = modifier.fillMaxSize().padding(paddingValues).padding(MLinkSpacing.Large)
                 )
@@ -136,9 +150,9 @@ fun CreateRequestScreen(
 
             state.inactiveAccounts.isNotEmpty() -> {
                 AccountsPlaceholder(
-                    title = "Your accounts are deactivated",
-                    message = "Reactivate an account to create a payment request.",
-                    buttonText = "Reactivate an account",
+                    title = stringResource(Res.string.accounts_deactivated_title),
+                    message = stringResource(Res.string.accounts_deactivated_message),
+                    buttonText = stringResource(Res.string.reactivate_an_account),
                     onButtonClick = onShowMoreAccounts,
                     modifier = modifier.fillMaxSize().padding(paddingValues).padding(MLinkSpacing.Large)
                 )
@@ -146,9 +160,9 @@ fun CreateRequestScreen(
 
             else -> {
                 AccountsPlaceholder(
-                    title = "No accounts added yet",
-                    message = "Add an account to receive money, then you can create a payment request.",
-                    buttonText = "Add account",
+                    title = stringResource(Res.string.no_accounts_added),
+                    message = stringResource(Res.string.add_account_to_receive),
+                    buttonText = stringResource(Res.string.add_account),
                     onButtonClick = onNavigateToAddAccount,
                     buttonIcon = {
                         Icon(

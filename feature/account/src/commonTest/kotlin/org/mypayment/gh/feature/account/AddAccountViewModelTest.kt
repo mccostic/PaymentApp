@@ -1,5 +1,10 @@
 package org.mypayment.gh.feature.account
 
+import com.mypayment.gh.core.designsystem.UiText
+import paymentapp.core.designsystem.generated.resources.Res
+import paymentapp.core.designsystem.generated.resources.account_added
+import paymentapp.core.designsystem.generated.resources.account_number_too_short
+import paymentapp.core.designsystem.generated.resources.provider_required
 import app.cash.turbine.test
 import kotlinx.coroutines.test.runTest
 import org.koin.core.component.KoinComponent
@@ -116,7 +121,7 @@ class AddAccountViewModelTest : KoinComponent {
             awaitItem()
             viewModel.sendIntent(AddAccountIntent.SubmitAccount)
             val state = awaitItem()
-            assertEquals("Please select a provider", state.error)
+            assertEquals(UiText.of(Res.string.provider_required), state.error)
             assertFalse(state.loading)
         }
     }
@@ -132,7 +137,7 @@ class AddAccountViewModelTest : KoinComponent {
             awaitItem()
             viewModel.sendIntent(AddAccountIntent.SubmitAccount)
             val state = awaitItem()
-            assertEquals("Account number must be at least 10 digits", state.error)
+            assertEquals(UiText.of(Res.string.account_number_too_short), state.error)
         }
     }
 
@@ -150,7 +155,7 @@ class AddAccountViewModelTest : KoinComponent {
 
             val effect1 = awaitItem()
             assertTrue(effect1 is AddAccountEffect.ShowSuccess)
-            assertEquals("Account added successfully", (effect1 as AddAccountEffect.ShowSuccess).message)
+            assertEquals(UiText.of(Res.string.account_added), (effect1 as AddAccountEffect.ShowSuccess).message)
 
             val effect2 = awaitItem()
             assertTrue(effect2 is AddAccountEffect.AccountAdded)

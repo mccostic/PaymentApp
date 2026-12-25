@@ -1,5 +1,9 @@
 package org.mypayment.gh.app
 
+import paymentapp.core.designsystem.generated.resources.Res
+import paymentapp.core.designsystem.generated.resources.app_name
+import paymentapp.core.designsystem.generated.resources.app_tagline
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -106,7 +110,7 @@ fun SplashScreen(onComplete: () -> Unit) {
                     verticalArrangement = Arrangement.spacedBy(MLinkSpacing.Small)
                 ) {
                     Text(
-                        text = "MoneyLink",
+                        text = stringResource(Res.string.app_name),
                         style = MLinkTypography.Heading1.copy(color = Color.White),
                         textAlign = TextAlign.Center,
                         modifier = Modifier
@@ -114,7 +118,7 @@ fun SplashScreen(onComplete: () -> Unit) {
                             .offset(y = titleOffset)
                     )
                     Text(
-                        text = "Simple payment requests",
+                        text = stringResource(Res.string.app_tagline),
                         style = MLinkTypography.Body.copy(color = subtitleColor),
                         textAlign = TextAlign.Center,
                         modifier = Modifier.alpha(subtitleAlpha)

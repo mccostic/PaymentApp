@@ -1,5 +1,13 @@
 package org.mypayment.gh.feature.request.presentation.components
 
+import paymentapp.core.designsystem.generated.resources.Res
+import paymentapp.core.designsystem.generated.resources.add_account
+import paymentapp.core.designsystem.generated.resources.add_account_title
+import paymentapp.core.designsystem.generated.resources.choose_receiving_account
+import paymentapp.core.designsystem.generated.resources.no_accounts_added
+import paymentapp.core.designsystem.generated.resources.select_account_to_receive
+import paymentapp.core.designsystem.generated.resources.selected
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -30,7 +38,7 @@ fun AccountSelectionCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "Choose account to receive money",
+                text = stringResource(Res.string.choose_receiving_account),
                 style = MLinkTypography.BodyLarge,
                 color = MLinkColors.Gray900
             )
@@ -40,7 +48,7 @@ fun AccountSelectionCard(
             ) {
                 Icon(
                     painter = MLinkIcons.Plus(),
-                    contentDescription = "Add account",
+                    contentDescription = stringResource(Res.string.add_account),
                     tint = MLinkColors.White,
                     modifier = Modifier.size(20.dp)
                 )
@@ -62,20 +70,20 @@ fun AccountSelectionCard(
                 )
                 Spacer(modifier = Modifier.height(MLinkSpacing.Medium))
                 Text(
-                    text = "No accounts added yet",
+                    text = stringResource(Res.string.no_accounts_added),
                     style = MLinkTypography.Body,
                     color = MLinkColors.Gray500
                 )
                 Spacer(modifier = Modifier.height(MLinkSpacing.Small))
                 MLPrimaryButton(
-                    text = "Add Account",
+                    text = stringResource(Res.string.add_account_title),
                     onClick = onAddAccount
                 )
             }
         } else {
             if (selectedAccount == null) {
                 InfoBanner(
-                    message = "Select an account to receive payments",
+                    message = stringResource(Res.string.select_account_to_receive),
                     icon = MLinkIcons.Info()
                 )
             }
@@ -146,7 +154,7 @@ private fun AccountItem(
         if (selected) {
             Icon(
                 painter = MLinkIcons.Check(),
-                contentDescription = "Selected",
+                contentDescription = stringResource(Res.string.selected),
                 tint = MLinkColors.Green500,
                 modifier = Modifier.size(20.dp)
             )

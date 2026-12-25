@@ -1,5 +1,12 @@
 package org.mypayment.gh.feature.request.presentation
 
+import paymentapp.core.designsystem.generated.resources.Res
+import paymentapp.core.designsystem.generated.resources.account_required
+import paymentapp.core.designsystem.generated.resources.amount_required
+import paymentapp.core.designsystem.generated.resources.create_request_failed
+import paymentapp.core.designsystem.generated.resources.error_generic
+import paymentapp.core.designsystem.generated.resources.request_created
+import com.mypayment.gh.core.designsystem.UiText
 import org.mypayment.gh.feature.account.domain.usecase.SetAccountActiveUseCase
 import com.mypayment.gh.core.mvi.MviViewModel
 import com.mypayment.gh.core.network.BusinessException
@@ -98,12 +105,12 @@ class CreateRequestViewModel(
         val s = state.value
 
         if (s.selectedAccount == null) {
-            setState { copy(error = "Please select an account") }
+            setState { copy(error = UiText.of(Res.string.account_required)) }
             return
         }
 
         if (!s.allowPayerAmount && s.amount.isBlank()) {
-            setState { copy(error = "Please enter an amount") }
+            setState { copy(error = UiText.of(Res.string.amount_required)) }
             return
         }
 
@@ -123,7 +130,7 @@ class CreateRequestViewModel(
             onSuccess = { result ->
                 val selectedAccount = s.selectedAccount
                 setState { copy(loading = false, amount = "", description = "", allowPayerAmount = false, selectedAccount = null) }
-                postEffect(CreateRequestEffect.ShowSuccess("Payment request created"))
+                postEffect(CreateRequestEffect.ShowSuccess(UiText.of(Res.string.request_created)))
                 postEffect(CreateRequestEffect.NavigateToShare(
                     requestId = result.id,
                     amount = result.amount.orEmpty(),
@@ -144,7 +151,7 @@ class CreateRequestViewModel(
     }
 
     override fun onBusinessError(e: BusinessException) {
-        setState { copy(loading = false, error = e.message ?: "Failed to create payment request") }
-        postEffect(CreateRequestEffect.ShowError(e.message ?: "An error occurred"))
+        setState { copy(loading = false, error = UiText.orElse(e.message, Res.string.create_request_failed)) }
+        postEffect(CreateRequestEffect.ShowError(UiText.orElse(e.message, Res.string.error_generic)))
     }
 }

@@ -1,5 +1,18 @@
 package org.mypayment.gh.feature.verification.presentation
 
+import paymentapp.core.designsystem.generated.resources.Res
+import paymentapp.core.designsystem.generated.resources.attempts_remaining
+import paymentapp.core.designsystem.generated.resources.enter_verification_code
+import paymentapp.core.designsystem.generated.resources.invalid_credentials
+import paymentapp.core.designsystem.generated.resources.new_code_sent_successfully
+import paymentapp.core.designsystem.generated.resources.phone
+import paymentapp.core.designsystem.generated.resources.resend_code
+import paymentapp.core.designsystem.generated.resources.sending
+import paymentapp.core.designsystem.generated.resources.sent_to
+import paymentapp.core.designsystem.generated.resources.sorry
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.pluralStringResource
+import com.mypayment.gh.core.designsystem.asString
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -105,7 +118,7 @@ fun VerificationScreen(
                 ) {
                     Icon(
                         painter = MLinkIcons.Phone(),
-                        contentDescription = "Phone",
+                        contentDescription = stringResource(Res.string.phone),
                         tint = MLinkColors.Green500,
                         modifier = Modifier.size(40.dp)
                     )
@@ -114,7 +127,7 @@ fun VerificationScreen(
                 Spacer(modifier = Modifier.height(MLinkSpacing.Large))
 
                 Text(
-                    text = "Enter verification code",
+                    text = stringResource(Res.string.enter_verification_code),
                     style = MLinkTypography.Heading2.copy(color = Color.White),
                     textAlign = TextAlign.Center
                 )
@@ -122,7 +135,7 @@ fun VerificationScreen(
                 Spacer(modifier = Modifier.height(MLinkSpacing.Small))
 
                 Text(
-                    text = "Sent to ${state.phoneNumber}",
+                    text = stringResource(Res.string.sent_to, state.phoneNumber),
                     style = MLinkTypography.Body.copy(color = subtitleColor),
                     textAlign = TextAlign.Center
                 )
@@ -149,14 +162,14 @@ fun VerificationScreen(
                     Spacer(modifier = Modifier.height(MLinkSpacing.Small))
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(
-                            text = state.error,
+                            text = state.error.asString(),
                             style = MLinkTypography.BodySmall,
                             color = MLinkColors.Red500,
                             textAlign = TextAlign.Center
                         )
                         if (state.attemptsRemaining != null) {
                             Text(
-                                text = "${state.attemptsRemaining} attempts remaining",
+                                text = pluralStringResource(Res.plurals.attempts_remaining, state.attemptsRemaining!!, state.attemptsRemaining!!),
                                 style = MLinkTypography.Caption,
                                 color = MLinkColors.Red500,
                                 textAlign = TextAlign.Center
@@ -169,7 +182,7 @@ fun VerificationScreen(
                 if (state.resendSuccess) {
                     Spacer(modifier = Modifier.height(MLinkSpacing.Small))
                     Text(
-                        text = "New code sent successfully!",
+                        text = stringResource(Res.string.new_code_sent_successfully),
                         style = MLinkTypography.BodySmall,
                         color = Color.White,
                         textAlign = TextAlign.Center
@@ -180,7 +193,7 @@ fun VerificationScreen(
 
                 // Resend Code Button
                 MLOutlinedButton(
-                    text = if (state.resendLoading) "Sending..." else "Resend code",
+                    text = if (state.resendLoading) stringResource(Res.string.sending) else stringResource(Res.string.resend_code),
                     onClick = {
                         action(VerificationIntent.ResendCode)
                     },
@@ -192,8 +205,8 @@ fun VerificationScreen(
 
     ErrorDialog(
         showDialog = state.showErrorDialog,
-        title = state.title ?: "Sorry!",
-        message = state.error ?: "Invalid credentials",
+        title = state.title?.asString() ?: stringResource(Res.string.sorry),
+        message = state.error?.asString() ?: stringResource(Res.string.invalid_credentials),
         onDismiss = { action(VerificationIntent.HideDialog) }
     )
 

@@ -1,5 +1,6 @@
 package org.mypayment.gh.feature.account.presentation
 
+import com.mypayment.gh.core.designsystem.UiText
 import org.mypayment.gh.feature.account.domain.model.Account
 
 sealed interface AccountsIntent {
@@ -36,7 +37,7 @@ data class AccountsState(
     val editLabel: String = "",
     val editIsDefault: Boolean = false,
     val isUpdatingAccount: Boolean = false,
-    val updateError: String? = null,
+    val updateError: UiText? = null,
     val accountToDeactivate: Account? = null,
     val accountToReactivate: Account? = null,
     /** The account being deactivated or reactivated. */

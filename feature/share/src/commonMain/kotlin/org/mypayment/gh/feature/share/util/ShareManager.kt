@@ -1,7 +1,7 @@
 package org.mypayment.gh.feature.share.util
 
 interface ClipboardManager {
-    fun copyToClipboard(text: String)
+    fun copyToClipboard(text: String, label: String)
 }
 
 interface ShareManager {

@@ -88,10 +88,10 @@ abstract class MviViewModel<I : Any, S : Any, E : Any>(
                 postCommon(CommonEffect.Unauthorised(e.serverMessage))
             }
             is AppException.Forbidden -> launchGuarded {
-                postCommon(CommonEffect.Toast(e.serverMessage ?: "Access denied"))
+                postCommon(CommonEffect.AccessDenied(e.serverMessage))
             }
             is AppException.NotFound -> launchGuarded {
-                postCommon(CommonEffect.Toast(e.serverMessage ?: "Not found"))
+                postCommon(CommonEffect.NotFound(e.serverMessage))
             }
             is AppException.Network  -> launchGuarded {
                 postCommon(CommonEffect.NetworkIssue)

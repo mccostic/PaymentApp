@@ -1,7 +1,7 @@
 package org.mypayment.gh.feature.share.platform
 
 expect class ClipboardManager {
-    fun copyToClipboard(text: String)
+    fun copyToClipboard(text: String, label: String)
 }
 
 // Share Manager

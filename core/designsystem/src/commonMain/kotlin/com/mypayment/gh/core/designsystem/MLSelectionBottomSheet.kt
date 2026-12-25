@@ -1,5 +1,8 @@
 package com.mypayment.gh.core.designsystem
 
+import paymentapp.core.designsystem.generated.resources.Res
+import paymentapp.core.designsystem.generated.resources.done
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -38,7 +41,9 @@ import androidx.compose.ui.unit.dp
 /** An option that can be listed in a selection bottom sheet. */
 interface SelectableItem {
     val id: String
-    val displayName: String
+    /** The option's name. Composable so that it can be translated. */
+    @Composable
+    fun displayName(): String
 
     /** Optional second line under [displayName]. */
     val supportingText: String? get() = null
@@ -113,7 +118,7 @@ fun <T : SelectableItem> MLMultiSelectBottomSheet(
     onConfirm: (Set<String>) -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
-    confirmText: String = "Done",
+    confirmText: String = stringResource(Res.string.done),
     leading: (@Composable (T) -> Unit)? = null
 ) {
     var draft by remember(selectedIds) { mutableStateOf(selectedIds) }
@@ -227,7 +232,7 @@ private fun <T : SelectableItem> OptionRow(
 
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = item.displayName,
+                text = item.displayName(),
                 style = MLinkTypography.BodyLarge,
                 color = MaterialTheme.colorScheme.onSurface
             )

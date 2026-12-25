@@ -1,5 +1,21 @@
 package org.mypayment.gh.feature.share.presentation
 
+import paymentapp.core.designsystem.generated.resources.Res
+import paymentapp.core.designsystem.generated.resources.amount_to_be_entered
+import paymentapp.core.designsystem.generated.resources.back
+import paymentapp.core.designsystem.generated.resources.copy_link
+import paymentapp.core.designsystem.generated.resources.payment_for
+import paymentapp.core.designsystem.generated.resources.payment_link
+import paymentapp.core.designsystem.generated.resources.qr_code
+import paymentapp.core.designsystem.generated.resources.save
+import paymentapp.core.designsystem.generated.resources.share_as_link
+import paymentapp.core.designsystem.generated.resources.share_as_link_subtitle
+import paymentapp.core.designsystem.generated.resources.share_as_qr
+import paymentapp.core.designsystem.generated.resources.share_as_qr_subtitle
+import paymentapp.core.designsystem.generated.resources.share_link
+import paymentapp.core.designsystem.generated.resources.share_qr
+import paymentapp.core.designsystem.generated.resources.share_request_title
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -66,7 +82,7 @@ fun SharePaymentScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = "Share Payment Request",
+                        text = stringResource(Res.string.share_request_title),
                         style = MLinkTypography.Heading3,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -75,7 +91,7 @@ fun SharePaymentScreen(
                     IconButton(onClick = onNavigateBack) {
                         Icon(
                             painter = MLinkIcons.ArrowLeft(),
-                            contentDescription = "Back",
+                            contentDescription = stringResource(Res.string.back),
                             tint = MaterialTheme.colorScheme.onSurface
                         )
                     }
@@ -148,7 +164,7 @@ private fun PaymentSummaryCard(
             verticalArrangement = Arrangement.spacedBy(MLinkSpacing.Medium)
         ) {
             Text(
-                text = if (allowPayerAmount) "Amount to be entered" else "${if (currency.isNotBlank()) currencySymbol(currency) else ""}$amount",
+                text = if (allowPayerAmount) stringResource(Res.string.amount_to_be_entered) else "${if (currency.isNotBlank()) currencySymbol(currency) else ""}$amount",
                 style = MLinkTypography.Heading1,
                 color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center
@@ -159,7 +175,7 @@ private fun PaymentSummaryCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Payment for",
+                    text = stringResource(Res.string.payment_for),
                     style = MLinkTypography.Body,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -192,15 +208,15 @@ private fun ShareMethodSelection(
     val items = listOf(
         ShareMethodItem(
             method = ShareMethod.LINK,
-            title = "Share as link",
-            subtitle = "Copy or share payment link",
+            title = stringResource(Res.string.share_as_link),
+            subtitle = stringResource(Res.string.share_as_link_subtitle),
             icon = Send(),
             onClick = onSelectLink
         ),
         ShareMethodItem(
             method = ShareMethod.QR_CODE,
-            title = "Share as QR code",
-            subtitle = "Scan this QR code to make a payment",
+            title = stringResource(Res.string.share_as_qr),
+            subtitle = stringResource(Res.string.share_as_qr_subtitle),
             icon = QRCode(),
             onClick = onSelectQR
         )
@@ -281,7 +297,7 @@ private fun LinkSharingCard(
             verticalArrangement = Arrangement.spacedBy(MLinkSpacing.Medium)
         ) {
             Text(
-                text = "Payment link",
+                text = stringResource(Res.string.payment_link),
                 style = MLinkTypography.BodyLarge,
                 color = MaterialTheme.colorScheme.onSurface
             )
@@ -304,7 +320,7 @@ private fun LinkSharingCard(
             Spacer(modifier = Modifier.height(MLinkSpacing.Small))
 
             MLGreenButton(
-                text = "Copy link",
+                text = stringResource(Res.string.copy_link),
                 onClick = onCopyLink,
                 icon = {
                     Icon(
@@ -316,7 +332,7 @@ private fun LinkSharingCard(
             )
 
             MLSecondaryButton(
-                text = "Share link",
+                text = stringResource(Res.string.share_link),
                 onClick = onShareLink,
                 icon = {
                     Icon(
@@ -361,7 +377,7 @@ private fun QRCodeSharingCard(
                     if (qrCodeBitmap != null) {
                         Image(
                             bitmap = qrCodeBitmap,
-                            contentDescription = "QR Code",
+                            contentDescription = stringResource(Res.string.qr_code),
                             modifier = Modifier.fillMaxSize()
                         )
                     } else {
@@ -373,10 +389,10 @@ private fun QRCodeSharingCard(
                 }
             }
 
-            MLGreenButton(text = "Save", onClick = onSaveQR)
+            MLGreenButton(text = stringResource(Res.string.save), onClick = onSaveQR)
 
             MLSecondaryButton(
-                text = "Share QR code",
+                text = stringResource(Res.string.share_qr),
                 onClick = onShareQR,
                 icon = {
                     Icon(

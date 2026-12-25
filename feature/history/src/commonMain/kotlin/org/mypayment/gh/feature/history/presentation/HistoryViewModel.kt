@@ -2,6 +2,7 @@ package org.mypayment.gh.feature.history.presentation
 
 import com.mypayment.gh.core.mvi.MviViewModel
 import com.mypayment.gh.core.network.BusinessException
+import com.mypayment.gh.core.network.UserStore
 import org.mypayment.gh.feature.history.domain.model.Transaction
 import org.mypayment.gh.feature.history.domain.model.TransactionStatus
 import org.mypayment.gh.feature.request.domain.model.PaymentRequest
@@ -9,7 +10,8 @@ import org.mypayment.gh.feature.request.domain.model.PaymentRequestStatus
 import org.mypayment.gh.feature.request.domain.usecase.GetPaymentRequestsUseCase
 
 class HistoryViewModel(
-    private val getPaymentRequestsUseCase: GetPaymentRequestsUseCase
+    private val getPaymentRequestsUseCase: GetPaymentRequestsUseCase,
+    private val userStore: UserStore
 ) : MviViewModel<HistoryIntent, HistoryState, HistoryEffect>(
     initialState = HistoryState()
 ) {
@@ -22,6 +24,8 @@ class HistoryViewModel(
     }
 
     private fun load(refresh: Boolean = false) {
+        // Read on every load: a different user may have signed in since the last one.
+        setState { copy(countryCode = countryCodeOfPhone(userStore.getPhone())) }
         if (refresh) setState { copy(isRefreshing = true) }
         launchApi(
             call = { getPaymentRequestsUseCase(page = 1) },

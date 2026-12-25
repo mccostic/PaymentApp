@@ -1,5 +1,13 @@
 package org.mypayment.gh.feature.verification.presentation
 
+import paymentapp.core.designsystem.generated.resources.Res
+import paymentapp.core.designsystem.generated.resources.complete_profile_subtitle
+import paymentapp.core.designsystem.generated.resources.complete_profile_title
+import paymentapp.core.designsystem.generated.resources.create_account
+import paymentapp.core.designsystem.generated.resources.first_name
+import paymentapp.core.designsystem.generated.resources.last_name
+import org.jetbrains.compose.resources.stringResource
+import com.mypayment.gh.core.designsystem.asString
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -65,7 +73,7 @@ fun CompleteSignupScreen(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = "Complete Your Profile",
+                    text = stringResource(Res.string.complete_profile_title),
                     style = MLinkTypography.Heading1,
                     color = MLinkColors.White
                 )
@@ -73,7 +81,7 @@ fun CompleteSignupScreen(
                 Spacer(Modifier.height(8.dp))
 
                 Text(
-                    text = "Tell us your name to get started",
+                    text = stringResource(Res.string.complete_profile_subtitle),
                     style = MLinkTypography.Body,
                     color = MLinkColors.White.copy(alpha = 0.8f)
                 )
@@ -83,7 +91,7 @@ fun CompleteSignupScreen(
                 MLTextField(
                     value = state.firstName,
                     onValueChange = { action(CompleteSignupIntent.FirstNameChanged(it)) },
-                    placeholder = "First name",
+                    placeholder = stringResource(Res.string.first_name),
                     keyboardType = KeyboardType.Text,
                     imeAction = ImeAction.Next
                 )
@@ -93,20 +101,20 @@ fun CompleteSignupScreen(
                 MLTextField(
                     value = state.lastName,
                     onValueChange = { action(CompleteSignupIntent.LastNameChanged(it)) },
-                    placeholder = "Last name",
+                    placeholder = stringResource(Res.string.last_name),
                     keyboardType = KeyboardType.Text,
                     imeAction = ImeAction.Done
                 )
 
                 state.error?.let { error ->
                     Spacer(Modifier.height(MLinkSpacing.Small))
-                    Text(text = error, style = MLinkTypography.BodySmall, color = MLinkColors.Red500)
+                    Text(text = error.asString(), style = MLinkTypography.BodySmall, color = MLinkColors.Red500)
                 }
 
                 Spacer(Modifier.height(MLinkSpacing.XLarge))
 
                 MLPrimaryButton(
-                    text = "Create Account",
+                    text = stringResource(Res.string.create_account),
                     onClick = { action(CompleteSignupIntent.Submit) },
                     enabled = !state.loading,
                     modifier = Modifier.fillMaxWidth()

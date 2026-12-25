@@ -1,5 +1,23 @@
 package org.mypayment.gh.feature.history.presentation
 
+import paymentapp.core.designsystem.generated.resources.Res
+import paymentapp.core.designsystem.generated.resources.any_amount
+import paymentapp.core.designsystem.generated.resources.clear
+import paymentapp.core.designsystem.generated.resources.date_format
+import paymentapp.core.designsystem.generated.resources.months_short
+import paymentapp.core.designsystem.generated.resources.no_results_for
+import paymentapp.core.designsystem.generated.resources.no_transactions_subtitle
+import paymentapp.core.designsystem.generated.resources.no_transactions_title
+import paymentapp.core.designsystem.generated.resources.search_hint
+import paymentapp.core.designsystem.generated.resources.status_cancelled
+import paymentapp.core.designsystem.generated.resources.status_completed
+import paymentapp.core.designsystem.generated.resources.status_expired
+import paymentapp.core.designsystem.generated.resources.status_pending
+import paymentapp.core.designsystem.generated.resources.today
+import paymentapp.core.designsystem.generated.resources.try_different_search
+import paymentapp.core.designsystem.generated.resources.yesterday
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.stringArrayResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -43,6 +61,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.mypayment.gh.core.designsystem.FlagBadge
 import com.mypayment.gh.core.designsystem.MLinkColors
 import com.mypayment.gh.core.designsystem.MLinkIcons
 import com.mypayment.gh.core.designsystem.MLinkSpacing
@@ -64,7 +83,7 @@ import com.mypayment.gh.core.designsystem.ErrorDialogHost
 import com.mypayment.gh.core.mvi.toUserMessage
 
 private sealed class HistoryListItem {
-    data class DateHeader(val label: String) : HistoryListItem()
+    data class DateHeader(val key: String, val timestamp: Long) : HistoryListItem()
     data class TxRow(val transaction: Transaction) : HistoryListItem()
 }
 
@@ -95,7 +114,7 @@ fun HistoryTab(modifier: Modifier = Modifier) {
             for (tx in filteredTransactions) {
                 val key = dateKey(tx.date)
                 if (key != lastKey) {
-                    add(HistoryListItem.DateHeader(formatDateHeader(tx.date)))
+                    add(HistoryListItem.DateHeader(key, tx.date))
                     lastKey = key
                 }
                 add(HistoryListItem.TxRow(tx))
@@ -149,23 +168,30 @@ fun HistoryTab(modifier: Modifier = Modifier) {
                             contentAlignment = Alignment.Center
                         ) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Icon(
-                                    painter = MLinkIcons.History(),
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
-                                    modifier = Modifier.size(64.dp)
-                                )
+                                Box {
+                                    Icon(
+                                        painter = MLinkIcons.History(),
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
+                                        modifier = Modifier.size(64.dp)
+                                    )
+                                    FlagBadge(
+                                        countryCode = state.countryCode,
+                                        size = 28.dp,
+                                        modifier = Modifier.align(Alignment.BottomEnd)
+                                    )
+                                }
                                 Spacer(modifier = Modifier.height(MLinkSpacing.Medium))
                                 Text(
-                                    text = if (searchQuery.isBlank()) "No transactions yet"
-                                    else "No results for \"$searchQuery\"",
+                                    text = if (searchQuery.isBlank()) stringResource(Res.string.no_transactions_title)
+                                    else stringResource(Res.string.no_results_for, searchQuery),
                                     style = MLinkTypography.BodyLarge,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Spacer(modifier = Modifier.height(MLinkSpacing.Small))
                                 Text(
-                                    text = if (searchQuery.isBlank()) "Your payment requests will appear here"
-                                    else "Try a different search term",
+                                    text = if (searchQuery.isBlank()) stringResource(Res.string.no_transactions_subtitle)
+                                    else stringResource(Res.string.try_different_search),
                                     style = MLinkTypography.Body,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                                 )
@@ -191,12 +217,12 @@ fun HistoryTab(modifier: Modifier = Modifier) {
                         ) {
                             items(groupedItems, key = { item ->
                                 when (item) {
-                                    is HistoryListItem.DateHeader -> "header:${item.label}"
+                                    is HistoryListItem.DateHeader -> "header:${item.key}"
                                     is HistoryListItem.TxRow -> "tx:${item.transaction.id}"
                                 }
                             }) { item ->
                                 when (item) {
-                                    is HistoryListItem.DateHeader -> DateHeader(item.label)
+                                    is HistoryListItem.DateHeader -> DateHeader(formatDateHeader(item.timestamp))
                                     is HistoryListItem.TxRow -> TransactionRow(item.transaction)
                                 }
                             }
@@ -257,7 +283,7 @@ private fun SearchBar(query: String, onQueryChange: (String) -> Unit, modifier: 
             decorationBox = { inner ->
                 if (query.isEmpty()) {
                     Text(
-                        text = "Search...",
+                        text = stringResource(Res.string.search_hint),
                         style = MLinkTypography.Body,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
                     )
@@ -277,7 +303,7 @@ private fun SearchBar(query: String, onQueryChange: (String) -> Unit, modifier: 
             ) {
                 Icon(
                     painter = MLinkIcons.Close(),
-                    contentDescription = "Clear",
+                    contentDescription = stringResource(Res.string.clear),
                     tint = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.size(10.dp)
                 )
@@ -329,14 +355,14 @@ private fun TransactionRow(transaction: Transaction) {
     }
 
     val statusLabel = when (transaction.status) {
-        TransactionStatus.PAID -> "Completed"
-        TransactionStatus.PENDING -> "Pending"
-        TransactionStatus.CANCELLED -> "Cancelled"
-        TransactionStatus.EXPIRED -> "Expired"
+        TransactionStatus.PAID -> stringResource(Res.string.status_completed)
+        TransactionStatus.PENDING -> stringResource(Res.string.status_pending)
+        TransactionStatus.CANCELLED -> stringResource(Res.string.status_cancelled)
+        TransactionStatus.EXPIRED -> stringResource(Res.string.status_expired)
     }
 
     val amountText = if (transaction.allowPayerAmount) {
-        "Any amount"
+        stringResource(Res.string.any_amount)
     } else {
         "${currencySymbol(transaction.currency)}${transaction.amount}"
     }
@@ -363,6 +389,10 @@ private fun TransactionRow(transaction: Transaction) {
                     tint = avatarIconTint,
                     modifier = Modifier.size(24.dp)
                 )
+            }
+            // Covers the icon, which stays visible if the flag cannot be loaded.
+            flagCodeOfCurrency(transaction.currency)?.let { flag ->
+                FlagBadge(countryCode = flag, size = 52.dp)
             }
             StatusBadge(
                 status = transaction.status,
@@ -499,12 +529,8 @@ private fun dateKey(timestamp: Long): String {
     return "${date.year}-${date.month.number}-${date.day}"
 }
 
-private val MONTHS = arrayOf(
-    "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-    "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
-)
-
 @OptIn(ExperimentalTime::class)
+@Composable
 private fun formatDateHeader(timestamp: Long): String {
     val instant = Instant.fromEpochMilliseconds(timestamp)
     val tz = TimeZone.currentSystemDefault()
@@ -512,8 +538,13 @@ private fun formatDateHeader(timestamp: Long): String {
     val today = Clock.System.now().toLocalDateTime(tz).date
     val yesterday = today.minus(1, DateTimeUnit.DAY)
     return when (date) {
-        today -> "Today"
-        yesterday -> "Yesterday"
-        else -> "${MONTHS[date.month.number - 1]} ${date.day}, ${date.year}"
+        today -> stringResource(Res.string.today)
+        yesterday -> stringResource(Res.string.yesterday)
+        else -> stringResource(
+            Res.string.date_format,
+            stringArrayResource(Res.array.months_short)[date.month.number - 1],
+            date.day.toString(),
+            date.year.toString()
+        )
     }
 }

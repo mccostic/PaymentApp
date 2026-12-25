@@ -1,5 +1,10 @@
 package org.mypayment.gh.feature.verification.presentation
 
+import paymentapp.core.designsystem.generated.resources.Res
+import paymentapp.core.designsystem.generated.resources.first_name_required
+import paymentapp.core.designsystem.generated.resources.last_name_required
+import paymentapp.core.designsystem.generated.resources.signup_failed
+import com.mypayment.gh.core.designsystem.UiText
 import com.mypayment.gh.core.mvi.MviViewModel
 import com.mypayment.gh.core.network.BusinessException
 import com.mypayment.gh.core.network.UserStore
@@ -30,11 +35,11 @@ class CompleteSignupViewModel(
     private fun submit() {
         val s = state.value
         if (s.firstName.isBlank()) {
-            setState { copy(error = "First name is required") }
+            setState { copy(error = UiText.of(Res.string.first_name_required)) }
             return
         }
         if (s.lastName.isBlank()) {
-            setState { copy(error = "Last name is required") }
+            setState { copy(error = UiText.of(Res.string.last_name_required)) }
             return
         }
         setState { copy(loading = true, error = null) }
@@ -53,6 +58,6 @@ class CompleteSignupViewModel(
     }
 
     override fun onBusinessError(e: BusinessException) {
-        setState { copy(loading = false, error = e.message ?: "Signup failed") }
+        setState { copy(loading = false, error = UiText.orElse(e.message, Res.string.signup_failed)) }
     }
 }

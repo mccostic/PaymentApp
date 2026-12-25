@@ -1,5 +1,11 @@
 package org.mypayment.gh.feature.dashboard.presentation
 
+import paymentapp.core.designsystem.generated.resources.Res
+import paymentapp.core.designsystem.generated.resources.tab_accounts
+import paymentapp.core.designsystem.generated.resources.tab_history
+import paymentapp.core.designsystem.generated.resources.tab_profile
+import paymentapp.core.designsystem.generated.resources.tab_request
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -102,10 +108,10 @@ private fun DashboardBottomBar(selectedTab: Int, onTabSelected: (Int) -> Unit) {
                 .padding(vertical = MLinkSpacing.Small),
             horizontalArrangement = Arrangement.SpaceEvenly
         ) {
-            BottomNavItem(MLinkIcons.Send(), "Request", selectedTab == 0) { onTabSelected(0) }
-            BottomNavItem(MLinkIcons.History(), "History", selectedTab == 1) { onTabSelected(1) }
-            BottomNavItem(MLinkIcons.CreditCard(), "Accounts", selectedTab == 2) { onTabSelected(2) }
-            BottomNavItem(MLinkIcons.User(), "Profile", selectedTab == 3) { onTabSelected(3) }
+            BottomNavItem(MLinkIcons.Send(), stringResource(Res.string.tab_request), selectedTab == 0) { onTabSelected(0) }
+            BottomNavItem(MLinkIcons.History(), stringResource(Res.string.tab_history), selectedTab == 1) { onTabSelected(1) }
+            BottomNavItem(MLinkIcons.CreditCard(), stringResource(Res.string.tab_accounts), selectedTab == 2) { onTabSelected(2) }
+            BottomNavItem(MLinkIcons.User(), stringResource(Res.string.tab_profile), selectedTab == 3) { onTabSelected(3) }
         }
     }
 }

@@ -21,9 +21,9 @@ import android.content.ClipboardManager as AndroidClipboard
 actual class ClipboardManager(
     private val context: Context
 ) : ClipboardManager {
-    actual override fun copyToClipboard(text: String) {
+    actual override fun copyToClipboard(text: String, label: String) {
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as AndroidClipboard
-        val clip = ClipData.newPlainText("Payment Link", text)
+        val clip = ClipData.newPlainText(label, text)
         clipboard.setPrimaryClip(clip)
     }
 }

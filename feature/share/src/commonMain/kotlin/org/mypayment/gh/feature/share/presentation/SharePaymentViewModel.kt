@@ -1,5 +1,14 @@
 package org.mypayment.gh.feature.share.presentation
 
+import paymentapp.core.designsystem.generated.resources.Res
+import paymentapp.core.designsystem.generated.resources.error_generic
+import paymentapp.core.designsystem.generated.resources.link_copied
+import paymentapp.core.designsystem.generated.resources.payment_request_title
+import paymentapp.core.designsystem.generated.resources.qr_saved
+import paymentapp.core.designsystem.generated.resources.qr_unavailable
+import paymentapp.core.designsystem.generated.resources.share_failed
+import paymentapp.core.designsystem.generated.resources.share_message
+import com.mypayment.gh.core.designsystem.UiText
 import com.mypayment.gh.core.mvi.MviViewModel
 import com.mypayment.gh.core.network.BusinessException
 import org.mypayment.gh.feature.share.domain.usecase.GenerateQRCodeUseCase
@@ -80,7 +89,7 @@ class SharePaymentViewModel(
     private fun copyLink() {
         val link = state.value.paymentLink
         postEffect(SharePaymentEffect.CopyToClipboard(link))
-        postEffect(SharePaymentEffect.ShowSuccess("Link copied to clipboard"))
+        postEffect(SharePaymentEffect.ShowSuccess(UiText.of(Res.string.link_copied)))
     }
 
     private fun shareLink() {
@@ -88,8 +97,8 @@ class SharePaymentViewModel(
         val description = state.value.description
         postEffect(
             SharePaymentEffect.ShareContent(
-                text = "Pay me for $description: $link",
-                title = "Payment Request"
+                text = UiText.of(Res.string.share_message, description, link),
+                title = UiText.of(Res.string.payment_request_title)
             )
         )
     }
@@ -98,9 +107,9 @@ class SharePaymentViewModel(
         val qrCodeBytes = qrCodeBitmapProvider.getQRCodeBytes()
         if (qrCodeBytes != null) {
             postEffect(SharePaymentEffect.SaveImage(qrCodeBytes))
-            postEffect(SharePaymentEffect.ShowSuccess("QR code saved"))
+            postEffect(SharePaymentEffect.ShowSuccess(UiText.of(Res.string.qr_saved)))
         } else {
-            postEffect(SharePaymentEffect.ShowError("QR code not available"))
+            postEffect(SharePaymentEffect.ShowError(UiText.of(Res.string.qr_unavailable)))
         }
     }
 
@@ -109,12 +118,12 @@ class SharePaymentViewModel(
         if (qrCodeBytes != null) {
             postEffect(SharePaymentEffect.ShareImage(qrCodeBytes))
         } else {
-            postEffect(SharePaymentEffect.ShowError("QR code not available"))
+            postEffect(SharePaymentEffect.ShowError(UiText.of(Res.string.qr_unavailable)))
         }
     }
 
     override fun onBusinessError(e: BusinessException) {
-        setState { copy(loading = false, error = e.message ?: "An error occurred") }
-        postEffect(SharePaymentEffect.ShowError(e.message ?: "Failed to generate share content"))
+        setState { copy(loading = false, error = UiText.orElse(e.message, Res.string.error_generic)) }
+        postEffect(SharePaymentEffect.ShowError(UiText.orElse(e.message, Res.string.share_failed)))
     }
 }
