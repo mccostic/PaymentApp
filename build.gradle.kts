@@ -42,13 +42,9 @@ fun isNonStable(version: String): Boolean {
     return isStable.not()
 }
 
-// Filter out core modules and capture needed info immediately
-val nonCoreSubprojectInfo = subprojects
-    .filter {
-        !it.name.startsWith("core") &&
-                !it.path.contains(":core") &&
-                it.buildFile.exists()
-    }
+// Modules whose code and test results make up the coverage report.
+val measuredSubprojects = subprojects
+    .filter { it.buildFile.exists() }
     .map { subproject ->
         Triple(
             subproject.path,
@@ -57,30 +53,66 @@ val nonCoreSubprojectInfo = subprojects
         )
     }
 
-// Source files that declare @Composable functions, in any module. Unit tests cannot run those, so
-// the files are left out of coverage. Found by their content, so new UI files need no list.
-val composableSources: List<File> = subprojects.flatMap { subproject ->
+fun sourceFiles(matches: (File) -> Boolean): List<File> = subprojects.flatMap { subproject ->
     subproject.file("src").walk()
-        .filter { it.extension == "kt" && "@Composable" in it.readText() }
+        .filter { it.extension == "kt" && matches(it) }
         .toList()
 }
 
-// A file's top-level functions and their lambdas compile into <package>/<FileName>Kt. Classes the
-// file declares (an enum, a data class) keep their own class files and are still measured.
-val composableClassPatterns: List<String> = composableSources.flatMap { source ->
-    val packageLine = source.useLines { lines -> lines.firstOrNull { it.startsWith("package ") } }
-    val directory = packageLine?.removePrefix("package ")?.trim()?.replace('.', '/').orEmpty()
-    val name = source.nameWithoutExtension.replace('.', '_') + "Kt"
-    listOf("**/$directory/$name.class", "**/$directory/$name\$*.class")
+// Source files that declare @Composable functions, in any module. Unit tests cannot run those, so
+// the files are left out of coverage. Found by their content, so new UI files need no list.
+val composableSources = sourceFiles { "@Composable" in it.readText() }
+
+// Colours, type and spacing of the design system: UI values with no logic to test.
+val themeSources = sourceFiles { it.name.startsWith("MLink") }
+
+// Android framework code, which needs a device. iOS code is not compiled here at all.
+val platformSources = sourceFiles { file ->
+    listOf("/src/androidMain/", "/src/main/").any { it in file.invariantSeparatorsPath }
 }
+
+// Code unit tests cannot or need not cover, as Sonar sees it: it counts every file it analyses,
+// so a file the JaCoCo report leaves out shows as uncovered unless it is excluded here too.
+val sonarCoverageExclusions = listOf(
+    "**/src/androidMain/**", // platform code
+    "**/src/iosMain/**",
+    "**/src/main/**",
+    "**/di/**",              // dependency wiring
+    "**/data/model/**",      // data classes and serializers
+    "**/domain/model/**",
+    "**/Mock*.kt",           // stand-ins for the backend
+    "**/MLink*.kt"           // theme values
+) + composableSources.map { "**/src/" + it.invariantSeparatorsPath.substringAfter("/src/") }
+
+// The classes a source file compiles into: <package>/<FileName>Kt for its top-level code, and,
+// when allDeclarations is set, the classes it declares too.
+fun classPatterns(source: File, allDeclarations: Boolean): List<String> {
+    val text = source.readText()
+    val directory = Regex("(?m)^package ([\\w.]+)").find(text)?.groupValues?.get(1)?.replace('.', '/').orEmpty()
+    val declarations = if (allDeclarations) {
+        Regex("(?m)^(?:[a-z]+ )*(?:class|object|interface) (\\w+)").findAll(text).map { it.groupValues[1] }.toList()
+    } else {
+        emptyList()
+    }
+    return (declarations + (source.nameWithoutExtension.replace('.', '_') + "Kt")).flatMap { name ->
+        listOf("**/$directory/$name.class", "**/$directory/$name\$*.class")
+    }
+}
+
+// The same exclusions for the compiled classes. A composable file keeps the classes it declares
+// (an enum, a data class), so those are still measured.
+val excludedClassPatterns: List<String> =
+    composableSources.flatMap { classPatterns(it, allDeclarations = false) } +
+        (platformSources + themeSources).flatMap { classPatterns(it, allDeclarations = true) } +
+        listOf("**/di/**", "**/data/model/**", "**/domain/model/**")
 
 // Line coverage the build requires. Raise it as coverage grows; override with -PcoverageMinimum=0.5
 val coverageMinimum: String = providers.gradleProperty("coverageMinimum").getOrElse("0.85")
 
-// Task to aggregate coverage reports from all subprojects
+// Task to aggregate coverage reports from all modules
 tasks.register("jacocoAggregatedReport", JacocoReport::class.java) {
     group = "verification"
-    description = "Generate aggregated JaCoCo coverage report for all modules (excluding core)"
+    description = "Generate aggregated JaCoCo coverage report for all modules"
 
     // Run the tests first when both are requested. It does not start them, so that one failing
     // test does not stop the report from being written.
@@ -90,9 +122,9 @@ tasks.register("jacocoAggregatedReport", JacocoReport::class.java) {
         }
     })
 
-    // Collect source directories from non-core subprojects
+    // Collect source directories from the measured subprojects
     val sourceDirs = files(
-        nonCoreSubprojectInfo.flatMap { (path, _, _) ->
+        measuredSubprojects.flatMap { (path, _, _) ->
             val subproject = project(path)
             listOf(
                 subproject.file("src/commonMain/kotlin"),
@@ -106,13 +138,13 @@ tasks.register("jacocoAggregatedReport", JacocoReport::class.java) {
     // Class files and test results do not exist yet when the build is configured, so these file
     // trees are only read when the task runs.
     classDirectories.setFrom(
-        nonCoreSubprojectInfo.flatMap { (_, _, buildDir) ->
+        measuredSubprojects.flatMap { (_, _, buildDir) ->
             listOf("tmp/kotlin-classes/debug", "classes/kotlin/android/main", "classes/kotlin/jvm/main")
-                .map { fileTree(File(buildDir, it)) { exclude(exclusionPatterns() + composableClassPatterns) } }
+                .map { fileTree(File(buildDir, it)) { exclude(exclusionPatterns() + excludedClassPatterns) } }
         }
     )
     executionData.setFrom(
-        nonCoreSubprojectInfo.map { (_, _, buildDir) ->
+        measuredSubprojects.map { (_, _, buildDir) ->
             fileTree(buildDir) { include("**/*.exec", "**/*.ec") }
         }
     )
@@ -128,15 +160,6 @@ tasks.register("jacocoAggregatedReport", JacocoReport::class.java) {
 }
 
 fun exclusionPatterns() = listOf(
-    // Core module exclusions
-    "core/**",
-    "core/**/*",
-    "core/**/*.kt",
-    "core/**/*.java",
-    "**/core/**",
-    "**/core/**/*",
-    "core:*",
-
     // Android generated files
     "**/R.class",
     "**/R$*.class",
@@ -237,10 +260,10 @@ val aggregatedXmlReportPath = layout.buildDirectory.file("reports/jacoco/aggrega
 // Task to run tests and generate reports without enforcing coverage thresholds
 tasks.register("coverageReport") {
     group = "verification"
-    description = "Generate coverage reports for all modules (excluding core) without verification"
+    description = "Generate coverage reports for all modules  without verification"
 
     // Capture report paths for output
-    val reportPaths = nonCoreSubprojectInfo.map { (_, name, buildDir) ->
+    val reportPaths = measuredSubprojects.map { (_, name, buildDir) ->
         name to File(buildDir, "reports/jacoco/test/html/index.html")
     }
     val aggregatedPath = aggregatedReportPath.get().asFile
@@ -287,12 +310,12 @@ tasks.register("coverageReport") {
 // Task to print current coverage summary
 tasks.register("coverageSummary") {
     group = "verification"
-    description = "Print coverage summary for all modules (excluding core)"
+    description = "Print coverage summary for all modules"
 
     dependsOn("jacocoAggregatedReport")
 
     // Capture file paths and names as strings to avoid project serialization
-    val reportData = nonCoreSubprojectInfo.map { (_, name, buildDir) ->
+    val reportData = measuredSubprojects.map { (_, name, buildDir) ->
         name to File(buildDir, "reports/jacoco/test/jacocoTestReport.xml")
     }
 
@@ -330,9 +353,7 @@ sonar {
         property("sonar.region", "us")
         property("sonar.sourceEncoding", "UTF-8")
         property("sonar.exclusions", "**/build/**,**/generated/**,**/composeResources/**,**/*.xml,**/res/**")
-        // Sonar counts a file that the JaCoCo report leaves out as uncovered, so leave these out here too.
-        property("sonar.coverage.exclusions",
-            composableSources.joinToString(",") { "**/src/" + it.invariantSeparatorsPath.substringAfter("/src/") })
+        property("sonar.coverage.exclusions", sonarCoverageExclusions.joinToString(","))
         property("sonar.coverage.jacoco.xmlReportPaths",
             "${layout.buildDirectory.get().asFile}/reports/jacoco/aggregated/jacocoAggregated.xml")
         property("sonar.kotlin.detekt.reportPaths",

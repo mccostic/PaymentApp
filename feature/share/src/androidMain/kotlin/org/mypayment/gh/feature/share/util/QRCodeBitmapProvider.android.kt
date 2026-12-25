@@ -7,11 +7,8 @@ import androidx.compose.ui.graphics.asImageBitmap
 
 actual typealias PlatformImage = Bitmap
 
-actual fun platformImageFromByteArray(bytes: ByteArray): PlatformImage? {
-    val res = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-    println("platformImageFromByteArray  ${res.byteCount}")
-    println("platformImageFromByteArray  $res")
-    return res
-}
+// Null when the bytes are not an image.
+actual fun platformImageFromByteArray(bytes: ByteArray): PlatformImage? =
+    BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
 
 actual fun PlatformImage.toImageBitmap(): ImageBitmap = this.asImageBitmap()

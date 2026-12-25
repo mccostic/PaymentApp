@@ -19,8 +19,9 @@ class KtorClientFactory(
     private val apiKey: String,
     private val tokens: TokenRepository
 ) {
-    fun create(): HttpClient {
-        val client = HttpClient(engine()) {
+    /** [engineFactory] is the platform's own, except in tests. */
+    fun create(engineFactory: HttpClientEngineFactory<*> = engine()): HttpClient {
+        val client = HttpClient(engineFactory) {
             expectSuccess = true
 
             install(DefaultRequest) {
