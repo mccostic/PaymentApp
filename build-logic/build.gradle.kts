@@ -40,3 +40,7 @@ gradlePlugin {
         }
     }
 }
+
+dependencyLocking {
+    lockAllConfigurations()
+}

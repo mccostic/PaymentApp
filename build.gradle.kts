@@ -421,3 +421,18 @@ tasks.register("checkCoverage") {
         }
     }
 }
+// ── Dependency locking ─────────────────────────────────────────────────────────
+// Each module's gradle.lockfile pins every resolved version. After changing a dependency, run:
+//   ./gradlew resolveAndLockAll --write-locks
+allprojects {
+    dependencyLocking {
+        lockAllConfigurations()
+    }
+    // Resolves every configuration of every module, so that all of them get locked.
+    tasks.register("resolveAndLockAll") {
+        notCompatibleWithConfigurationCache("Resolves configurations while the task runs")
+        doLast {
+            configurations.filter { it.isCanBeResolved }.forEach { it.incoming.resolutionResult.root }
+        }
+    }
+}
