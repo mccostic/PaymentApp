@@ -14,6 +14,10 @@ jobs:
     name: 🎯 Quality Checks
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read
+      security-events: write   # to upload SARIF
 
     steps:
       - name: Checkout code
@@ -38,19 +42,28 @@ jobs:
         if: always()
         run: |
           mkdir -p build/reports/detekt-sarif
-          idx=0
+          # GitHub accepts only one run per category, so give each module's report its own.
           while IFS= read -r -d '' f; do
-            module=$(echo "$f" | sed 's|/build/reports/.*||' | tr '/\\' '--' | sed 's/^-*//')
-            cp "$f" "build/reports/detekt-sarif/${module:-module-${idx}}-detekt.sarif"
-            idx=$((idx + 1))
+            module=$(echo "$f" | sed 's|^\./||; s|/build/reports/.*||' | tr '/' '-')
+            jq --arg id "detekt/$module/" '.runs[].automationDetails.id = $id' "$f" \
+              > "build/reports/detekt-sarif/$module-detekt.sarif"
           done < <(find . -path "*/build/reports/detekt/*.sarif" -print0 2>/dev/null)
 
-      - name: Upload Detekt results to GitHub Security tab
-        uses: github/codeql-action/upload-sarif@v3
+      - name: Upload Detekt reports as an artifact
+        uses: actions/upload-artifact@v4
         if: always()
         with:
+          name: detekt-reports
+          path: build/reports/detekt-sarif
+          retention-days: 7
+
+      # Fails unless code scanning is enabled for the repository, so it must not stop the build.
+      - name: Upload Detekt results to GitHub Security tab
+        uses: github/codeql-action/upload-sarif@v4
+        if: always()
+        continue-on-error: true
+        with:
           sarif_file: build/reports/detekt-sarif
-          category: detekt
 
       - name: Run Android Lint
         run: ./gradlew lint
