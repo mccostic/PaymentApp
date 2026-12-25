@@ -11,6 +11,7 @@ import io.ktor.http.HttpHeaders
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 
 private class RecordingEngine(
@@ -42,5 +43,13 @@ class KtorClientFactoryTest {
         assertEquals("key", requests[0].headers["x-api-key"])
         assertNull(requests[0].headers[HttpHeaders.Authorization])
         assertEquals("Bearer token", requests[1].headers[HttpHeaders.Authorization])
+    }
+
+    @Test
+    fun `the platform engine is used unless another is given`() {
+        val client = KtorClientFactory("https://x", "key", TokenRepositoryImpl(InMemoryTokenStore())).create()
+
+        assertFalse(client.engine is MockEngine)
+        client.close()
     }
 }
