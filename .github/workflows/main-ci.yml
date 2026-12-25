@@ -109,6 +109,10 @@ jobs:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      # After the analysis, so that Sonar still gets the numbers when coverage is too low.
+      - name: Check Coverage Threshold
+        run: ./gradlew checkCoverage
+
 
   build-all-variants:
     name: 🏗️ Build All Variants
