@@ -9,6 +9,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -63,12 +66,15 @@ fun CompleteSignupScreen(
             modifier = modifier.fillMaxSize().clickable(
                 interactionSource = interactionSource,
                 indication = null
-            ) { focusManager.clearFocus() },
+            ) { focusManager.clearFocus() }
+                // The space left above the keyboard and between the system bars.
+                .safeDrawingPadding(),
             contentAlignment = Alignment.Center
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
                     .padding(MLinkSpacing.Large),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
