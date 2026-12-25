@@ -9,6 +9,11 @@ kotlin {
     }
 
     sourceSets {
+        // QRCodeGenerator is a final class backed by Android APIs, so only MockK can stand in for it.
+        getByName("androidHostTest").dependencies {
+            implementation(libs.mockk)
+        }
+
         commonMain {
             dependencies {
                 api(compose.components.resources)

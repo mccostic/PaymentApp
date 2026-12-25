@@ -30,7 +30,7 @@ jobs:
         run: chmod +x gradlew
 
       - name: Run Unit Tests
-        run: ./gradlew test --continue
+        run: ./gradlew test testAndroidHostTest --continue
 
       - name: Upload Test Results
         if: always()

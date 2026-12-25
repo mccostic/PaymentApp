@@ -1,18 +1,15 @@
 package org.mypayment.gh.feature.account
 
-import app.cash.turbine.test
 import com.mypayment.gh.core.designsystem.UiText
+import com.mypayment.gh.core.mvi.CommonEffect
+import com.mypayment.gh.core.network.BusinessException
 import kotlinx.coroutines.test.runTest
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
-import org.koin.core.context.startKoin
-import org.koin.core.context.stopKoin
-import org.mypayment.gh.feature.account.di.testDashboardModule
-import org.mypayment.gh.feature.account.domain.AccountRepository
+import org.mypayment.gh.feature.account.data.MockProviderRepository
+import org.mypayment.gh.feature.account.domain.model.AccountType
 import org.mypayment.gh.feature.account.domain.model.Provider
 import org.mypayment.gh.feature.account.domain.model.ProviderType
-import org.mypayment.gh.feature.account.domain.usecase.AddAccountUseCase
-import org.mypayment.gh.feature.account.domain.usecase.GetProvidersUseCase
+import org.mypayment.gh.feature.account.domain.usecase.AddAccountUseCaseImpl
+import org.mypayment.gh.feature.account.domain.usecase.GetProvidersUseCaseImpl
 import org.mypayment.gh.feature.account.presentation.AccountTypeSelection
 import org.mypayment.gh.feature.account.presentation.AddAccountEffect
 import org.mypayment.gh.feature.account.presentation.AddAccountIntent
@@ -20,200 +17,189 @@ import org.mypayment.gh.feature.account.presentation.AddAccountViewModel
 import paymentapp.core.designsystem.generated.resources.Res
 import paymentapp.core.designsystem.generated.resources.account_added
 import paymentapp.core.designsystem.generated.resources.account_number_too_short
+import paymentapp.core.designsystem.generated.resources.add_account_failed
 import paymentapp.core.designsystem.generated.resources.provider_required
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-class AddAccountViewModelTest : KoinComponent {
+private class Rejected : BusinessException(feature = "accounts")
 
-    private val addAccountUseCase by inject<AddAccountUseCase>()
-    private val getProvidersUseCase by inject<GetProvidersUseCase>()
-    private val repository by inject<AccountRepository>()
+class AddAccountViewModelTest : ViewModelTest() {
 
-    private val fakeRepository: FakeAccountRepository
-        get() = repository as FakeAccountRepository
+    private val repository = FakeAccountRepository()
+    private val bank = Provider(4, "GCB Bank", ProviderType.BANK, currency = "GHS", countryCode = "GH")
 
-    private lateinit var viewModel: AddAccountViewModel
+    private fun viewModel() = AddAccountViewModel(
+        AddAccountUseCaseImpl(repository),
+        GetProvidersUseCaseImpl(MockProviderRepository())
+    )
 
-    @BeforeTest
-    fun setup() {
-        startKoin {
-            modules(testDashboardModule)
-        }
-        viewModel = AddAccountViewModel(addAccountUseCase, getProvidersUseCase)
-    }
-
-    @AfterTest
-    fun tearDown() {
-        fakeRepository.reset()
-        stopKoin()
+    private fun AddAccountViewModel.fill(type: AccountTypeSelection = AccountTypeSelection.BANK) {
+        sendIntent(AddAccountIntent.SelectAccountType(type))
+        sendIntent(AddAccountIntent.SelectProvider(bank))
+        sendIntent(AddAccountIntent.UpdateAccountNumber("1234567890"))
     }
 
     @Test
-    fun `initial state is correct`() {
-        assertEquals(AccountTypeSelection.NONE, viewModel.state.value.accountType)
-        assertNull(viewModel.state.value.selectedProvider)
-        assertEquals("", viewModel.state.value.accountNumber)
-        assertFalse(viewModel.state.value.showProviderSheet)
-        assertFalse(viewModel.state.value.showAccountTypeSheet)
-        assertFalse(viewModel.state.value.loading)
-        assertNull(viewModel.state.value.error)
-    }
+    fun `choosing a type loads its providers`() = runTest {
+        val viewModel = viewModel()
 
-    @Test
-    fun `SelectAccountType sets account type and shows provider sheet`() = runTest {
         viewModel.sendIntent(AddAccountIntent.SelectAccountType(AccountTypeSelection.BANK))
+        assertTrue(viewModel.state.value.providers.all { it.type == ProviderType.BANK })
+        assertTrue(viewModel.state.value.showProviderSheet)
+        assertFalse(viewModel.state.value.providersLoading)
 
-        viewModel.state.test {
-            awaitItem()
-            assertEquals(AccountTypeSelection.BANK, viewModel.state.value.accountType)
-            assertTrue(viewModel.state.value.showProviderSheet)
-        }
-    }
-
-    @Test
-    fun `SelectProvider sets provider and hides sheet`() = runTest {
-        val provider = Provider(
-            id = 1,
-            name = "MTN Mobile Money",
-            type = ProviderType.MOBILE_MONEY
-        )
-
-        viewModel.sendIntent(AddAccountIntent.SelectProvider(provider))
-
-        viewModel.state.test {
-            awaitItem()
-            assertEquals(provider, viewModel.state.value.selectedProvider)
-            assertFalse(viewModel.state.value.showProviderSheet)
-            assertNull(viewModel.state.value.error)
-        }
-    }
-
-    @Test
-    fun `UpdateAccountNumber filters non-digits`() = runTest {
-        viewModel.sendIntent(AddAccountIntent.UpdateAccountNumber("123abc456"))
-
-        viewModel.state.test {
-            awaitItem()
-            assertEquals("123456", viewModel.state.value.accountNumber)
-        }
-    }
-
-    @Test
-    fun `UpdateAccountNumber limits to 15 digits`() = runTest {
-        viewModel.sendIntent(AddAccountIntent.UpdateAccountNumber("12345678901234567890"))
-
-        viewModel.state.test {
-            val state = awaitItem()
-            assertEquals("12345678901234567890".filter { it.isDigit() }.take(20), state.accountNumber)
-            assertTrue(state.accountNumber.length <= 20)
-        }
-    }
-
-    @Test
-    fun `SubmitAccount shows error when no provider selected`() = runTest {
-        viewModel.state.test {
-            awaitItem()
-            viewModel.sendIntent(AddAccountIntent.SubmitAccount)
-            val state = awaitItem()
-            assertEquals(UiText.of(Res.string.provider_required), state.error)
-            assertFalse(state.loading)
-        }
-    }
-
-    @Test
-    fun `SubmitAccount shows error when account number too short`() = runTest {
-        val provider = Provider(1, "MTN Mobile Money", ProviderType.MOBILE_MONEY)
         viewModel.sendIntent(AddAccountIntent.SelectAccountType(AccountTypeSelection.MOBILE_MONEY))
-        viewModel.sendIntent(AddAccountIntent.SelectProvider(provider))
-        viewModel.sendIntent(AddAccountIntent.UpdateAccountNumber("123"))
-
-        viewModel.state.test {
-            awaitItem()
-            viewModel.sendIntent(AddAccountIntent.SubmitAccount)
-            val state = awaitItem()
-            assertEquals(UiText.of(Res.string.account_number_too_short), state.error)
-        }
+        assertTrue(viewModel.state.value.providers.all { it.type == ProviderType.MOBILE_MONEY })
     }
 
     @Test
-    fun `SubmitAccount successfully adds account and emits effects`() = runTest {
-        val provider = Provider(4, "GCB Bank", ProviderType.BANK)
+    fun `choosing a provider closes the sheet`() = runTest {
+        val viewModel = viewModel()
+
+        viewModel.sendIntent(AddAccountIntent.SelectProvider(bank))
+
+        assertEquals(bank, viewModel.state.value.selectedProvider)
+        assertFalse(viewModel.state.value.showProviderSheet)
+    }
+
+    @Test
+    fun `account number keeps at most twenty digits`() = runTest {
+        val viewModel = viewModel()
+
+        viewModel.sendIntent(AddAccountIntent.UpdateAccountNumber("12a3456789012345678901"))
+
+        assertEquals("12345678901234567890", viewModel.state.value.accountNumber)
+    }
+
+    @Test
+    fun `holder name is kept`() = runTest {
+        val viewModel = viewModel()
+
+        viewModel.sendIntent(AddAccountIntent.UpdateAccountHolderName("Ama"))
+
+        assertEquals("Ama", viewModel.state.value.accountHolderName)
+    }
+
+    @Test
+    fun `closing the provider sheet without a choice resets the type`() = runTest {
+        val viewModel = viewModel()
+        viewModel.sendIntent(AddAccountIntent.ShowProviderSheet)
+        assertTrue(viewModel.state.value.showProviderSheet)
+        viewModel.sendIntent(AddAccountIntent.HideProviderSheet)
+        assertFalse(viewModel.state.value.showProviderSheet)
+
         viewModel.sendIntent(AddAccountIntent.SelectAccountType(AccountTypeSelection.BANK))
-        viewModel.sendIntent(AddAccountIntent.SelectProvider(provider))
-        viewModel.sendIntent(AddAccountIntent.UpdateAccountNumber("1234567890"))
-
-        val initialCount = fakeRepository.getAccountCount()
-
-        viewModel.effect.test {
-            viewModel.sendIntent(AddAccountIntent.SubmitAccount)
-
-            val effect1 = awaitItem()
-            assertTrue(effect1 is AddAccountEffect.ShowSuccess)
-            assertEquals(UiText.of(Res.string.account_added), (effect1 as AddAccountEffect.ShowSuccess).message)
-
-            val effect2 = awaitItem()
-            assertTrue(effect2 is AddAccountEffect.AccountAdded)
-            val addedAccount = (effect2 as AddAccountEffect.AccountAdded).account
-            assertEquals("1234567890", addedAccount.number)
-
-            val effect3 = awaitItem()
-            assertTrue(effect3 is AddAccountEffect.NavigateBack)
-
-            assertEquals(initialCount + 1, fakeRepository.getAccountCount())
-
-            cancelAndIgnoreRemainingEvents()
-        }
-    }
-
-    @Test
-    fun `ShowProviderSheet sets visibility to true`() = runTest {
-        viewModel.sendIntent(AddAccountIntent.ShowProviderSheet)
-
-        viewModel.state.test {
-            val state = awaitItem()
-            assertTrue(state.showProviderSheet)
-        }
-    }
-
-    @Test
-    fun `HideProviderSheet sets visibility to false`() = runTest {
-        viewModel.sendIntent(AddAccountIntent.ShowProviderSheet)
         viewModel.sendIntent(AddAccountIntent.HideProviderSheet)
 
-        assertFalse(viewModel.state.value.showProviderSheet)
+        assertEquals(AccountTypeSelection.NONE, viewModel.state.value.accountType)
     }
 
     @Test
-    fun `ShowAccountTypeSheet sets visibility to true`() = runTest {
+    fun `closing the provider sheet after a choice keeps the type`() = runTest {
+        val viewModel = viewModel()
+        viewModel.fill()
+
+        viewModel.sendIntent(AddAccountIntent.HideProviderSheet)
+
+        assertEquals(AccountTypeSelection.BANK, viewModel.state.value.accountType)
+    }
+
+    @Test
+    fun `account type sheet opens and closes`() = runTest {
+        val viewModel = viewModel()
+
         viewModel.sendIntent(AddAccountIntent.ShowAccountTypeSheet)
+        assertTrue(viewModel.state.value.showAccountTypeSheet)
 
-        viewModel.state.test {
-            val state = awaitItem()
-            assertTrue(state.showAccountTypeSheet)
-        }
+        viewModel.sendIntent(AddAccountIntent.HideAccountTypeSheet)
+        assertFalse(viewModel.state.value.showAccountTypeSheet)
     }
 
     @Test
-    fun `ClearAndGoBack resets all state`() = runTest {
-        val provider = Provider(1, "MTN", ProviderType.MOBILE_MONEY)
-        viewModel.sendIntent(AddAccountIntent.SelectAccountType(AccountTypeSelection.BANK))
-        viewModel.sendIntent(AddAccountIntent.SelectProvider(provider))
-        viewModel.sendIntent(AddAccountIntent.UpdateAccountNumber("1234567890"))
+    fun `going back clears the form`() = runTest {
+        val viewModel = viewModel()
+        viewModel.fill()
 
         viewModel.sendIntent(AddAccountIntent.ClearAndGoBack)
 
-        viewModel.state.test {
-            val state = awaitItem()
-            assertEquals(AccountTypeSelection.NONE, state.accountType)
-            assertNull(state.selectedProvider)
-            assertEquals("", state.accountNumber)
-            assertNull(state.error)
-        }
+        assertEquals(AccountTypeSelection.NONE, viewModel.state.value.accountType)
+        assertNull(viewModel.state.value.selectedProvider)
+        assertEquals("", viewModel.state.value.accountNumber)
+    }
+
+    @Test
+    fun `submit needs a provider and a long enough number`() = runTest {
+        val viewModel = viewModel()
+
+        viewModel.sendIntent(AddAccountIntent.SubmitAccount)
+        assertEquals(UiText.of(Res.string.provider_required), viewModel.state.value.error)
+
+        viewModel.sendIntent(AddAccountIntent.SelectProvider(bank))
+        viewModel.sendIntent(AddAccountIntent.UpdateAccountNumber("123"))
+        viewModel.sendIntent(AddAccountIntent.SubmitAccount)
+        assertEquals(UiText.of(Res.string.account_number_too_short), viewModel.state.value.error)
+    }
+
+    @Test
+    fun `successful submit reports the account and goes back`() = runTest {
+        val viewModel = viewModel()
+        val effects = viewModel.effect.record()
+        val before = repository.getAccountCount()
+        viewModel.fill()
+
+        viewModel.sendIntent(AddAccountIntent.SubmitAccount)
+
+        assertEquals(before + 1, repository.getAccountCount())
+        assertEquals(AddAccountEffect.ShowSuccess(UiText.of(Res.string.account_added)), effects[0])
+        assertEquals("GHS", assertIs<AddAccountEffect.AccountAdded>(effects[1]).account.currency)
+        assertEquals(AddAccountEffect.NavigateBack, effects[2])
+        assertFalse(viewModel.state.value.loading)
+    }
+
+    @Test
+    fun `mobile money account with a holder name can be added`() = runTest {
+        val viewModel = viewModel()
+        val effects = viewModel.effect.record()
+        viewModel.fill(AccountTypeSelection.MOBILE_MONEY)
+        viewModel.sendIntent(AddAccountIntent.UpdateAccountHolderName("Ama"))
+
+        viewModel.sendIntent(AddAccountIntent.SubmitAccount)
+
+        val added = effects.filterIsInstance<AddAccountEffect.AccountAdded>().single().account
+        assertEquals("Ama", added.accountHolderName)
+        assertEquals(AccountType.BANK, added.type) // the fake decides the type from the provider id
+    }
+
+    @Test
+    fun `business error is shown on the form and as an effect`() = runTest {
+        repository.shouldReturnError = true
+        repository.errorToReturn = Rejected()
+        val viewModel = viewModel()
+        val effects = viewModel.effect.record()
+        viewModel.fill()
+
+        viewModel.sendIntent(AddAccountIntent.SubmitAccount)
+
+        val message = UiText.of(Res.string.add_account_failed)
+        assertEquals(message, viewModel.state.value.error)
+        assertEquals(listOf<AddAccountEffect>(AddAccountEffect.ShowError(message)), effects)
+        assertFalse(viewModel.state.value.loading)
+    }
+
+    @Test
+    fun `other errors become a common effect`() = runTest {
+        repository.shouldReturnError = true
+        val viewModel = viewModel()
+        val effects = viewModel.commonEffect.record()
+        viewModel.fill()
+
+        viewModel.sendIntent(AddAccountIntent.SubmitAccount)
+
+        assertEquals(listOf<CommonEffect>(CommonEffect.NetworkIssue), effects)
     }
 }
