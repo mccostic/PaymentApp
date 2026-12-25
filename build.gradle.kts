@@ -372,6 +372,20 @@ dependencyCheck {
     suppressionFile = rootProject.file("config/owasp/suppression.xml").absolutePath
     nvd.apiKey = System.getenv("NVD_API_KEY") ?: ""
     analyzers.assemblyEnabled = false
+    // Sonatype OSS Index refuses anonymous requests, and each refusal fails the whole analysis.
+    // It runs only when a (free) account is configured; the NVD analysis runs either way.
+    val ossIndexUser = System.getenv("OSSINDEX_USERNAME").orEmpty()
+    val ossIndexToken = System.getenv("OSSINDEX_TOKEN").orEmpty()
+    analyzers.ossIndex.enabled = ossIndexUser.isNotEmpty() && ossIndexToken.isNotEmpty()
+    analyzers.ossIndex.username = ossIndexUser
+    analyzers.ossIndex.password = ossIndexToken
+    // An outage of that service should not fail the check.
+    analyzers.ossIndex.warnOnlyOnRemoteErrors = true
+}
+
+// The plugin reads the project while its tasks run, which the configuration cache forbids.
+tasks.matching { it.name.startsWith("dependencyCheck") }.configureEach {
+    notCompatibleWithConfigurationCache("The OWASP plugin reads the project at execution time")
 }
 
 fun parseJacocoXml(xmlFile: File): Double {
