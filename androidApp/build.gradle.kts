@@ -96,3 +96,10 @@ dependencies {
 
     debugImplementation(compose.uiTooling)
 }
+
+// The Sonar plugin finds the manifest and resources of this module, but not its Kotlin folder.
+sonar {
+    properties {
+        property("sonar.sources", "src/main")
+    }
+}

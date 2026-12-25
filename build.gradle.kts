@@ -325,7 +325,6 @@ sonar {
         // US region (sonarqube.us). Tokens and projects are not shared with the EU one (sonarcloud.io).
         property("sonar.region", "us")
         property("sonar.sourceEncoding", "UTF-8")
-        property("sonar.sources", "androidApp/src,composeApp/src,feature,core")
         property("sonar.exclusions", "**/build/**,**/generated/**,**/composeResources/**,**/*.xml,**/res/**")
         property("sonar.coverage.jacoco.xmlReportPaths",
             "${layout.buildDirectory.get().asFile}/reports/jacoco/aggregated/jacocoAggregated.xml")
