@@ -75,7 +75,7 @@ jobs:
   sonar:
     name: 📊 SonarCloud Analysis
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     needs: quality-checks
 
     steps:
@@ -94,8 +94,17 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
+      # This job starts from a clean checkout, so it creates the reports Sonar reads.
+      # A failing test or finding must not stop the analysis; quality-checks already gates those.
+      - name: Run tests, Detekt and Lint
+        run: ./gradlew testAndroidHostTest detekt lint --continue
+        continue-on-error: true
+
+      - name: Create the coverage report
+        run: ./gradlew jacocoAggregatedReport
+
       - name: Run SonarCloud Analysis
-        run: ./gradlew sonar jacocoAggregatedReport
+        run: ./gradlew sonar
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
