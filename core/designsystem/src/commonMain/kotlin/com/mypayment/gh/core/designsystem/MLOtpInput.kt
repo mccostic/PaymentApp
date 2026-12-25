@@ -181,13 +181,6 @@ private fun OtpDigitBox(
                 width = 2.dp,
                 color = borderColor,
                 shape = MLinkShapes.Medium
-            )
-            .then(
-                if (onWhiteBackground) {
-                    Modifier
-                } else {
-                    Modifier
-                }
             ),
         contentAlignment = Alignment.Center
     ) {

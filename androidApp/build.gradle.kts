@@ -69,7 +69,11 @@ android {
     }
     buildTypes {
         getByName("release") {
-            isMinifyEnabled = false
+            // R8 removes unused code and obfuscates names. Crash traces are decoded with
+            // build/outputs/mapping/release/mapping.txt.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             // Without the signing values the release APK is built unsigned.
             signingConfig = signingConfigs.findByName("release")
         }
