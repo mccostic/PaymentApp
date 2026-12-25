@@ -322,7 +322,8 @@ sonar {
     properties {
         property("sonar.projectKey", System.getenv("SONAR_PROJECT_KEY") ?: "mccostic_PaymentApp")
         property("sonar.organization", System.getenv("SONAR_ORGANIZATION") ?: "mccostic")
-        property("sonar.host.url", "https://sonarcloud.io")
+        // US region (sonarqube.us). Tokens and projects are not shared with the EU one (sonarcloud.io).
+        property("sonar.region", "us")
         property("sonar.sourceEncoding", "UTF-8")
         property("sonar.sources", "androidApp/src,composeApp/src,feature,core")
         property("sonar.exclusions", "**/build/**,**/generated/**,**/composeResources/**,**/*.xml,**/res/**")
