@@ -62,19 +62,9 @@ tasks.register("jacocoAggregatedReport", JacocoReport::class.java) {
     group = "verification"
     description = "Generate aggregated JaCoCo coverage report for all modules (excluding core)"
 
-    // Conditionally depend on test tasks that exist
-    subprojects.forEach { subproject ->
-        if (!subproject.name.startsWith("core") &&
-            !subproject.path.contains(":core") &&
-            subproject.buildFile.exists()) {
-            subproject.plugins.withId("jacoco") {
-                val testTask = subproject.tasks.findByName("test")
-                if (testTask != null) {
-                    dependsOn(testTask)
-                }
-            }
-        }
-    }
+    // Run the tests first when both are requested. It does not start them, so that one failing
+    // test does not stop the report from being written.
+    mustRunAfter(subprojects.map { it.tasks.matching { task -> task.name == "testAndroidHostTest" } })
 
     // Collect source directories from non-core subprojects
     val sourceDirs = files(
@@ -89,29 +79,19 @@ tasks.register("jacocoAggregatedReport", JacocoReport::class.java) {
     )
     sourceDirectories.setFrom(sourceDirs)
 
-    // Collect class directories from non-core subprojects
-    val classFiles = files(
+    // Class files and test results do not exist yet when the build is configured, so these file
+    // trees are only read when the task runs.
+    classDirectories.setFrom(
         nonCoreSubprojectInfo.flatMap { (_, _, buildDir) ->
-            listOf(
-                File(buildDir, "tmp/kotlin-classes/debug"),
-                File(buildDir, "classes/kotlin/android/main"),
-                File(buildDir, "classes/kotlin/jvm/main")
-            ).filter { it.exists() }
-        }.map { fileTree(it) { exclude(exclusionPatterns()) } }
+            listOf("tmp/kotlin-classes/debug", "classes/kotlin/android/main", "classes/kotlin/jvm/main")
+                .map { fileTree(File(buildDir, it)) { exclude(exclusionPatterns()) } }
+        }
     )
-    classDirectories.setFrom(classFiles)
-
-    // Collect execution data from non-core subprojects
-    val execFiles = files(
-        nonCoreSubprojectInfo.flatMap { (_, _, buildDir) ->
-            fileTree(buildDir) {
-                include("**/*.exec")
-                include("**/*.ec")
-                include("jacoco/*.exec")
-            }.files
-        }.filter { it.exists() }
+    executionData.setFrom(
+        nonCoreSubprojectInfo.map { (_, _, buildDir) ->
+            fileTree(buildDir) { include("**/*.exec", "**/*.ec") }
+        }
     )
-    executionData.setFrom(execFiles)
 
     reports {
         xml.required.set(true)
@@ -329,9 +309,10 @@ sonar {
         property("sonar.coverage.jacoco.xmlReportPaths",
             "${layout.buildDirectory.get().asFile}/reports/jacoco/aggregated/jacocoAggregated.xml")
         property("sonar.kotlin.detekt.reportPaths",
-            subprojects.joinToString(",") {
-                "${it.layout.buildDirectory.get().asFile}/reports/detekt/detekt.xml"
-            })
+            // Only the reports that exist: not every project runs Detekt.
+            subprojects.map { File(it.layout.buildDirectory.get().asFile, "reports/detekt/detekt.xml") }
+                .filter { it.exists() }
+                .joinToString(",") { it.absolutePath })
     }
 }
 
